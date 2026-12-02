@@ -1,7 +1,7 @@
 {
   "name": "bharat-gst-free-billing",
-  "version": "5.6.0",
-  "description": "Bharat GST Free Billing v5.6.0 — $0/Month Full-Stack Cloudflare (Pages, Workers, D1 SQL, R2 Storage) + 25 Free AI Models (Groq, Gemini, Gemma 4, Workers AI & OpenRouter) & Statutory GST/ITR Suite.",
+  "version": "6.0.0",
+  "description": "Bharat GST Free Billing v6.0.0 — Professional Business OS: Offline-First GST, GSTR-1/2B/3B, Double-Entry Accounting, SHA-256 Audit Chain, AI Voice Billing & $0/Month Cloud Sync.",
   "author": "Abhishek Agrahari",
   "license": "MIT",
   "repository": {
@@ -90,6 +90,9 @@
     "dev:win": "node scripts/bundle-tesseract-assets.mjs && (start /b node server.js) && vite",
     "build": "vite build",
     "build:pages": "npm run build && node scripts/publish-static-pages.mjs",
+    "version:sync": "node scripts/sync-version.mjs",
+    "version:check": "node scripts/sync-version.mjs --check",
+    "audit:v6": "node scripts/v6-complete-audit-test.mjs",
     "start": "vite build && node server.js --web",
     "lint": "eslint .",
     "preview": "vite preview",

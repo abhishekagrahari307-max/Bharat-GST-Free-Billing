@@ -574,3 +574,50 @@ export function checkRoleApiPermission(role, method, apiPath) {
 
   return null;
 }
+
+/**
+ * Exponential brute-force PIN rate limiter (locks out rapid guessing attempts).
+ */
+export function createPinRateLimiter({
+  maxFreeAttempts = 2,
+  baseCooldownMs = 3000,
+  maxCooldownMs = 30000,
+  nowFn = () => Date.now(),
+} = {}) {
+  let failedAttempts = 0;
+  let lockedUntil = 0;
+
+  return {
+    canAttempt() {
+      const now = nowFn();
+      const remainingMs = Math.max(0, lockedUntil - now);
+      return {
+        allowed: remainingMs === 0,
+        remainingMs,
+        remainingSeconds: Math.ceil(remainingMs / 1000),
+        failedAttempts,
+      };
+    },
+    recordFailure() {
+      const now = nowFn();
+      failedAttempts += 1;
+      if (failedAttempts > maxFreeAttempts) {
+        const exponent = failedAttempts - maxFreeAttempts - 1;
+        const penalty = Math.min(maxCooldownMs, baseCooldownMs * (2 ** exponent));
+        lockedUntil = now + penalty;
+      }
+      const remainingMs = Math.max(0, lockedUntil - now);
+      return {
+        failedAttempts,
+        lockedUntil,
+        cooldownMs: remainingMs,
+      };
+    },
+    recordSuccess() {
+      failedAttempts = 0;
+      lockedUntil = 0;
+      return { failedAttempts: 0, lockedUntil: 0 };
+    },
+  };
+}
+

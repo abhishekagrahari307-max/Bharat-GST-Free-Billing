@@ -22,11 +22,44 @@ import {
   checkRoleApiPermission,
 } from './localLock.js';
 
-const APP_VERSION = '1.10.86';
+const APP_VERSION = '6.0.0';
 const DB_NAME = 'bharat_gst_free_billing_db';
 const DB_STORE = 'state';
 const DB_KEY = 'books_v1';
 const LS_FALLBACK_KEY = 'bharat_gst_books_v1';
+const MULTI_TAB_CHANNEL_NAME = 'bharat_gst_multi_tab_sync_v1';
+const TAB_INSTANCE_ID = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+
+let multiTabChannel = null;
+function ensureMultiTabSync() {
+  if (multiTabChannel || typeof BroadcastChannel === 'undefined') return multiTabChannel;
+  try {
+    multiTabChannel = new BroadcastChannel(MULTI_TAB_CHANNEL_NAME);
+    multiTabChannel.onmessage = (event) => {
+      const msg = event?.data;
+      if (!msg || msg.sender === TAB_INSTANCE_ID) return;
+      if (msg.type === 'state-updated') {
+        stateCache = null;
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('fgsb-multi-tab-sync', { detail: msg }));
+        }
+      }
+    };
+  } catch {
+    multiTabChannel = null;
+  }
+  return multiTabChannel;
+}
+
+export function shouldBypassBrowserApi(pathname) {
+  if (!pathname || typeof pathname !== 'string') return false;
+  return (
+    pathname === '/api/cloud' ||
+    pathname.startsWith('/api/cloud/') ||
+    pathname === '/api/ai' ||
+    pathname.startsWith('/api/ai/')
+  );
+}
 
 const COLLECTIONS = [
   'bills', 'clients', 'templates', 'products', 'productions',
@@ -193,6 +226,13 @@ async function flushState() {
   try {
     localStorage.setItem(LS_FALLBACK_KEY, JSON.stringify(toStore));
   } catch { /* quota or private mode — IndexedDB already holds it */ }
+  try {
+    ensureMultiTabSync()?.postMessage({
+      type: 'state-updated',
+      sender: TAB_INSTANCE_ID,
+      at: Date.now(),
+    });
+  } catch { /* ignore broadcast failures */ }
 }
 
 function scheduleFlush() {
@@ -284,7 +324,15 @@ function extractApiPath(input) {
   }
 }
 
-const BHARAT_CHANGELOG_MD = `## [5.6.0] - 2026-11-21
+const BHARAT_CHANGELOG_MD = `## [6.0.0] - 2026-11-21
+**Professional Business OS — Single-Source Version Architecture, Verified GST/UTGST/GSTR-1/2B/3B Engine, Backup Integrity & Conflict Shield, Double-Entry Reversals, External SHA-256 Audit Anchoring, Hinglish Voice Billing & Live Cloud Passthrough.**
+
+### Added, Audited & Fixed
+- **Single-Source Version Architecture (\`version.json\`, \`scripts/sync-version.mjs\`)**: Unified \`v6.0.0\` across Live Web, GitHub \`README.md\`, HTML metadata, \`llms.txt\`, CA packages, and serverless APIs with automated CI drift guard.
+- **Live Cloud/AI Serverless Passthrough, Multi-Tab Sync & Backup Integrity Shield (\`browserApi.js\`, \`backupManager.js\`)**: Restored direct \`/api/cloud/*\` & \`/api/ai/*\` passthrough on Vercel/Cloudflare, added \`BroadcastChannel\` multi-tab sync, SHA-256 backup validation, Restore Preview diffing, and \`keep-newer\` conflict protection with automatic pre-restore safety snapshot.
+- **Double-Entry Reversal Vouchers, External SHA-256 Audit Anchor & Hinglish Voice Billing (\`doubleEntry.js\`, \`hashChain.js\`, \`voiceBilling.js\`, \`GSTReturns.jsx\`)**: Added \`createReversalVoucher\`, \`createExternalAuditAnchor\` + \`verifyChainAgainstExternalAnchor\`, Hinglish \`"<Party> ke naam se"\` + comma-modifier voice parsing, command history, and statutory \`gst.gov.in\` filing clarity.
+
+## [5.6.0] - 2026-11-21
 **$0/Month Full-Stack Cloudflare (Pages, Workers, D1 SQL, R2 Storage) + 25 Free-Tier AI Models Router & AI CA Munim.**
 
 ### Added & Hardened
@@ -1263,22 +1311,50 @@ async function handleBrowserApi(path, searchParams, init = {}) {
   }
   if (path === '/api/import' && method === 'POST') {
     const data = await parseBody(init);
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      return jsonRes({ error: 'Invalid backup payload: expected a valid JSON backup object.' }, 400);
+    }
+    const recognizedKeys = [
+      'profile', 'bills', 'clients', 'termsTemplates', 'products', 'expenses',
+      'recurring', 'receipts', 'profiles', 'purchases', 'productions',
+      'purchaseOrders', 'debitNotes', 'stockAdjustments', 'cashBook', 'bankStatements', 'meta',
+    ];
+    if (!recognizedKeys.some((k) => data[k] !== undefined)) {
+      return jsonRes({ error: 'Invalid backup payload: no recognized GST business collections found.' }, 400);
+    }
     const overwrite = searchParams.get('overwrite') === '1' || searchParams.get('overwrite') === 'true';
-    const counts = await applyImportPayload(state, data, overwrite);
+    const conflictMode = searchParams.get('conflict') || 'keep-newer';
+    // Capture automatic pre-restore safety snapshot before mutating books
+    state.backups = state.backups || {};
+    state.backups['pre-restore-safety'] = {
+      at: new Date().toISOString(),
+      reason: overwrite ? 'pre-overwrite-restore' : 'pre-merge-restore',
+      snapshot: snapshotForBackup(state),
+    };
+    const counts = await applyImportPayload(state, data, overwrite, conflictMode);
+    addHistory(state, {
+      kind: 'import',
+      label: overwrite ? 'Imported backup (overwrite)' : `Imported backup (${conflictMode})`,
+      counts,
+    });
     await scheduleFlush();
-    return jsonRes({ success: true, ...counts });
+    return jsonRes({ success: true, overwrite, conflictMode, safetyBackupSlot: 'pre-restore-safety', ...counts });
   }
 
   return jsonRes({ error: `Unhandled browser API route: ${method} ${path}` }, 404);
 }
 
-async function applyImportPayload(state, data, overwrite) {
+async function applyImportPayload(state, data, overwrite, conflictMode = 'keep-newer') {
   const counts = {
     billCount: 0, clientCount: 0, templateCount: 0, productCount: 0,
     expenseCount: 0, recurringCount: 0, receiptCount: 0, profileCount: 0,
     purchaseCount: 0, productionCount: 0, purchaseOrderCount: 0,
     debitNoteCount: 0, stockAdjustmentCount: 0, cashBookCount: 0, bankStatementCount: 0,
+    skippedNewerLocal: 0,
   };
+  if (overwrite) {
+    for (const c of COLLECTIONS) state.collections[c] = {};
+  }
   if (data.profile && (overwrite || !Object.keys(state.profile || {}).length)) {
     state.profile = data.profile;
   }
@@ -1303,7 +1379,17 @@ async function applyImportPayload(state, data, overwrite) {
     if (!Array.isArray(arr)) continue;
     for (const item of arr) {
       if (!item?.id) continue;
-      if (!overwrite && state.collections[col][item.id]) continue;
+      const existing = state.collections[col][item.id];
+      if (!overwrite && existing) {
+        if (conflictMode === 'skip-existing') continue;
+        const existingTs = Date.parse(existing.updatedAt || existing.createdAt || '') || 0;
+        const incomingTs = Date.parse(item.updatedAt || item.createdAt || '') || 0;
+        // Never overwrite a newer local record with an older backup record
+        if (incomingTs === 0 || existingTs >= incomingTs) {
+          counts.skippedNewerLocal++;
+          continue;
+        }
+      }
       state.collections[col][item.id] = item;
       counts[key]++;
     }
@@ -1322,6 +1408,7 @@ let backendModePromise = null;
 export function installBrowserApiFallback() {
   if (typeof window === 'undefined' || typeof window.fetch !== 'function' || window.__bharatBrowserApiInstalled) return;
   window.__bharatBrowserApiInstalled = true;
+  ensureMultiTabSync();
   const origFetch = window.fetch.bind(window);
 
   const detectMode = () => {
@@ -1343,6 +1430,8 @@ export function installBrowserApiFallback() {
   window.fetch = async (input, init) => {
     const parsed = extractApiPath(input);
     if (!parsed) return origFetch(input, init);
+    // Live serverless/edge routes (/api/cloud/* and /api/ai/*) must reach Vercel / Cloudflare Worker directly!
+    if (shouldBypassBrowserApi(parsed.path)) return origFetch(input, init);
     const mode = await detectMode();
     if (mode === 'server') return origFetch(input, init);
     return handleBrowserApi(parsed.path, parsed.searchParams, init);

@@ -163,15 +163,41 @@ export function parseVoiceTranscript(rawTranscript, { products = [], clients = [
 
   const normalized = normalizeSpokenNumbers(String(rawTranscript).trim());
 
+  // Pre-extract leading Hinglish/Hindi party phrase when spoken inline before the first item:
+  // e.g. "Sharma Traders ke naam se 5 packet rice, rate 500 rupaye"
+  //      "Rahul Kirana ke naam par 2 bag chini"
+  let bodyText = normalized;
+  const inlinePartyMatch = bodyText.match(
+    /^([^\s,;:\d][^,;:]{1,48}?)\s+(?:ke\s+naam\s+(?:se|par|pe)|के\s+नाम\s+(?:से|पर))\s+(.+)$/iu
+  );
+  if (inlinePartyMatch) {
+    const cRaw = inlinePartyMatch[1].replace(/^(?:client|customer|party|m\/s\.?)\s+/i, '').trim();
+    result.clientName = cRaw;
+    result.matchedClient = matchSavedClient(cRaw, clients);
+    bodyText = inlinePartyMatch[2].trim();
+  }
+
   // Split into clauses on commas, semicolons, newlines, " plus ", " aur ", " and ", " तथा ", " और "
-  const rawSegments = normalized
+  const splitSegments = bodyText
     .split(/(?:,|;|\n|\bplus\b|\baur\b|\band\b|और|तथा)/i)
     .map((s) => s.trim())
     .filter(Boolean);
 
+  // Merge modifier-only trailing clauses (e.g. ", rate 500 rupaye." or ", gst 5%") back into previous item
+  const modifierOnlyRe = /^(?:(?:rate|price|mrp|@|at|rs\.?|inr|₹|रेट|भाव|कीमत)\s*\d+(?:\.\d+)?(?:\s*(?:rupaye|rupees|rs\.?|inr|रुपये|रुपए|per\s+\w+))?|\d+(?:\.\d+)?\s*(?:rupaye|rupees|rs\.?|inr|रुपये|रुपए)|(?:gst|tax|igst|जीएसटी|टैक्स)\s*(?:@|of|is|rate)?\s*\d+(?:\.\d+)?\s*(?:%|percent|प्रतिशत)?|\d+(?:\.\d+)?\s*(?:%|percent|प्रतिशत)\s*(?:gst|tax|जीएसटी)|(?:discount|disc|less|छूट)\s*\d+(?:\.\d+)?\s*%?)[\s.!]*$/i;
+  const rawSegments = [];
+  for (const seg of splitSegments) {
+    if (rawSegments.length > 0 && modifierOnlyRe.test(seg) && !/^(?:client|customer|party|bill\s*to|ग्राहक|पार्टी|क्लाइंट)\b/i.test(rawSegments[rawSegments.length - 1])) {
+      rawSegments[rawSegments.length - 1] = `${rawSegments[rawSegments.length - 1]} ${seg}`;
+    } else {
+      rawSegments.push(seg);
+    }
+  }
+
   for (let seg of rawSegments) {
     // 1. Check if segment specifies client / party / customer
-    const clientMatch = seg.match(/^(?:client|customer|party|bill\s*to|ग्राहक|पार्टी|क्लाइंट)\s*[:-]?\s*(.+)$/i);
+    const clientMatch = seg.match(/^(?:client|customer|party|bill\s*to|ग्राहक|पार्टी|क्लाइंट)\s*[:-]?\s*(.+)$/i)
+      || seg.match(/^(.+?)\s+(?:ke\s+naam\s+(?:se|par|pe)|के\s+नाम\s+(?:से|पर))[\s.]*$/i);
     if (clientMatch) {
       const cRaw = clientMatch[1].trim();
       result.clientName = cRaw;
@@ -204,11 +230,12 @@ export function parseVoiceTranscript(rawTranscript, { products = [], clients = [
       working = working.replace(discMatch[0], ' ').trim();
     }
 
-    // 4. Extract Rate / Price: "rate 450", "@ 450", "at 1500", "rs 380", "₹380", "380 rupaye", "price 250"
+    // 4. Extract Rate / Price: "rate 450", "@ 450", "at 1500", "rs 380", "₹380", "380 rupaye", "45 रुपये"
+    // Note: JS `\b` does not match after Devanagari script, so use Unicode-safe lookahead `(?=\s|$|[.,;!?])`
     let rate = null;
     const ratePatterns = [
-      /(?:rate|price|mrp|@|at|rs\.?|inr|₹|रेट|भाव|कीमत)\s*(\d+(?:\.\d+)?)/i,
-      /(\d+(?:\.\d+)?)\s*(?:rupaye|rupees|rs\.?|inr|का|रुपये|रुपए)\b/i,
+      /(?:rate|price|mrp|@|at|rs\.?|inr|₹|रेट|भाव|कीमत)\s*(\d+(?:\.\d+)?)\s*(?:rupaye|rupees|rs\.?|inr|का|रुपये|रुपए)?/i,
+      /(\d+(?:\.\d+)?)\s*(?:rupaye|rupees|rs\.?|inr|का|रुपये|रुपए)(?=\s|$|[.,;!?])/i,
     ];
     for (const rp of ratePatterns) {
       const m = working.match(rp);
@@ -255,9 +282,11 @@ export function parseVoiceTranscript(rawTranscript, { products = [], clients = [
       }
     }
 
-    // Clean leftover filler words
+    // Clean leftover filler words & trailing punctuation (Unicode-safe for Hindi + English)
     const cleanedName = working
-      .replace(/\b(?:ka|ki|ke|for|each|per|wala)\b/gi, ' ')
+      .replace(/\b(?:ka|ki|ke|for|each|per|wala|rupaye|rupees)\b/gi, ' ')
+      .replace(/(?:^|\s)(?:रुपये|रुपए|का|की|के)(?=\s|$|[.,;!?])/g, ' ')
+      .replace(/[.,;:!?]+$/g, '')
       .replace(/\s+/g, ' ')
       .trim();
 
@@ -292,3 +321,39 @@ export function parseVoiceTranscript(rawTranscript, { products = [], clients = [
 
   return result;
 }
+
+export const VOICE_HISTORY_KEY = 'bharat_voice_command_history_v1';
+
+export function readVoiceCommandHistory() {
+  try {
+    if (typeof localStorage === 'undefined') return [];
+    const arr = JSON.parse(localStorage.getItem(VOICE_HISTORY_KEY) || '[]');
+    return Array.isArray(arr) ? arr.slice(0, 10) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function recordVoiceCommandHistory(commandText, { clientName = '', itemCount = 0 } = {}) {
+  const text = String(commandText || '').trim();
+  if (!text) return readVoiceCommandHistory();
+  const prev = readVoiceCommandHistory().filter((h) => h.text !== text);
+  const next = [
+    { text, clientName, itemCount, at: new Date().toISOString() },
+    ...prev,
+  ].slice(0, 10);
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(VOICE_HISTORY_KEY, JSON.stringify(next));
+    }
+  } catch { /* ignore */ }
+  return next;
+}
+
+export function clearVoiceCommandHistory() {
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.removeItem(VOICE_HISTORY_KEY);
+  } catch { /* ignore */ }
+  return [];
+}
+

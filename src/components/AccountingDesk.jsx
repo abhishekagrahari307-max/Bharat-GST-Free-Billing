@@ -7,6 +7,7 @@ import {
   CHART_OF_ACCOUNTS,
   deriveAutoJournalEntries,
   validateManualVoucher,
+  createReversalVoucher,
   computeTrialBalance,
   computeBalanceSheet,
   computeInventoryValuation,
@@ -188,6 +189,27 @@ export default function AccountingDesk({
       toast('Manual voucher removed', 'info');
     } catch (err) {
       toast(err?.message || 'Could not remove voucher', 'error');
+    }
+  };
+
+  const handleReverseManualVoucher = async (voucher) => {
+    const res = createReversalVoucher(voucher, { reason: 'Posted audit reversal' });
+    if (!res.valid) {
+      toast(res.error, 'error');
+      return;
+    }
+    const updated = [
+      res.voucher,
+      ...manualVouchers.map((v) => (
+        v.id === voucher.id ? { ...v, reversedByVoucherId: res.voucher.id, reversedAt: new Date().toISOString() } : v
+      )),
+    ];
+    try {
+      await saveJournalVouchers(updated);
+      setManualVouchers(updated);
+      toast(`Reversal Voucher (${res.voucher.voucherNo}) posted — original & reversal preserved in SHA-256 audit trail.`, 'success');
+    } catch (err) {
+      toast(err?.message || 'Could not post reversal voucher', 'error');
     }
   };
 
@@ -804,15 +826,31 @@ export default function AccountingDesk({
                       </td>
                       <td style={{ textAlign: 'right', fontWeight: 600 }}>{formatCurrency(amt)}</td>
                       <td>
-                        <button
-                          type="button"
-                          className="btn btn-secondary"
-                          style={{ padding: '0.3rem 0.5rem' }}
-                          onClick={() => handleDeleteManualVoucher(v.id)}
-                          title="Delete manual voucher"
-                        >
-                          <Trash2 size={14} />
-                        </button>
+                        <div style={{ display: 'flex', gap: '0.35rem', alignItems: 'center' }}>
+                          {!v.isReversal && !v.reversedByVoucherId && (
+                            <button
+                              type="button"
+                              className="btn btn-secondary"
+                              style={{ padding: '0.28rem 0.5rem', fontSize: '0.72rem' }}
+                              onClick={() => handleReverseManualVoucher(v)}
+                              title="Post immutable audit reversal entry (Dr <-> Cr)"
+                            >
+                              Reverse
+                            </button>
+                          )}
+                          {v.reversedByVoucherId && (
+                            <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>Reversed</span>
+                          )}
+                          <button
+                            type="button"
+                            className="btn btn-secondary"
+                            style={{ padding: '0.3rem 0.5rem' }}
+                            onClick={() => handleDeleteManualVoucher(v.id)}
+                            title="Delete manual voucher"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );

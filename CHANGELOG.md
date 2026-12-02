@@ -5,6 +5,24 @@ Bharat GST Free Billing follows a **Daily Continuous Release & Safe Auto-Update*
 
 ---
 
+## [6.0.0] - 2026-11-21
+
+**Professional Business OS — Single-Source Version Architecture, Verified GST/UTGST/GSTR-1/2B/3B Engine, Backup Integrity & Conflict Shield, Double-Entry Reversals, External SHA-256 Audit Anchoring, Hinglish Voice Billing & Live Cloud Passthrough.**
+
+### Added, Audited & Fixed
+- **Single-Source Version Architecture (`version.json`, `public/version.json`, `scripts/sync-version.mjs`, `vite.config.js`)**: Eliminated version drift across `package.json`, `README.md`, `index.html`, `src/index.html`, `public/llms.txt`, `docs-site`, `browserApi.js`, `hashChain.js`, and live serverless APIs — every surface now derives from `version.json` (`v6.0.0`).
+- **Live Cloud & Free AI Serverless Passthrough + Multi-Tab Sync (`src/utils/browserApi.js`, `src/utils/backupManager.js`)**: Fixed `installBrowserApiFallback()` so `/api/cloud/*` and `/api/ai/*` reach live Vercel/Cloudflare serverless endpoints directly; added `BroadcastChannel` multi-tab cache invalidation, backup SHA-256 integrity checks (`validateBackupPayload`, `computeBackupChecksum`), Restore Preview (`previewBackupRestore`), pre-restore safety snapshot rollback, and `keep-newer` timestamp conflict protection.
+- **Double-Entry Reversal Vouchers, External SHA-256 Audit Anchoring & PIN Brute-Force Guard (`src/utils/doubleEntry.js`, `src/utils/hashChain.js`, `src/utils/localLock.js`, `src/components/AccountingDesk.jsx`)**: Added immutable `createReversalVoucher` (`Dr <-> Cr`), `createExternalAuditAnchor` + `verifyChainAgainstExternalAnchor` to detect even full local chain rewrites, and `createPinRateLimiter`.
+- **Hindi/Hinglish Voice Billing & Statutory GST Portal Clarity (`src/utils/voiceBilling.js`, `src/components/VoiceBillingModal.jsx`, `src/components/GSTReturns.jsx`, `src/utils/hardwareBridge.js`)**: Fixed inline Hinglish customer & modifier parsing (`"Sharma Traders ke naam se 5 packet rice, rate 500 rupaye."`), added recent voice command history + explicit pre-invoice confirmation, statutory GSTR preparation vs `gst.gov.in` filing banner, and `getHardwareCapabilities()` mobile fallback diagnostics.
+
+### How to update
+**Current version:** 5.6.0  →  **New version:** 6.0.0
+
+- **Web & Installable PWA**: Refresh the page or click **Update** in **Settings → About & Updates** (`5.6.0` → `6.0.0`).
+- **Desktop / Portable (`Free-GST-Billing.zip` / `Free-GST-Billing-v6.0.0.zip`)**: Click **Update** in **Settings**, or download `Free-GST-Billing-v6.0.0.zip` and extract over your existing folder (your `data/` folder is never touched).
+
+---
+
 ## [5.6.0] - 2026-11-21
 
 **$0/Month Full-Stack Cloudflare (Pages, Workers, D1 SQL, R2 Storage) + 25 Free-Tier AI Models Router & AI CA Munim.**

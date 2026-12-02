@@ -166,7 +166,7 @@ export async function handleVercelApi(req, res, { env = process.env, fetchImpl =
     return sendJson(res, 200, {
       ok: true,
       service: 'bharat-gst-vercel-supabase-cloud',
-      version: '5.6.0',
+      version: '6.0.0',
       bindings: {
         d1Database: hasSupabase,
         r2Storage: hasSupabase,
@@ -286,7 +286,7 @@ export async function handleVercelApi(req, res, { env = process.env, fetchImpl =
         headers: upsertHeaders,
         body: JSON.stringify([{
           tenant_id: effectiveTenant,
-          schema_version: String(body.schemaVersion || '5.6.0'),
+          schema_version: String(body.schemaVersion || '6.0.0'),
           sha256,
           invoice_count: bills.length,
           client_count: clients.length,

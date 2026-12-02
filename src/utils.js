@@ -1188,17 +1188,32 @@ const STATE_NAME_BY_CODE = INDIAN_STATES.reduce((acc, name) => {
 }, {});
 export const stateNameForCode = (code) => STATE_NAME_BY_CODE[String(code || '').trim()] || null;
 
-// Get 2-digit GST state code from state name or GSTIN
+// Get 2-digit GST state code from state name, portal "04-Chandigarh" string, 2-digit code, or 15-char GSTIN
 export const getStateCode = (stateOrGstin) => {
   if (!stateOrGstin) return '';
-  const s = stateOrGstin.trim();
-  // If it looks like a GSTIN (15 chars), extract first 2 digits
+  const s = String(stateOrGstin).trim();
+  // 1. 15-char GSTIN: extract first 2 digits
   if (/^\d{2}[A-Z0-9]{13}$/i.test(s)) {
     const prefix = s.substring(0, 2);
     return LEGACY_STATE_CODE_MAP[prefix] || prefix;
   }
-  const code = GST_STATE_CODES[s.toLowerCase()] || '';
-  return LEGACY_STATE_CODE_MAP[code] || code;
+  // 2. Direct state name lookup (e.g. "Uttar Pradesh", "Chandigarh")
+  const direct = GST_STATE_CODES[s.toLowerCase()];
+  if (direct) return LEGACY_STATE_CODE_MAP[direct] || direct;
+  // 3. Portal / Offline Tool / Tally prefixed format (e.g. "04-Chandigarh", "09 - Uttar Pradesh")
+  const prefixed = s.match(/^(\d{2})\s*-\s*(.+)$/);
+  if (prefixed) {
+    const codePart = LEGACY_STATE_CODE_MAP[prefixed[1]] || prefixed[1];
+    if (STATE_NAME_BY_CODE[codePart]) return codePart;
+    const byName = GST_STATE_CODES[prefixed[2].trim().toLowerCase()];
+    if (byName) return LEGACY_STATE_CODE_MAP[byName] || byName;
+  }
+  // 4. Bare 2-digit GST state code (e.g. "04", "09", "38")
+  if (/^\d{2}$/.test(s)) {
+    const mapped = LEGACY_STATE_CODE_MAP[s] || s;
+    if (STATE_NAME_BY_CODE[mapped]) return mapped;
+  }
+  return '';
 };
 
 // v1.10.76 (#82) - is a purchase inter-state? Compares the state in the

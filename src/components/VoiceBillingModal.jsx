@@ -1,8 +1,13 @@
 // Bharat AI Voice Billing™ Modal — Speak or type naturally in Hinglish,
 // Hindi (हिंदी), or Indian English to populate Client + Line Items in 1 click.
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { Mic, MicOff, Sparkles, PlusCircle, X, CheckCircle2, Volume2 } from 'lucide-react';
-import { parseVoiceTranscript } from '../utils/voiceBilling';
+import { Mic, MicOff, Sparkles, PlusCircle, X, CheckCircle2, Volume2, History } from 'lucide-react';
+import {
+  parseVoiceTranscript,
+  readVoiceCommandHistory,
+  recordVoiceCommandHistory,
+  clearVoiceCommandHistory,
+} from '../utils/voiceBilling';
 import { parseInvoiceWithFreeAi, readFreeAiSettings } from '../utils/freeAiModels';
 import { formatCurrency } from '../utils';
 
@@ -29,6 +34,7 @@ export default function VoiceBillingModal({
   const [errorMsg, setErrorMsg] = useState('');
   const [aiParsedState, setAiParsedState] = useState({ forTranscript: '', result: null });
   const [aiBusy, setAiBusy] = useState(false);
+  const [cmdHistory, setCmdHistory] = useState(() => readVoiceCommandHistory());
   const recRef = useRef(null);
 
   useEffect(() => {
@@ -128,6 +134,12 @@ export default function VoiceBillingModal({
 
   const handleApply = () => {
     if (!parsed.items.length && !parsed.clientName) return;
+    setCmdHistory(
+      recordVoiceCommandHistory(transcript, {
+        clientName: parsed.clientName || '',
+        itemCount: parsed.items.length,
+      })
+    );
     onApply?.(parsed);
     setTranscript('');
     onClose?.();
@@ -249,6 +261,36 @@ export default function VoiceBillingModal({
           ))}
         </div>
 
+        {/* Recent Voice Command History */}
+        {cmdHistory.length > 0 && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', marginBottom: '0.85rem', alignItems: 'center' }}>
+            <span style={{ fontSize: '0.73rem', color: 'var(--text-muted)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <History size={12} /> Recent commands:
+            </span>
+            {cmdHistory.slice(0, 4).map((h, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => setTranscript(h.text)}
+                style={{
+                  fontSize: '0.71rem', padding: '0.18rem 0.52rem', borderRadius: 999,
+                  border: '1px solid var(--border)', background: 'var(--bg-primary)',
+                  color: 'var(--text-secondary)', cursor: 'pointer',
+                }}
+              >
+                {h.text.length > 40 ? `${h.text.slice(0, 40)}…` : h.text}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => setCmdHistory(clearVoiceCommandHistory())}
+              style={{ fontSize: '0.69rem', border: 'none', background: 'transparent', color: 'var(--text-muted)', cursor: 'pointer', textDecoration: 'underline' }}
+            >
+              Clear
+            </button>
+          </div>
+        )}
+
         {/* Live Parsed Preview */}
         {(parsed.clientName || parsed.items.length > 0) && (
           <div style={{ border: '1px solid var(--border)', borderRadius: 10, padding: '0.75rem 0.9rem', marginBottom: '1rem', background: 'var(--bg-secondary)' }}>
@@ -305,6 +347,9 @@ export default function VoiceBillingModal({
                 </table>
               </div>
             )}
+            <div style={{ marginTop: '0.55rem', fontSize: '0.73rem', color: 'var(--text-muted)' }}>
+              ✓ Review Party, Qty, Rate &amp; GST above — clicking <b>Add to Invoice</b> only populates the editable draft invoice (never auto-finalizes).
+            </div>
           </div>
         )}
 

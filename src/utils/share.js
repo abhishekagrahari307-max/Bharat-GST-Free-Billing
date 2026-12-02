@@ -106,7 +106,7 @@ function downloadBlob(blob, fileName) {
   a.href = url;
   a.download = String(fileName || 'document.pdf').replace(/[\\/:*?"<>|]+/g, '-');
   document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  setTimeout(() => URL.revokeObjectURL(url), 60000)?.unref?.();
 }
 
 // 'shared' | 'cancelled' | 'blocked' (too long after the click) | 'no'

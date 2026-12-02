@@ -148,7 +148,7 @@ export async function buildCaWorkpaperBundle({
   return {
     magic: CA_PACKAGE_MAGIC,
     software: 'Bharat GST Free Billing',
-    version: '5.3.0',
+    version: '6.0.0',
     generatedAt: new Date().toISOString(),
     business: {
       name: profile?.businessName || 'My Business',
@@ -253,3 +253,74 @@ export async function openCaPackage(text, passphrase = '') {
   }
   return JSON.parse(new TextDecoder().decode(pt));
 }
+
+/**
+ * Generates a portable External Cryptographic Anchor Certificate for the SHA-256 audit chain.
+ * Exporting/saving this anchor outside IndexedDB (e.g., to CA email, cloud, or printed PDF)
+ * detects even a full local chain rewrite where an attacker recomputes all local hashes.
+ */
+export async function createExternalAuditAnchor(chain = [], { businessGstin = '', fyLabel = '' } = {}) {
+  const verification = await verifyAuditChain(chain);
+  if (!verification.valid) {
+    throw new Error(`Cannot anchor an invalid audit chain: ${verification.reason}`);
+  }
+  const hashesConcat = chain.map((b) => `${b.index}:${b.hash}`).join('|');
+  const chainDigestSha256 = await sha256Hex(hashesConcat || GENESIS_HASH);
+  return {
+    schema: 'bharat-audit-anchor-v1',
+    version: '6.0.0',
+    anchoredAt: new Date().toISOString(),
+    businessGstin: String(businessGstin || '').trim().toUpperCase(),
+    fyLabel: String(fyLabel || ''),
+    blockCount: chain.length,
+    headIndex: chain.length > 0 ? chain[chain.length - 1].index : -1,
+    headHash: verification.headHash,
+    genesisHash: chain.length > 0 ? chain[0].hash : GENESIS_HASH,
+    chainDigestSha256,
+  };
+}
+
+/**
+ * Independently verifies a local SHA-256 audit chain against a previously exported External Anchor.
+ * Allows new append-only blocks after the anchor point while catching any historical rewrite or truncation.
+ */
+export async function verifyChainAgainstExternalAnchor(chain = [], anchor = null) {
+  if (!anchor || anchor.schema !== 'bharat-audit-anchor-v1') {
+    return { valid: false, reason: 'Invalid or missing external audit anchor certificate.' };
+  }
+  const internal = await verifyAuditChain(chain);
+  if (!internal.valid) {
+    return { valid: false, reason: internal.reason, brokenIndex: internal.brokenIndex };
+  }
+  if (chain.length < anchor.blockCount) {
+    return {
+      valid: false,
+      reason: `Audit chain truncated: expected at least ${anchor.blockCount} anchored blocks, found ${chain.length}.`,
+    };
+  }
+  if (anchor.blockCount === 0) {
+    return { valid: true, appendedBlocksSinceAnchor: chain.length, headHash: internal.headHash };
+  }
+  const anchoredSlice = chain.slice(0, anchor.blockCount);
+  const anchoredHead = anchoredSlice[anchoredSlice.length - 1];
+  if (anchoredHead.hash !== anchor.headHash) {
+    return {
+      valid: false,
+      reason: `Historical chain rewrite detected at/before block #${anchor.headIndex}: local hash ${anchoredHead.hash.slice(0, 12)}… does not match external anchor ${anchor.headHash.slice(0, 12)}…`,
+    };
+  }
+  const sliceDigest = await sha256Hex(anchoredSlice.map((b) => `${b.index}:${b.hash}`).join('|'));
+  if (sliceDigest !== anchor.chainDigestSha256) {
+    return {
+      valid: false,
+      reason: 'External anchor SHA-256 digest mismatch — historical audit blocks were rebuilt.',
+    };
+  }
+  return {
+    valid: true,
+    anchoredBlockCount: anchor.blockCount,
+    appendedBlocksSinceAnchor: chain.length - anchor.blockCount,
+    headHash: internal.headHash,
+  };
+}
+

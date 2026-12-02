@@ -1663,6 +1663,30 @@ export default function GSTReturns({ onOpenPurchases } = {}) {
           title="GST Portal: open gst.gov.in in your browser" />}
       />
 
+      {/* Statutory Return Preparation vs Official GST Portal Filing Notice */}
+      <div
+        className="glass-panel"
+        role="note"
+        style={{
+          padding: '0.6rem 0.95rem',
+          marginBottom: '0.75rem',
+          borderLeft: '3px solid var(--primary)',
+          fontSize: '0.77rem',
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: '0.5rem',
+        }}
+      >
+        <span>
+          <strong>Return Preparation &amp; Offline Export Workspace:</strong> Bharat GST prepares and reconciles official GSTR-1 (JSON &amp; V3.2.4 CSV), GSTR-2B ITC &amp; GSTR-3B workpapers locally. Official return submission, DSC/EVC verification &amp; ARN generation happen only after uploading on{' '}
+          <a href="https://gst.gov.in" target="_blank" rel="noopener noreferrer" style={{ fontWeight: 700, color: 'var(--primary)' }}>
+            gst.gov.in
+          </a>.
+        </span>
+      </div>
+
       {/* Pre-Filing CA GST Audit & Portal Readiness Score */}
       <GstHealthAuditor bills={allFilteredBills} sellerGstin={profile?.gstin || ''} />
 

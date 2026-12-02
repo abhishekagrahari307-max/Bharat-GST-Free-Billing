@@ -394,3 +394,157 @@ export async function writeBackupToBrowserDirectory(fileName, content, { interac
   await writable.close();
   return handle.name || 'Local Folder';
 }
+
+const BACKUP_COLLECTION_KEYS = [
+  'bills', 'clients', 'termsTemplates', 'products', 'expenses',
+  'recurring', 'receipts', 'profiles', 'purchases', 'productions',
+  'purchaseOrders', 'debitNotes', 'stockAdjustments', 'cashBook', 'bankStatements',
+];
+
+function stableBackupStringify(value) {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(stableBackupStringify).join(',')}]`;
+  const keys = Object.keys(value)
+    .filter((k) => k !== 'checksumSha256')
+    .sort();
+  return `{${keys.map((k) => `${JSON.stringify(k)}:${stableBackupStringify(value[k])}`).join(',')}}`;
+}
+
+export async function computeBackupChecksum(payload) {
+  const canonical = stableBackupStringify(payload || {});
+  const bytes = new TextEncoder().encode(canonical);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+export async function validateBackupPayload(payload) {
+  const errors = [];
+  const warnings = [];
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    return { valid: false, errors: ['Backup file is not a valid JSON object.'], warnings, recordCount: 0 };
+  }
+  const hasAnySection = payload.profile !== undefined || payload.meta !== undefined
+    || BACKUP_COLLECTION_KEYS.some((k) => payload[k] !== undefined);
+  if (!hasAnySection) {
+    errors.push('Backup JSON does not contain any recognized Bharat GST collections (bills, clients, products, profile, etc.).');
+  }
+  let recordCount = 0;
+  for (const key of BACKUP_COLLECTION_KEYS) {
+    if (payload[key] === undefined) continue;
+    if (!Array.isArray(payload[key])) {
+      errors.push(`Collection "${key}" must be an array.`);
+      continue;
+    }
+    recordCount += payload[key].length;
+    for (let i = 0; i < payload[key].length; i++) {
+      const rec = payload[key][i];
+      if (!rec || typeof rec !== 'object') {
+        errors.push(`Invalid record at ${key}[${i}].`);
+        break;
+      }
+      if (!rec.id) {
+        warnings.push(`Record ${key}[${i}] is missing an explicit "id" field.`);
+      }
+    }
+  }
+  if (payload.checksumSha256) {
+    const computed = await computeBackupChecksum(payload);
+    if (computed !== payload.checksumSha256) {
+      errors.push('Backup SHA-256 integrity checksum mismatch (file may be truncated or modified).');
+    }
+  }
+  return {
+    valid: errors.length === 0,
+    errors,
+    warnings,
+    recordCount,
+  };
+}
+
+export async function previewBackupRestore(currentData = {}, incomingData = {}) {
+  const validation = await validateBackupPayload(incomingData);
+  if (!validation.valid) {
+    return {
+      ...validation,
+      newRecords: 0,
+      newerInBackup: 0,
+      newerInLocal: 0,
+      unchanged: 0,
+      collectionBreakdown: {},
+    };
+  }
+  let newRecords = 0;
+  let newerInBackup = 0;
+  let newerInLocal = 0;
+  let unchanged = 0;
+  const collectionBreakdown = {};
+
+  for (const key of BACKUP_COLLECTION_KEYS) {
+    const localArr = Array.isArray(currentData?.[key]) ? currentData[key] : [];
+    const incomingArr = Array.isArray(incomingData?.[key]) ? incomingData[key] : [];
+    if (!localArr.length && !incomingArr.length) continue;
+    const localById = new Map(localArr.filter((r) => r?.id).map((r) => [r.id, r]));
+    const stats = { localCount: localArr.length, incomingCount: incomingArr.length, added: 0, updatedFromBackup: 0, protectedNewerLocal: 0, identical: 0 };
+    for (const item of incomingArr) {
+      if (!item?.id || !localById.has(item.id)) {
+        newRecords += 1;
+        stats.added += 1;
+        continue;
+      }
+      const existing = localById.get(item.id);
+      const localTs = Date.parse(existing.updatedAt || existing.createdAt || '') || 0;
+      const incomingTs = Date.parse(item.updatedAt || item.createdAt || '') || 0;
+      if (JSON.stringify(existing) === JSON.stringify(item)) {
+        unchanged += 1;
+        stats.identical += 1;
+      } else if (incomingTs > 0 && incomingTs > localTs) {
+        newerInBackup += 1;
+        stats.updatedFromBackup += 1;
+      } else {
+        newerInLocal += 1;
+        stats.protectedNewerLocal += 1;
+      }
+    }
+    collectionBreakdown[key] = stats;
+  }
+
+  return {
+    ...validation,
+    newRecords,
+    newerInBackup,
+    newerInLocal,
+    unchanged,
+    collectionBreakdown,
+  };
+}
+
+export async function getStoragePersistenceDiagnostics() {
+  const fileSystemAccessSupported = supportsBrowserFolderBackup();
+  let persisted = false;
+  let usageBytes = null;
+  let quotaBytes = null;
+  if (typeof navigator !== 'undefined' && navigator.storage) {
+    try {
+      if (typeof navigator.storage.persisted === 'function') {
+        persisted = Boolean(await navigator.storage.persisted());
+      }
+      if (typeof navigator.storage.estimate === 'function') {
+        const est = await navigator.storage.estimate();
+        usageBytes = est?.usage ?? null;
+        quotaBytes = est?.quota ?? null;
+      }
+    } catch { /* ignore */ }
+  }
+  return {
+    persisted,
+    usageBytes,
+    quotaBytes,
+    fileSystemAccessSupported,
+    backupGuidance: persisted
+      ? 'Browser granted persistent storage, plus keep periodic .fgsb / cloud backups for hardware/device failure recovery.'
+      : 'Browser storage may be evicted under low disk pressure (especially iOS Safari / private windows) — export regular .fgsb backups or enable Cloud Sync.',
+  };
+}
+

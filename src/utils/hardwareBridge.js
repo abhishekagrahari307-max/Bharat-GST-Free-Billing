@@ -157,3 +157,26 @@ export async function printSilentEscPosWebUsb(escPosBytes) {
   }
   throw new Error('Direct ESC/POS hardware printing requires Chrome/Edge with WebUSB or WebSerial support.');
 }
+
+export function isWebSerialSupported() {
+  return typeof navigator !== 'undefined' && 'serial' in navigator;
+}
+
+export function isWebUsbSupported() {
+  return typeof navigator !== 'undefined' && 'usb' in navigator;
+}
+
+export function getHardwareCapabilities() {
+  const webSerialSupported = isWebSerialSupported();
+  const webUsbSupported = isWebUsbSupported();
+  return {
+    webSerialSupported,
+    webUsbSupported,
+    browserPrintFallback: true,
+    weightManualFallback: true,
+    platformNotice: webSerialSupported || webUsbSupported
+      ? 'Direct USB/COM thermal printer & weighing scale supported, with standard Browser Print fallback.'
+      : 'WebSerial/WebUSB unavailable on this browser/mobile OS — using standard Browser/System Print & manual weight entry fallback.',
+  };
+}
+
