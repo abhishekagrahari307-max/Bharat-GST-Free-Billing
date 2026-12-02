@@ -7,7 +7,7 @@ export const SITE = {
   url: 'https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/',
   appUrl: 'https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/',
   publisher: { name: 'Abhishek Agrahari', url: 'https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/' },
-  version: '6.0.2',
+  version: '6.1.0',
   repo: 'https://github.com/abhishekagrahari307-max/Bharat-GST-Free-Billing',
   download: '../',
 };
@@ -39,10 +39,14 @@ export const SEO = {
     title: 'GST bill printing on 58 mm and 80 mm thermal receipt printers',
     description: 'Print GST bills on 58 mm and 80 mm thermal printers: set up the printer, the print preview, auto-print on save, what a receipt shows, and fixes for faint or cut-off prints.',
   },
+  'new-functions': {
+    title: 'All 15 Pro Functions, Connect & Sync Hub & Every App Tab Explained',
+    description: 'Complete step-by-step guide to 5G Sync, Cloud Sync, Weighing Scale, Tally Import, WhatsApp B2B Storefront, FY Rollover, GSTR-2B Action Sheet, GSTR-9, Sec 43B(h), ITR-3/4, Multi-Godown FEFO, Sound ON/OFF, and Remind Me Later Auto-Updates.',
+  },
 };
 
 export const NAV = [
-  { title: 'Start here', pages: ['index', 'install', 'install-mac', 'install-linux', 'update', 'first-run', 'first-invoice', 'gst-basics', 'security', 'privacy'] },
+  { title: 'Start here', pages: ['index', 'new-functions', 'install', 'install-mac', 'install-linux', 'update', 'first-run', 'first-invoice', 'gst-basics', 'security', 'privacy'] },
   { title: 'Invoicing', pages: ['invoices', 'invoice-options', 'thermal-printing', 'dashboard'] },
   { title: 'Clients, stock and payments', pages: ['clients', 'products', 'receipts', 'cash-book', 'recurring'] },
   { title: 'Buying', pages: ['purchases', 'expenses'] },

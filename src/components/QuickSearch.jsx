@@ -6,6 +6,7 @@ import { allBillSpecSearchValues } from '../utils/industryFields';
 import { HOW_TO, VIEW_LABELS, matchHowTo, matchHelp, whereLabel } from '../utils/howTo';
 import HELP_INDEX from '../utils/helpIndex.json';
 import { openCustomiseMenu } from './MenuCustomise';
+import { isAppSoundEnabled, setAppSoundEnabled } from '../utils/welcomeSound';
 import { toast } from './Toast';
 import HelpButton from './HelpButton';
 
@@ -64,21 +65,87 @@ function spotlight({ id, text, click, fallbackId }) {
 }
 
 const SETTINGS_JUMPS = [
-  ['Company profile', 'section-company'], ['Payment accounts', 'section-company'],
-  ['Print & PDF Settings', 'section-print'], ['PDF Style Editor', 'section-print'],
-  ['Business type presets', 'section-print'], ['Section labels', 'section-print'],
-  ['Watermarks', 'section-print'], ['Multi-copy print', 'section-print'],
-  ['Digital signature', 'section-company'], ['Company letterhead', 'section-print'],
-  ['Business type', 'section-biztype'], ['Features', 'section-modules'], ['Region preference', 'section-region'],
-  ['Google Drive backup', 'section-cloud'], ['App & updates', 'section-updates'],
+  ['Company profile', 'section-company', 'company firm gstin pan address'],
+  ['Payment accounts', 'section-company', 'bank account upi qr ifsc'],
+  ['Print & PDF Settings', 'section-print', 'print pdf paper thermal template'],
+  ['PDF Style Editor', 'section-print', 'style layout design colour'],
+  ['Business type presets', 'section-print', 'preset industry pharmacy kirana'],
+  ['Section labels', 'section-print', 'labels hindi tamil marathi bengali'],
+  ['Watermarks', 'section-print', 'watermark paid draft copy'],
+  ['Multi-copy print', 'section-print', 'original duplicate triplicate'],
+  ['Digital signature', 'section-company', 'signature stamp seal'],
+  ['Company letterhead', 'section-print', 'letterhead header footer'],
+  ['Business type', 'section-biztype', 'business type shop wholesale service'],
+  ['Features & Pro module links', 'section-modules', 'features modules enable disable'],
+  ['Region preference', 'section-region', 'region india international export currency'],
+  ['Google Drive backup', 'section-cloud', 'google drive cloud backup'],
+  ['App & updates (Remind Me Later & Auto-Update)', 'section-updates', 'update upgrade remind later snooze auto update अपडेट'],
   // v1.10.86 - the Control Panel's buttons, now in Settings.
-  ['Restart, stop or remove the app', 'section-app'], ['Backup files (ZIP), restore, move to another PC', 'section-backupzip'],
-  ['Appearance: App colour', 'section-appearance'], ['Appearance: Text size', 'section-appearance'], ['Appearance: Compact lists', 'section-appearance'], ['Appearance: Red dots in the menu', 'section-appearance'],
+  ['Restart, stop or remove the app', 'section-app', 'restart stop uninstall remove'],
+  ['Backup files (ZIP), restore, move to another PC', 'section-backupzip', 'backup zip restore move pc'],
+  ['Sound & voice audio (Turn Sound ON / OFF)', 'section-sound', 'sound on off mute unmute volume voice greeting chime audio साउंड आवाज बंद चालू'],
+  ['Appearance: App colour', 'section-appearance', 'colour color theme'],
+  ['Appearance: Text size', 'section-appearance', 'text font size zoom'],
+  ['Appearance: Compact lists', 'section-appearance', 'compact dense rows'],
+  ['Appearance: Red dots in the menu', 'section-appearance', 'red dots badge sidebar'],
+];
+
+const HUB_MODULE_JUMPS = [
+  ['☁️ Cloud $0/mo Sync & 24 Free AI Models', 'cloud0', 'cloudflare supabase cloud sync free ai groq gemini openrouter r2 d1 क्लाउड सिंक'],
+  ['📱 5G WebRTC Mobile ↔ Counter PC Sync', 'p2p', '5g mobile pc laptop sync qr pin webrtc मोबाइल पीसी सिंक'],
+  ['⚖️ Weighing Scale (Kanta) & Silent POS Printer', 'hardware', 'weighing scale kanta taraju webserial silent thermal pos usb कांटा मशीन तराजू थर्मल'],
+  ['📥 Tally XML & Vyapar Excel Importer', 'migrate', 'tally prime xml vyapar excel migration import टैली व्यापार इम्पोर्ट'],
+  ['🛍️ B2B WhatsApp Catalog & Smart FIFO Settlement', 'fifo', 'b2b whatsapp catalog order parser fifo udhaar settlement कैटलॉग उधार निपटान'],
+  ['📅 Year-End FY Rollover (31 March → 1 April)', 'rollover', 'year end rollover 31 march 1 april closing stock opening balance period lock रोलओवर नया साल'],
+  ['🏛️ CA Multi-Client .bharatca Reviewer Hub', 'cahub', 'ca multi client hub bharatca reviewer sha256 audit सीए हब ऑडिट'],
+  ['🧾 GSTR-2B ITC Action Sheet (Sec 16(2)(aa))', 'fuzzy2b', 'gstr-2b gstr2b 2b itc action sheet accept pending defer reject table 4 इनपुट क्रेडिट'],
+  ['🛡️ AI GST Notice Shield & GSTR-9 / CMP-08', 'notice', 'gst notice shield gstr-9 gstr9 cmp-08 annual return sec 17(5) rule 37 180 days जीएसटी नोटिस'],
+  ['🧠 AI Munim & Sec 43B(h) MSME 45-Day Shield', 'munim', 'ai munim sec 43b 43bh msme 15 45 days deduction margin advisor मुनीम एमएसएमई'],
+  ['📊 ITR-3/4, AIS/26AS & Form 26Q TDS', 'itr', 'itr-3 itr-4 itr3 itr4 ais 26as form 26q tds 44ad 44ada 87a इनकम टैक्स टीडीएस'],
+  ['🏭 Godown / Warehouse Transfer, FEFO & BOM', 'supplychain', 'godown warehouse transfer challan fefo expiry batch manufacturing bom गोदाम वेयरहाउस एक्सपायरी'],
+  ['📈 30-Day Cash-Flow & Dead-Stock Forecaster', 'forecast', '30 day cash flow dead stock slow moving stockout forecast नकदी डेड स्टॉक'],
+  ['🆘 SOS Help, Support & Hinglish GST Dictionary', 'action:sos', 'sos help support review dictionary glossary demo store मदद शब्दकोश'],
+  ['💾 PC Folder Live Mirror & System Health', 'action:health', 'pc folder mirror backup health scorecard फोल्डर बैकअप हेल्थ'],
+];
+
+const INNER_TAB_JUMPS = [
+  // GST Returns tabs
+  { view: 'filing', tab: 'gstr1', label: 'GST Returns → GSTR-1 (JSON & Govt CSVs)', searchText: 'gstr1 gstr-1 b2b b2cs hsn cdnr json csv table 12' },
+  { view: 'filing', tab: 'gstr3b', label: 'GST Returns → GSTR-3B (Tax Payable & ITC Set-Off)', searchText: 'gstr3b gstr-3b 3b table 3.1 table 4 set off cash payable' },
+  { view: 'filing', tab: 'gstr2b', label: 'GST Returns → GSTR-2B Reconciliation', searchText: 'gstr2b gstr-2b 2b purchase match supplier credit' },
+  { view: 'filing', tab: 'gstr9', label: 'GST Returns → GSTR-9 Annual Return & CMP-08', searchText: 'gstr9 gstr-9 annual return cmp08 cmp-08 composition notice shield सालाना रिटर्न' },
+  { view: 'filing', tab: 'tds', label: 'GST Returns → TDS / TCS Report', searchText: 'gst tds tcs section 51 section 52 ecommerce' },
+  { view: 'filing', tab: 'guide', label: 'GST Returns → Step-by-Step Filing Guide', searchText: 'filing guide nil return portal steps error fix' },
+  // Reports 4 Pillars & Sub-tabs
+  { view: 'reports', tab: 'pl', label: 'Reports → Profit & Loss Statement', searchText: 'profit loss p&l income revenue cogs munafa' },
+  { view: 'reports', tab: 'doubleentry', label: 'Reports → Trial Balance & Journal Vouchers (F4–F7)', searchText: 'trial balance double entry journal contra payment receipt voucher ledger' },
+  { view: 'reports', tab: 'balancesheet', label: 'Reports → Schedule III Balance Sheet', searchText: 'balance sheet assets liabilities capital schedule iii बैलेंस शीट' },
+  { view: 'reports', tab: 'aging', label: 'Reports → Outstanding & Aging Receivables', searchText: 'outstanding aging receivables overdue 30 60 90 days udhaar bakaya बकाया' },
+  { view: 'reports', tab: 'party', label: 'Reports → Party-Wise Outstanding', searchText: 'party outstanding client customer supplier balance खाता बकाया' },
+  { view: 'reports', tab: 'clients', label: 'Reports → Client Analytics & Top Buyers', searchText: 'client analytics top buyers worst payers' },
+  { view: 'reports', tab: 'products', label: 'Reports → Product Performance & Serial Trail', searchText: 'product performance top selling imei serial number trail' },
+  { view: 'reports', tab: 'stock', label: 'Reports → Stock Valuation', searchText: 'stock valuation inventory closing value स्टॉक वैल्यू' },
+  { view: 'reports', tab: 'tds', label: 'Reports → TDS & TCS Register', searchText: 'tds tcs register 26as certificate' },
+  { view: 'reports', tab: 'cadesk', label: 'Reports → SHA-256 Audit Chain & .bharatca Export', searchText: 'sha256 audit chain bharatca ca desk tamper proof' },
+  // Income Tax tabs
+  { view: 'incometax', tab: 'calculator', label: 'Income Tax → Old vs New Regime Calculator (115BAC)', searchText: 'income tax regime calculator old vs new 115bac 80c 80d slab' },
+  { view: 'incometax', tab: 'presumptive', label: 'Income Tax → Presumptive Taxation (§44AD / §44ADA)', searchText: 'presumptive 44ad 44ada 6% 8% 50% turnover' },
+  { view: 'incometax', tab: 'advance', label: 'Income Tax → Advance Tax & §234B/234C Interest', searchText: 'advance tax installment june september december march 234b 234c' },
+  { view: 'incometax', tab: 'bank', label: 'Income Tax → Bank Statement CSV Import', searchText: 'bank statement import csv sbi hdfc icici axis kotak passbook बैंक स्टेटमेंट' },
+  { view: 'incometax', tab: 'caaudit', label: 'Income Tax → ITR-3/4 Cash, 40A(3), 269ST & AIS Audit', searchText: 'itr3 itr4 cash audit 40a3 269st 43bh ais gstr1 tie out' },
+  { view: 'incometax', tab: 'summary', label: 'Income Tax → Consolidated ITR Summary & PDF', searchText: 'itr summaryitr4 pdf download' },
+  // Notifications tabs
+  { view: 'notifications', tab: 'all', label: 'Notifications → All Alerts & Reminders', searchText: 'notifications alerts reminders bell' },
+  { view: 'notifications', tab: 'payments', label: 'Notifications → Overdue Payment Reminders', searchText: 'notifications overdue due payments' },
+  { view: 'notifications', tab: 'backups', label: 'Notifications → Backup Health Alerts', searchText: 'notifications backup health warning' },
+  { view: 'notifications', tab: 'gst_stock', label: 'Notifications → Low Stock & GST Deadlines', searchText: 'notifications low stock gst due date' },
+  { view: 'notifications', tab: 'activity', label: 'Notifications → Activity Log', searchText: 'notifications activity log history' },
+  { view: 'notifications', tab: 'settings', label: 'Notifications → Sound & Push Alert Settings', searchText: 'notifications alert settings sound push' },
 ];
 
 export default function QuickSearch({
   onClose, navItems, topIds, updateInfo,
-  onNewInvoice, onEditInvoice, onView, onSettings, onDarkMode, onShortcuts, onUpdate, onOpenDocs, onOpenHelpDesk,
+  onNewInvoice, onEditInvoice, onView, onViewTab, onOpenHubModule, onSettings, onDarkMode, onShortcuts, onUpdate, onOpenDocs, onOpenHelpDesk,
 }) {
   const [query, setQuery] = useState('');
   const [idx, setIdx] = useState(0);
@@ -102,11 +169,17 @@ export default function QuickSearch({
     view === 'support' ||
     view === 'connect-sync' ||
     view === 'newfeatures' ||
+    view === 'notifications' ||
     navItems.some((i) => i.id === view);
-  const takeMeThere = ({ view, section, find, click, action }) => {
+  const takeMeThere = ({ view, section, tab, hubFn, find, click, action }) => {
     if (action === 'customise-menu') openCustomiseMenu();
     else if (action === 'dark-mode') onDarkMode();
     else if (action === 'shortcuts') onShortcuts();
+    else if (action === 'toggle-sound') {
+      const next = !isAppSoundEnabled();
+      setAppSoundEnabled(next);
+      toast(next ? '🔊 App sound turned ON' : '🔇 All app sounds muted (OFF)', 'info');
+    }
     if (!view) return;
     if (!canOpen(view)) {
       onSettings('section-modules');
@@ -115,6 +188,8 @@ export default function QuickSearch({
     }
     if (action === 'new-invoice') onNewInvoice();
     else if (view === 'settings') onSettings(section);
+    else if (view === 'newfeatures' && hubFn && onOpenHubModule) onOpenHubModule(hubFn);
+    else if (tab && onViewTab) onViewTab(view, tab);
     else onView(view);
     if (find || click) spotlight({ text: find || click, click: !!click, fallbackId: section });
     else if (section) spotlight({ id: section });
@@ -157,6 +232,15 @@ export default function QuickSearch({
     // v1.10.86 - 'Go to Control Panel' went: its jobs are Settings jumps (SETTINGS_JUMPS).
     acts.push({ label: 'Go to Support & About', run: () => onView('support') });
     if (topIds.includes('guide')) acts.push({ label: 'Open the User Guide', run: onOpenDocs });
+    acts.push({
+      label: isAppSoundEnabled() ? '🔇 Turn App Sound OFF (Mute)' : '🔊 Turn App Sound ON',
+      searchText: 'sound audio mute unmute voice greeting chime on off साउंड आवाज',
+      run: () => {
+        const next = !isAppSoundEnabled();
+        setAppSoundEnabled(next);
+        toast(next ? '🔊 App sound turned ON' : '🔇 All app sounds muted (OFF)', 'info');
+      },
+    });
     acts.push({ label: 'Toggle dark mode', run: onDarkMode });
     acts.push({ label: 'Show keyboard shortcuts', hint: 'Ctrl+/', run: onShortcuts });
     if (updateInfo?.updateAvailable) acts.push({ label: `View update — v${updateInfo.latest}`, run: onUpdate });
@@ -193,9 +277,27 @@ export default function QuickSearch({
 
   const groups = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const has = (a) => !q || a.label.toLowerCase().includes(q) || (a.searchText && a.searchText.includes(q));
+    const has = (a) => !q || a.label.toLowerCase().includes(q) || (a.searchText && a.searchText.toLowerCase().includes(q));
     const screens = actions.filter(has);
-    const settings = SETTINGS_JUMPS.map(([s, id]) => ({ label: `⚙️ Settings → ${s}`, run: () => onSettings(id) })).filter(has);
+    const hubModules = HUB_MODULE_JUMPS.map(([title, fnId, kw]) => ({
+      label: `✨ Pro Module → ${title}`,
+      sub: 'Opens directly in All New Functions Hub',
+      searchText: kw,
+      run: () => (onOpenHubModule ? onOpenHubModule(fnId) : onView('newfeatures')),
+    })).filter(has);
+    const innerTabs = INNER_TAB_JUMPS
+      .filter((t) => canOpen(t.view))
+      .map((t) => ({
+        label: `📑 ${t.label}`,
+        searchText: t.searchText,
+        run: () => (onViewTab ? onViewTab(t.view, t.tab) : onView(t.view)),
+      }))
+      .filter(has);
+    const settings = SETTINGS_JUMPS.map(([s, id, kw]) => ({
+      label: `⚙️ Settings → ${s}`,
+      searchText: kw || '',
+      run: () => onSettings(id),
+    })).filter(has);
     const howTo = matchHowTo(q).map((h) => ({
       label: h.q, sub: `Opens ${whereLabel(h.go)}`, guide: h.doc, how: true, run: () => takeMeThere(h.go),
     }));
@@ -207,15 +309,16 @@ export default function QuickSearch({
       ['Invoices', records.invoices], ['Clients', records.clients], ['Products', records.products],
     ].map(([title, list]) => [title, list.filter(has).slice(0, RECORDS_PER_KIND)]) : [];
     // An invoice number or a name typed: the records come first.
-    const exact = q && (/\d/.test(q) || recs.some(([, list]) => list.some((r) => r.name.toLowerCase().startsWith(q))));
+    const exact = q && (/\d/.test(q) && !/^(2b|3b|43b|26q|31|30)/i.test(q) || recs.some(([, list]) => list.some((r) => r.name.toLowerCase().startsWith(q))));
     // Empty box: the popular questions first, so they are seen without scrolling.
-    const main = q ? [['Screens', screens], ['How do I…', howTo], ['Settings', settings]]
-      : [['How do I…', howTo], ['Screens', screens], ['Settings', settings]];
+    const main = q
+      ? [['Pro Modules (15)', hubModules], ['Tabs & Sub-Screens', innerTabs], ['Screens', screens], ['How do I…', howTo], ['Settings', settings]]
+      : [['How do I…', howTo], ['Pro Modules (15)', hubModules.slice(0, 6)], ['Screens', screens], ['Settings', settings]];
     const all = exact ? [...recs, ...main, ['Help pages', help]] : [...main, ...recs, ['Help pages', help]];
     return all.filter(([, items]) => items.length);
     // takeMeThere only uses the props listed via actions / records.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, actions, records, onSettings]);
+  }, [query, actions, records, onSettings, onOpenHubModule, onViewTab]);
   const flat = useMemo(() => groups.flatMap(([, items]) => items), [groups]);
 
   const run = (item) => { onClose(); item.run(); };

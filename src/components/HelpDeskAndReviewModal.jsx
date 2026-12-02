@@ -84,7 +84,7 @@ const INPUT_STYLE = {
 };
 
 export default function HelpDeskAndReviewModal({
-  appVersion = 'v6.0.2',
+  appVersion = 'v6.1.0',
   initialTab = 'HELP', // 'HELP' | 'DICTIONARY' | 'ERROR' | 'REVIEW' | 'TOOLS'
   prefilledErrorJob = null,
   recentSafeErrors = [],

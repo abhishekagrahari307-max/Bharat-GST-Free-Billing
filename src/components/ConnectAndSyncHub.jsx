@@ -72,7 +72,24 @@ export default function ConnectAndSyncHub({
     []
   );
 
-  const [activeTab, setActiveTab] = useState('P2P'); // 'P2P' | 'CATALOG' | 'MIRROR' | 'HARDWARE'
+  const [activeTab, setActiveTab] = useState(() => {
+    try {
+      const saved = sessionStorage.getItem('gst_syncTab');
+      if (saved) {
+        sessionStorage.removeItem('gst_syncTab');
+        return saved;
+      }
+    } catch { /* ignore */ }
+    return 'P2P';
+  }); // 'P2P' | 'CATALOG' | 'MIRROR' | 'HARDWARE' | 'CLOUD0'
+
+  useEffect(() => {
+    const onSyncTab = (e) => {
+      if (e?.detail) setActiveTab(e.detail);
+    };
+    window.addEventListener('fgsb:sync-tab', onSyncTab);
+    return () => window.removeEventListener('fgsb:sync-tab', onSyncTab);
+  }, []);
   const [deviceRole, setDeviceRole] = useState(() => (initialP2p ? 'CLIENT' : 'HOST'));
 
   // Workspace data

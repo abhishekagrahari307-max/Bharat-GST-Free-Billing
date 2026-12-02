@@ -1,9 +1,23 @@
 import { useState, useEffect } from 'react';
-import { Download, RefreshCw, Package, FolderOpen, StopCircle, Upload, AlertCircle, CheckCircle, Trash2, RotateCcw } from 'lucide-react';
+import { Download, RefreshCw, Package, FolderOpen, StopCircle, Upload, AlertCircle, CheckCircle, Trash2, RotateCcw, Clock, Volume2, VolumeX } from 'lucide-react';
 import { toast } from './Toast';
 import HelpButton from './HelpButton';
 import { docsLink } from '../utils';
 import { runUpdateNow } from '../store';
+import {
+  SMART_UPDATE_EVENT,
+  SNOOZE_DURATION_OPTIONS,
+  isAutoUpdateEnabled,
+  setAutoUpdateEnabled,
+  getUpdateSnoozeMinutes,
+  setUpdateSnoozeMinutes,
+  clearUpdateSnooze,
+} from '../utils/smartUpdateManager';
+import {
+  APP_SOUND_EVENT,
+  isAppSoundEnabled,
+  setAppSoundEnabled,
+} from '../utils/welcomeSound';
 
 // v1.10.44 — In-app Control Panel: the launcher's jobs (Update / Backup /
 // Restore / Move / Stop / Open folders) without opening the app folder.
@@ -193,15 +207,35 @@ function TechDetails({ status }) {
 function UpdateRow({ act, status }) {
   const [info, setInfo] = useState(null);
   const [checking, setChecking] = useState(false);
-  const [autoIdleUpdate, setAutoIdleUpdate] = useState(() => {
-    try { return localStorage.getItem('bharat_auto_update_enabled') !== '0'; } catch { return true; }
-  });
+  const [autoIdleUpdate, setAutoIdleUpdate] = useState(isAutoUpdateEnabled);
+  const [snoozeMins, setSnoozeMins] = useState(getUpdateSnoozeMinutes);
+  const [soundOn, setSoundOn] = useState(isAppSoundEnabled);
   const { busy, setBusy, setLastResult, can, label } = act;
 
+  useEffect(() => {
+    const syncUpdatePrefs = () => {
+      setAutoIdleUpdate(isAutoUpdateEnabled());
+      setSnoozeMins(getUpdateSnoozeMinutes());
+    };
+    const syncSound = () => setSoundOn(isAppSoundEnabled());
+    window.addEventListener(SMART_UPDATE_EVENT, syncUpdatePrefs);
+    window.addEventListener(APP_SOUND_EVENT, syncSound);
+    return () => {
+      window.removeEventListener(SMART_UPDATE_EVENT, syncUpdatePrefs);
+      window.removeEventListener(APP_SOUND_EVENT, syncSound);
+    };
+  }, []);
+
   const toggleAutoIdle = (enabled) => {
+    setAutoUpdateEnabled(enabled);
     setAutoIdleUpdate(enabled);
-    try { localStorage.setItem('bharat_auto_update_enabled', enabled ? '1' : '0'); } catch { /* ignore */ }
-    toast(enabled ? 'Daily automatic idle updates enabled!' : 'Automatic updates paused (manual Check for Updates still works).', 'info');
+    toast(enabled ? 'Smart automatic updates enabled (runs safely after Remind Me Later / when idle)!' : 'Automatic updates paused (manual Check for Updates still works).', 'info');
+  };
+
+  const handleSnoozeMinsChange = (mins) => {
+    const clean = setUpdateSnoozeMinutes(mins);
+    setSnoozeMins(clean);
+    toast(`"Remind Me Later" delay set to ${clean >= 60 ? `${clean / 60} hour${clean > 60 ? 's' : ''}` : `${clean} minutes`}.`, 'info');
   };
 
   const check = async () => {
@@ -221,6 +255,7 @@ function UpdateRow({ act, status }) {
   // Web/PWA safe 1-click live refresh: updates Service Worker + clears stale asset caches while preserving 100% of IndexedDB books
   const applyWebUpdateNow = async () => {
     setBusy('update');
+    clearUpdateSnooze();
     try {
       if ('serviceWorker' in navigator) {
         const reg = await navigator.serviceWorker.getRegistration();
@@ -245,6 +280,7 @@ function UpdateRow({ act, status }) {
   // v1.10.84 - Windows Setup copy: the new Setup installs the update.
   // A copy that cannot update itself keeps its message (hint) and download link.
   const updateNow = async () => {
+    clearUpdateSnooze();
     if (status?.webMode) {
       await applyWebUpdateNow();
       return;
@@ -272,29 +308,73 @@ function UpdateRow({ act, status }) {
         </div>
       )}
 
-      {/* Daily Continuous Auto-Update Status Strip */}
+      {/* Daily Continuous Auto-Update + Remind Me Later Schedule Strip */}
       <div style={{
-        display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem',
-        padding: '0.75rem 0.95rem', marginBottom: '0.9rem', borderRadius: 10,
+        display: 'flex', flexDirection: 'column', gap: '0.65rem',
+        padding: '0.8rem 0.95rem', marginBottom: '0.9rem', borderRadius: 10,
         background: 'rgba(22, 163, 74, 0.08)', border: '1px solid rgba(22, 163, 74, 0.28)',
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
-          <CheckCircle size={18} style={{ color: '#16a34a', flexShrink: 0 }} />
-          <span style={{ fontSize: '0.84rem', fontWeight: 700 }}>
-            Daily Continuous Auto-Update Channel
-          </span>
-          <span style={{ fontSize: '0.72rem', fontWeight: 700, padding: '0.14rem 0.55rem', borderRadius: 999, background: '#16a34a', color: '#fff' }}>
-            ACTIVE · v{status?.version || info?.current || '2.6.0'}
-          </span>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
+            <CheckCircle size={18} style={{ color: '#16a34a', flexShrink: 0 }} />
+            <span style={{ fontSize: '0.84rem', fontWeight: 700 }}>
+              Smart Auto-Update &amp; &ldquo;Remind Me Later&rdquo; Schedule
+            </span>
+            <span style={{ fontSize: '0.72rem', fontWeight: 700, padding: '0.14rem 0.55rem', borderRadius: 999, background: '#16a34a', color: '#fff' }}>
+              ACTIVE · v{status?.version || info?.current || '6.1.0'}
+            </span>
+          </div>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={autoIdleUpdate}
+              onChange={(e) => toggleAutoIdle(e.target.checked)}
+            />
+            Auto-update safely after &ldquo;Remind Me Later&rdquo; / when idle
+          </label>
         </div>
-        <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer' }}>
-          <input
-            type="checkbox"
-            checked={autoIdleUpdate}
-            onChange={(e) => toggleAutoIdle(e.target.checked)}
-          />
-          Auto-install daily updates when idle
-        </label>
+
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', paddingTop: '0.45rem', borderTop: '1px dashed rgba(22, 163, 74, 0.25)' }}>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.79rem', fontWeight: 600 }}>
+            <Clock size={14} style={{ color: '#15803d', flexShrink: 0 }} />
+            <span>&ldquo;Remind Me Later&rdquo; delay before automatic update:</span>
+            <select
+              className="form-input"
+              value={snoozeMins}
+              onChange={(e) => handleSnoozeMinsChange(Number(e.target.value))}
+              style={{ width: 'auto', padding: '0.22rem 0.5rem', fontSize: '0.78rem', height: 'auto' }}
+            >
+              {SNOOZE_DURATION_OPTIONS.map((opt) => (
+                <option key={opt.mins} value={opt.mins}>{opt.label}</option>
+              ))}
+            </select>
+          </label>
+
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => {
+                const next = !soundOn;
+                setAppSoundEnabled(next);
+                setSoundOn(next);
+                toast(next ? '🔊 App sound turned ON' : '🔇 App sound muted (OFF)', 'info');
+              }}
+              style={{ fontSize: '0.76rem', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
+            >
+              {soundOn ? <Volume2 size={14} /> : <VolumeX size={14} />}
+              {soundOn ? 'Sound: ON' : 'Sound: OFF'}
+            </button>
+            <button
+              type="button"
+              className="btn-link"
+              onClick={() => window.dispatchEvent(new CustomEvent('fgsb:settings-open', { detail: 'section-sound' }))}
+              style={{ background: 'none', border: 0, color: 'var(--primary)', fontSize: '0.76rem', textDecoration: 'underline', cursor: 'pointer', padding: 0 }}
+            >
+              Voice &amp; chime options →
+            </button>
+          </div>
+        </div>
       </div>
 
       <div className="flex gap-4 items-center" style={{ flexWrap: 'wrap' }}>

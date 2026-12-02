@@ -18,8 +18,9 @@ import print from './pages/print.mjs';
 import help from './pages/help.mjs';
 import about from './pages/about.mjs';
 import security from './pages/security.mjs';
+import newFunctions from './pages/new-functions.mjs';
 
-export const PAGES = [...start, ...gstBasics, ...install, ...invoice, ...daily, ...clients, ...products, ...payments, ...buying, ...money, ...reports, ...incomeTax, ...setup, ...print, ...help, ...about, ...security];
+export const PAGES = [...start, ...newFunctions, ...gstBasics, ...install, ...invoice, ...daily, ...clients, ...products, ...payments, ...buying, ...money, ...reports, ...incomeTax, ...setup, ...print, ...help, ...about, ...security];
 
 export const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
   .replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim();

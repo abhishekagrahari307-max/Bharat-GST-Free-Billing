@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS tenants (
 
 CREATE TABLE IF NOT EXISTS sync_snapshots (
   tenant_id TEXT PRIMARY KEY,
-  schema_version TEXT NOT NULL DEFAULT '6.0.2',
+  schema_version TEXT NOT NULL DEFAULT '6.1.0',
   sha256 TEXT NOT NULL DEFAULT '',
   invoice_count INTEGER NOT NULL DEFAULT 0,
   client_count INTEGER NOT NULL DEFAULT 0,

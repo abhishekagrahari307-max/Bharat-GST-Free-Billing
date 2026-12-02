@@ -1,5 +1,5 @@
 // Complete Notification Center Modal (Task 4)
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Bell, X, Check, Clock, Volume2, Settings, Trash2, BellRing,
 } from 'lucide-react';
@@ -39,7 +39,24 @@ export default function NotificationCenter({
   onNavigate,
   onOpenSettingsSection,
 }) {
-  const [tab, setTab] = useState('all');
+  const [tab, setTab] = useState(() => {
+    try {
+      const saved = sessionStorage.getItem('gst_notifTab');
+      if (saved && TABS.some((t) => t.id === saved)) {
+        sessionStorage.removeItem('gst_notifTab');
+        return saved;
+      }
+    } catch { /* ignore */ }
+    return 'all';
+  });
+
+  useEffect(() => {
+    const onNotifTab = (e) => {
+      if (e?.detail && TABS.some((t) => t.id === e.detail)) setTab(e.detail);
+    };
+    window.addEventListener('fgsb:notif-tab', onNotifTab);
+    return () => window.removeEventListener('fgsb:notif-tab', onNotifTab);
+  }, []);
 
   if (!open) return null;
 

@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Heart, Share2, BookOpen, ShieldCheck, FileText, Calculator, Printer, Package, Globe, Mic, RefreshCw, Stethoscope, MessageSquarePlus, Volume2, VolumeX } from 'lucide-react';
 import {
-  isWelcomeSoundEnabled,
-  setWelcomeSoundEnabled,
+  APP_SOUND_EVENT,
+  isAppSoundEnabled,
+  setAppSoundEnabled,
   getWelcomeVoiceStyle,
   setWelcomeVoiceStyle,
   playWelcomeVoice,
@@ -28,8 +29,16 @@ const HIGHLIGHTS = [
 ];
 
 export default function SupportView() {
-  const [soundOn, setSoundOn] = useState(() => isWelcomeSoundEnabled());
+  const [soundOn, setSoundOn] = useState(() => isAppSoundEnabled());
   const [voiceStyle, setVoiceStyleState] = useState(() => getWelcomeVoiceStyle());
+  useEffect(() => {
+    const sync = () => {
+      setSoundOn(isAppSoundEnabled());
+      setVoiceStyleState(getWelcomeVoiceStyle());
+    };
+    window.addEventListener(APP_SOUND_EVENT, sync);
+    return () => window.removeEventListener(APP_SOUND_EVENT, sync);
+  }, []);
   const appUrl = typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : 'https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/';
   const shareText = `I make my GST invoices with Bharat GST Free Billing (Created by Abhishek Agrahari) — 100% free GST invoicing, GSTR-1/3B/2B, UPI QR & inventory${appUrl ? `: ${appUrl}` : ''}`;
   const hinglishShareText = `🇮🇳 *Vyapari Bhaiyon & CAs ke liye 100% FREE GST Billing & Stock App!* \n\nAb bina kisi yearly charge ke mobile ya PC par GST Bill, UPI QR, Thermal Print, GSTR-1/3B JSON, Stock aur Tally/Vyapar Import chalayein — data 100% aapke device par safe rehta hai:\n👉 ${appUrl}`;
@@ -80,9 +89,9 @@ export default function SupportView() {
           <button
             type="button"
             className="btn btn-secondary"
-            onClick={() => { const next = !soundOn; setSoundOn(next); setWelcomeSoundEnabled(next); }}
+            onClick={() => { const next = !soundOn; setSoundOn(next); setAppSoundEnabled(next); }}
           >
-            {soundOn ? 'Startup Greeting: ON' : 'Startup Greeting: Muted'}
+            {soundOn ? '🔊 App Sound: ON' : '🔇 App Sound: OFF'}
           </button>
         </div>
       </div>

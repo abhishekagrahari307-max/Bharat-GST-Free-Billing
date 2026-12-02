@@ -1,6 +1,6 @@
 # Bharat GST Free Billing
 
-> Free, open-source GST billing and invoicing software for small businesses in India, also usable in 20 currencies. It runs on the user's own Windows, macOS or Linux computer and opens in the web browser; there is no account, no subscription and no cloud. Version 6.0.2, made by Abhishek Agrahari.
+> Free, open-source GST billing and invoicing software for small businesses in India, also usable in 20 currencies. It runs on the user's own Windows, macOS or Linux computer and opens in the web browser; there is no account, no subscription and no cloud. Version 6.1.0, made by Abhishek Agrahari.
 
 It makes GST tax invoices, bills of supply, proforma estimates, credit notes and delivery challans; works out CGST, SGST, UTGST and IGST; tracks payments, clients, products and stock, purchases and expenses; and prepares GSTR-1 and GSTR-3B JSON for the GST portal. It does not file returns itself and does not generate e-invoice IRNs.
 
@@ -11,6 +11,7 @@ It makes GST tax invoices, bills of supply, proforma estimates, credit notes and
 ## Start here
 
 - [Bharat GST Free Billing documentation](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/): Make GST invoices, keep track of who owes you, and prepare your GST returns. On your own computer, with no account and no monthly fee.
+- [All 15 Pro Functions, Connect & Sync Hub & Every App Tab Explained](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/new-functions.html): Step-by-step guide to every advanced module inside Connect & Sync and All New Functions — plus a complete map of every tab and sub-tab across GST Returns, Reports, Income Tax, Notifications, and…
 - [Install on Windows, step by step](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/install.html): Download the Setup program and double-click it: it installs like any other Windows program, in about 2 minutes, with no administrator password. Every step below says what to press and what you will…
 - [Install on a Mac, step by step](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/install-mac.html): Paste one line into Terminal: no warning, nothing to allow, and the app is in your Applications. About 3 minutes. Every step says what you will see.
 - [Install on Linux or a NAS, step by step](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/install-linux.html): Ubuntu, Linux Mint and Debian: install the .deb package like any other program. Any other Linux: the AppImage, one file you double-click. Or paste one line into the Terminal. Each step is explained.

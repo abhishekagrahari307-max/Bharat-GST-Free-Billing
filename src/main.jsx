@@ -12,6 +12,11 @@ import { isChunkLoadError } from './utils/errorReport'
 import { restorePrefs, startMirroring } from './utils/prefsMirror'
 import { applyAppLook } from './utils/appLook'
 import { isSafeModeActive, runSelfHeal } from './utils/selfHeal'
+import {
+  recordUpdateFirstSeen,
+  shouldTriggerScheduledAutoUpdate,
+  clearUpdateSnooze,
+} from './utils/smartUpdateManager'
 import '@fontsource/inter/400.css'
 import '@fontsource/inter/500.css'
 import '@fontsource/inter/600.css'
@@ -43,7 +48,6 @@ try {
 } catch { /* storage blocked */ }
 
 let __updateSW = null;
-let __updateNoticeShown = false;
 window.__fgsbSwUpdateReady = false;
 
 const hasUnsavedInput = () => {
@@ -61,24 +65,14 @@ const hasUnsavedInput = () => {
     return false;
   } catch { return false; }
 };
+window.__fgsbHasUnsavedInput = hasUnsavedInput;
 
 if (!SAFE_MODE) {
   __updateSW = registerSW({
     onNeedRefresh() {
       window.__fgsbSwUpdateReady = true;
+      recordUpdateFirstSeen(window.__fgsbLatestVersion || 'sw-ready');
       window.dispatchEvent(new CustomEvent('fgsb-sw-update-ready'));
-      let autoEnabled = true;
-      try { autoEnabled = localStorage.getItem('bharat_auto_update_enabled') !== '0'; } catch { /* ignore */ }
-      if (autoEnabled && !hasUnsavedInput()) {
-        setTimeout(() => {
-          if (!hasUnsavedInput()) window.__fgsbApplyUpdate?.();
-        }, 600);
-        return;
-      }
-      if (!__updateNoticeShown) {
-        __updateNoticeShown = true;
-        toast('A new daily update is ready — open Settings → App & updates (or finish your current invoice) to apply safely.', 'info', 8000);
-      }
     },
     onOfflineReady() {
       window.dispatchEvent(new CustomEvent('fgsb-sw-offline-ready'));
@@ -88,20 +82,28 @@ if (!SAFE_MODE) {
 
 // Never force-reload while the user has unsaved invoice input unless explicitly clicked
 window.__fgsbApplyUpdate = (force = false) => {
-  if (!window.__fgsbSwUpdateReady) return;
+  if (!window.__fgsbSwUpdateReady && !force) return;
   if (!force && hasUnsavedInput()) return;
+  clearUpdateSnooze();
   window.__fgsbSwUpdateReady = false;
-  if (__updateSW) __updateSW(true);
+  if (__updateSW) {
+    __updateSW(true);
+  } else if (force) {
+    window.location.reload();
+  }
 };
 
-// Auto-apply on blur/visibility hide ONLY when no unsaved invoice input exists
-window.addEventListener('blur', () => {
-  if (window.__fgsbSwUpdateReady && !hasUnsavedInput()) window.__fgsbApplyUpdate();
-});
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden' && window.__fgsbSwUpdateReady && !hasUnsavedInput()) {
-    window.__fgsbApplyUpdate();
+// Auto-apply on blur/visibility hide ONLY when scheduled auto-update is due (never during active Remind Me Later snooze)
+const maybeApplyIdleSwUpdate = () => {
+  if (!window.__fgsbSwUpdateReady) return;
+  const ver = window.__fgsbLatestVersion || 'sw-ready';
+  if (shouldTriggerScheduledAutoUpdate({ updateAvailable: true, latest: ver, hasUnsaved: hasUnsavedInput() })) {
+    window.__fgsbApplyUpdate(false);
   }
+};
+window.addEventListener('blur', maybeApplyIdleSwUpdate);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') maybeApplyIdleSwUpdate();
 });
 
 // Gentle check on startup + every 30 min against ./version.json for deployed updates
@@ -115,7 +117,10 @@ if (!SAFE_MODE && typeof window !== 'undefined') {
       if (!r.ok) return;
       const data = await r.json();
       if (data?.version && APP_VERSION && data.version !== APP_VERSION && APP_VERSION !== 'unknown') {
+        window.__fgsbLatestVersion = String(data.version);
+        recordUpdateFirstSeen(String(data.version));
         await reg?.update?.();
+        window.dispatchEvent(new CustomEvent('fgsb:remote-version-detected', { detail: data }));
       }
     } catch { /* offline or dev mode */ }
   };
@@ -127,10 +132,10 @@ if (!SAFE_MODE && 'serviceWorker' in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.getRegistration().then(reg => {
     if (!reg) return;
-    if (reg.waiting && !hasUnsavedInput()) {
-      try {
-        reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-      } catch { /* ignore */ }
+    if (reg.waiting) {
+      window.__fgsbSwUpdateReady = true;
+      recordUpdateFirstSeen(window.__fgsbLatestVersion || 'sw-ready');
+      window.dispatchEvent(new CustomEvent('fgsb-sw-update-ready'));
     }
     let alreadyReloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {

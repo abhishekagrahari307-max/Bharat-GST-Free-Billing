@@ -3,6 +3,7 @@ import { ArrowUp, ArrowDown, X, RotateCcw, Check, GripVertical } from 'lucide-re
 import { MENU_ITEMS, isModuleEnabled } from '../utils';
 import { menuGroups, normalOrder, orderedMenu, moveMenuItem, moveItem, moveGroup, stepGroup, closedGroups, toggleGroup, hiddenItems, toggleHidden, canHide } from '../utils/menuGroups';
 import { getMenuOrder, setMenuOrder, getMenuClosed, setMenuClosed, getMenuHidden, setMenuHidden, getEnabledModules } from '../store';
+import { readConnectPrefs, writeConnectPrefs, CONNECT_PREFS_EVENT } from './SidebarMenu';
 import { toast } from './Toast';
 import HelpButton from './HelpButton';
 
@@ -123,8 +124,19 @@ export default function MenuCustomise({ extras, onClose, onOpenFeatures }) {
     setMenuOrder([]);
     setMenuClosed([]);
     setMenuHidden([]);
+    writeConnectPrefs({ closed: false, hidden: false, slot: -1 });
     toast('Menu reset: the usual groups and order, everything shown.', 'success');
   };
+
+  const [connectPrefs, setConnectPrefs] = useState(readConnectPrefs);
+  useEffect(() => {
+    const sync = () => setConnectPrefs(readConnectPrefs());
+    window.addEventListener(CONNECT_PREFS_EVENT, sync);
+    return () => window.removeEventListener(CONNECT_PREFS_EVENT, sync);
+  }, []);
+  const currentConnectSlot = connectPrefs.slot >= 0
+    ? Math.min(connectPrefs.slot, groups.length)
+    : Math.max(0, groups.findIndex((g) => g.id === 'money'));
 
   // Keyboard: focus moves into the window, Esc closes it, and focus goes
   // back to the pencil afterwards.
@@ -196,6 +208,38 @@ export default function MenuCustomise({ extras, onClose, onOpenFeatures }) {
                 : <p className="mc-empty">Empty. Move an item here with the arrows, or drag one here.</p>}
             </section>
           ))}
+          <section className="mc-group" data-mc-group="bottom" aria-label="Connect & Sync">
+            <div className="mc-group-head">
+              <span className="mc-grip-space" aria-hidden="true" />
+              <span className="mc-group-name">Connect &amp; Sync (5G Sync &amp; All 15 Pro Functions)</span>
+              <span className="mc-open">
+                <span className="mc-open-text" aria-hidden="true">{connectPrefs.closed ? 'Closed' : 'Open'}</span>
+                <Switch
+                  on={!connectPrefs.closed}
+                  label="Connect & Sync group open"
+                  onChange={() => setConnectPrefs(writeConnectPrefs({ closed: !connectPrefs.closed }))}
+                />
+              </span>
+              <Arrows
+                label="the Connect & Sync group"
+                onUp={() => setConnectPrefs(writeConnectPrefs({ slot: Math.max(0, currentConnectSlot - 1) }))}
+                onDown={() => setConnectPrefs(writeConnectPrefs({ slot: Math.min(groups.length, currentConnectSlot + 1) }))}
+                upOff={currentConnectSlot <= 0}
+                downOff={currentConnectSlot >= groups.length}
+              />
+            </div>
+            <ul className="mc-list">
+              <li className={`mc-row${connectPrefs.hidden ? ' mc-row-hidden' : ''}`}>
+                <span className="mc-grip-space" aria-hidden="true" />
+                <span className="mc-name">Show Connect &amp; Sync in sidebar (<kbd>Ctrl+K</kbd> always finds it)</span>
+                <Switch
+                  on={!connectPrefs.hidden}
+                  label="Show Connect & Sync in the menu"
+                  onChange={() => setConnectPrefs(writeConnectPrefs({ hidden: !connectPrefs.hidden }))}
+                />
+              </li>
+            </ul>
+          </section>
           <section className="mc-group" data-mc-group="bottom" aria-label="Bottom of the menu">
             <div className="mc-group-head"><span className="mc-grip-space" aria-hidden="true" /><span className="mc-group-name">Bottom of the menu</span></div>
             <ul className="mc-list">{bottom.map(m => row(m.id))}</ul>

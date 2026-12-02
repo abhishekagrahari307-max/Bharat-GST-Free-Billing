@@ -54,7 +54,7 @@
   <nav class="sidebar" id="sidebar" aria-label="Documentation">
       <div class="nav-group">
         <p class="nav-heading">Start here</p>
-        <ul><li><a href="index.html">Welcome</a></li><li><a href="install.html">Install on Windows</a></li><li><a href="install-mac.html">Install on a Mac</a></li><li><a href="install-linux.html">Install on Linux / NAS</a></li><li><a href="update.html">Updating</a></li><li><a href="first-run.html">First-run setup</a></li><li><a href="first-invoice.html">Your first invoice</a></li><li><a href="gst-basics.html">GST basics</a></li><li><a href="security.html">Is it safe?</a></li><li><a href="privacy.html">Privacy Notice</a></li></ul>
+        <ul><li><a href="index.html">Welcome</a></li><li><a href="new-functions.html">15 Pro Functions &amp; Tabs</a></li><li><a href="install.html">Install on Windows</a></li><li><a href="install-mac.html">Install on a Mac</a></li><li><a href="install-linux.html">Install on Linux / NAS</a></li><li><a href="update.html">Updating</a></li><li><a href="first-run.html">First-run setup</a></li><li><a href="first-invoice.html">Your first invoice</a></li><li><a href="gst-basics.html">GST basics</a></li><li><a href="security.html">Is it safe?</a></li><li><a href="privacy.html">Privacy Notice</a></li></ul>
       </div>
       <div class="nav-group">
         <p class="nav-heading">Invoicing</p>
@@ -80,7 +80,7 @@
         <p class="nav-heading">Help</p>
         <ul><li><a href="shortcuts.html">Getting around</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="terminal.html">Using the Terminal</a></li><li><a href="limitations.html">What it does not do</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="support.html">About &amp; Support</a></li></ul>
       </div>
-    <p class="sidebar-foot">Guide for version 6.0.2 · Created by Abhishek Agrahari</p>
+    <p class="sidebar-foot">Guide for version 6.1.0 · Created by Abhishek Agrahari</p>
   </nav>
   <div class="scrim" hidden></div>
   <main id="main" class="doc">
@@ -90,20 +90,15 @@
     <div class="ledger">
 
 <section id="tabs">
-<h2><a class="anchor" href="#tabs" aria-label="Link to this section">#</a>The report tabs</h2>
-<p>Open <span class="ui">Reports</span> from the sidebar. A row of buttons at the top picks the report; the one you are on is filled in blue. The small <span class="ui">?</span> at the end of that row opens the part of this guide for the report you are looking at.</p>
+<h2><a class="anchor" href="#tabs" aria-label="Link to this section">#</a>The 4 Report Pillars &amp; 11 Sub-Tabs</h2>
+<p>Open <span class="ui">Reports & CA Desk</span> from the sidebar. Reports are grouped into <b>4 commercial accounting pillars</b> at the top, with sub-tabs underneath (you can also jump directly to any sub-tab via <kbd>Ctrl</kbd> + <kbd>K</kbd>):</p>
 <div class="table-wrap"><table>
-  <tr><th>Tab</th><th>What it answers</th><th>Period</th></tr>
-  <tr><td><span class="ui">Profit & Loss</span></td><td>Did I make money? Sales minus expenses, without GST, and month by month.</td><td>The period you choose</td></tr>
-  <tr><td><span class="ui">Outstanding & Aging</span></td><td>Who owes me money today, on which invoice, and how late is it?</td><td>Every unpaid invoice, any date</td></tr>
-  <tr><td><span class="ui">Party Outstanding</span></td><td>The same money owed, one row per party and one column per month, the way Tally shows it.</td><td>A financial or calendar year</td></tr>
-  <tr><td><span class="ui">Client Analytics</span></td><td>Who are my best customers, and who pays slowest?</td><td>The period you choose</td></tr>
-  <tr><td><span class="ui">Product Performance</span></td><td>What sells most, by money and by quantity?</td><td>The period you choose</td></tr>
-  <tr><td><span class="ui">Stock</span></td><td>How much of each product did I have at the end of a month, and what was it worth?</td><td>The month you choose</td></tr>
-  <tr><td><span class="ui">TDS & TCS</span></td><td>Which clients deducted TDS from my sales, have their certificates come, what TCS did I collect, and what TDS did I deduct from suppliers?</td><td>A financial year, a quarter or your own dates</td></tr>
-  <tr><td><span class="ui">By cost centre</span></td><td>What did each branch, site or project sell, spend and earn? Shows only when cost centres are turned on.</td><td>The period you choose</td></tr>
+  <tr><th>Pillar</th><th>Sub-Tab</th><th>What it answers</th></tr>
+  <tr><td><b>1. Financials &amp; Books</b></td><td><span class="ui">Profit & Loss</span> · <span class="ui">Trial Balance & Vouchers (F4–F7)</span> · <span class="ui">Schedule III Balance Sheet</span></td><td>Net profit, balanced Debit = Credit ledger trial balance, Contra/Payment/Receipt/Journal vouchers, and full Assets vs Liabilities Balance Sheet.</td></tr>
+  <tr><td><b>2. Receivables &amp; Parties</b></td><td><span class="ui">Outstanding & Aging</span> · <span class="ui">Party Outstanding</span> · <span class="ui">Client Analytics</span></td><td>Who owes you money (0–30, 31–60, 61–90, 90+ days), Tally-style month-by-month party matrix, and top/slowest-paying customers.</td></tr>
+  <tr><td><b>3. Inventory &amp; Operations</b></td><td><span class="ui">Product Performance</span> · <span class="ui">Stock Valuation</span> · <span class="ui">By Cost Centre</span></td><td>Top-selling SKUs, IMEI/serial lookup trail, month-end closing stock value, and branch/project profitability.</td></tr>
+  <tr><td><b>4. Tax &amp; CA Audit</b></td><td><span class="ui">TDS & TCS</span> · <span class="ui">SHA-256 Audit Chain & .bharatca</span></td><td>Quarterly 194C/194J/194Q/206C(1H) registers, tamper-proof MCA Rule 3(1) SHA-256 hash verification, and encrypted <code>.bharatca</code> CA package export.</td></tr>
 </table></div>
-<p>Reports always open on Profit &amp; Loss. Which tab you were on is not remembered after you leave the screen.</p>
 </section>
 
 <section id="included">
@@ -480,7 +475,7 @@
   </main>
   <aside class="toc" aria-label="On this page">
     <p class="toc-heading">On this page</p>
-    <ul><li><a href="#tabs">The report tabs</a></li><li><a href="#included">What the reports include</a></li><li><a href="#period">Choosing the period and currency</a></li><li><a href="#export">Printing and downloading a report</a></li><li><a href="#profit-loss">Profit &amp; Loss</a></li><li><a href="#outstanding">Outstanding &amp; Aging</a></li><li><a href="#party-outstanding">Party Outstanding</a></li><li><a href="#clients">Client Analytics</a></li><li><a href="#products">Product Performance</a></li><li><a href="#stock">Stock</a></li><li><a href="#tds-tcs">TDS &amp; TCS</a></li><li><a href="#cost-centres">By cost centre</a></li><li><a href="#double-entry">Trial Balance &amp; Double-Entry Vouchers (F4–F7)</a></li><li><a href="#balance-sheet">Schedule III Balance Sheet</a></li><li><a href="#ca-desk">Tamper-Proof SHA-256 Audit Chain &amp; CA Desk ( .bharatca )</a></li><li><a href="#enterprise-ai">Enterprise AI, GST Notice Shield, B2B Catalog &amp; Hardware Hub</a></li></ul>
+    <ul><li><a href="#tabs">The 4 Report Pillars &amp; 11 Sub-Tabs</a></li><li><a href="#included">What the reports include</a></li><li><a href="#period">Choosing the period and currency</a></li><li><a href="#export">Printing and downloading a report</a></li><li><a href="#profit-loss">Profit &amp; Loss</a></li><li><a href="#outstanding">Outstanding &amp; Aging</a></li><li><a href="#party-outstanding">Party Outstanding</a></li><li><a href="#clients">Client Analytics</a></li><li><a href="#products">Product Performance</a></li><li><a href="#stock">Stock</a></li><li><a href="#tds-tcs">TDS &amp; TCS</a></li><li><a href="#cost-centres">By cost centre</a></li><li><a href="#double-entry">Trial Balance &amp; Double-Entry Vouchers (F4–F7)</a></li><li><a href="#balance-sheet">Schedule III Balance Sheet</a></li><li><a href="#ca-desk">Tamper-Proof SHA-256 Audit Chain &amp; CA Desk ( .bharatca )</a></li><li><a href="#enterprise-ai">Enterprise AI, GST Notice Shield, B2B Catalog &amp; Hardware Hub</a></li></ul>
   </aside>
 </div>
 <script src="assets/search-index.js" defer></script>

@@ -148,7 +148,7 @@ export async function buildCaWorkpaperBundle({
   return {
     magic: CA_PACKAGE_MAGIC,
     software: 'Bharat GST Free Billing',
-    version: '6.0.2',
+    version: '6.1.0',
     generatedAt: new Date().toISOString(),
     business: {
       name: profile?.businessName || 'My Business',
@@ -268,7 +268,7 @@ export async function createExternalAuditAnchor(chain = [], { businessGstin = ''
   const chainDigestSha256 = await sha256Hex(hashesConcat || GENESIS_HASH);
   return {
     schema: 'bharat-audit-anchor-v1',
-    version: '6.0.2',
+    version: '6.1.0',
     anchoredAt: new Date().toISOString(),
     businessGstin: String(businessGstin || '').trim().toUpperCase(),
     fyLabel: String(fyLabel || ''),

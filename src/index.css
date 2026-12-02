@@ -5095,7 +5095,7 @@ button, a, summary, [role="button"], input[type="checkbox"], input[type="radio"]
     bottom: 0;
     z-index: 1050;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
     align-items: center;
     height: calc(3.9rem + env(safe-area-inset-bottom, 0px));
     padding: 0.25rem 0.35rem env(safe-area-inset-bottom, 0px);

@@ -54,7 +54,7 @@
   <nav class="sidebar" id="sidebar" aria-label="Documentation">
       <div class="nav-group">
         <p class="nav-heading">Start here</p>
-        <ul><li><a href="index.html">Welcome</a></li><li><a href="install.html">Install on Windows</a></li><li><a href="install-mac.html">Install on a Mac</a></li><li><a href="install-linux.html">Install on Linux / NAS</a></li><li><a href="update.html">Updating</a></li><li><a href="first-run.html">First-run setup</a></li><li><a href="first-invoice.html">Your first invoice</a></li><li><a href="gst-basics.html">GST basics</a></li><li><a href="security.html">Is it safe?</a></li><li><a href="privacy.html">Privacy Notice</a></li></ul>
+        <ul><li><a href="index.html">Welcome</a></li><li><a href="new-functions.html">15 Pro Functions &amp; Tabs</a></li><li><a href="install.html">Install on Windows</a></li><li><a href="install-mac.html">Install on a Mac</a></li><li><a href="install-linux.html">Install on Linux / NAS</a></li><li><a href="update.html">Updating</a></li><li><a href="first-run.html">First-run setup</a></li><li><a href="first-invoice.html">Your first invoice</a></li><li><a href="gst-basics.html">GST basics</a></li><li><a href="security.html">Is it safe?</a></li><li><a href="privacy.html">Privacy Notice</a></li></ul>
       </div>
       <div class="nav-group">
         <p class="nav-heading">Invoicing</p>
@@ -80,7 +80,7 @@
         <p class="nav-heading">Help</p>
         <ul><li><a href="shortcuts.html">Getting around</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="terminal.html">Using the Terminal</a></li><li><a href="limitations.html">What it does not do</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="support.html">About &amp; Support</a></li></ul>
       </div>
-    <p class="sidebar-foot">Guide for version 6.0.2 · Created by Abhishek Agrahari</p>
+    <p class="sidebar-foot">Guide for version 6.1.0 · Created by Abhishek Agrahari</p>
   </nav>
   <div class="scrim" hidden></div>
   <main id="main" class="doc">
@@ -498,6 +498,18 @@
 <p>How matching works: invoice numbers are compared ignoring capitals, spaces, slashes and dashes, so <code>INV/12</code> matches <code>inv-12</code>. Your book value includes cess and any round-off on the bill. A bill entered in an earlier month still matches; only this period's bills can show as Books only.</p>
 </section>
 
+<section id="gstr-9">
+<h2><a class="anchor" href="#gstr-9" aria-label="Link to this section">#</a>GSTR-9 Annual Return, CMP-08 &amp; GST Notice Shield</h2>
+<p>The <span class="ui">GSTR-9 / CMP-08</span> tab compiles your full-year GST working papers from your saved sales invoices, credit/debit notes, and purchase bills for the selected Financial Year:</p>
+<ul>
+  <li><b>GSTR-9 Table 4 &amp; Table 5 (Outward Supplies)</b>: Summarises B2B taxable sales, B2C sales, zero-rated exports/SEZ, nil-rated/exempt supplies, and credit/debit note adjustments across IGST, CGST, SGST, and Cess.</li>
+  <li><b>GSTR-9 Table 6 (Input Tax Credit Availed)</b>: Aggregates eligible purchase ITC for cross-checking against your monthly GSTR-3B filings and GSTR-2B auto-populated statement.</li>
+  <li><b>Composition CMP-08 Quarterly Statement</b>: Calculates quarterly outward turnover and composition tax liability for Composition dealers.</li>
+  <li><b>Pre-Filing AI GST Notice Shield</b>: Automatically flags Section 17(5) blocked ITC items, CGST Rule 37 supplier bills unpaid beyond 180 days, and missing E-Way Bills above ₹50,000 before annual filing.</li>
+  <li>Click <span class="ui">Export GSTR-9 Working JSON</span> to save the structured annual summary for your CA or click <span class="ui">Open Full Notice Shield</span> to inspect bill-by-bill exceptions in the <a href="new-functions.html#gst-notice-shield">All New Functions Hub</a>.</li>
+</ul>
+</section>
+
 <section id="tds-tcs">
 <h2><a class="anchor" href="#tds-tcs" aria-label="Link to this section">#</a>TDS and TCS report</h2>
 <p>The <b>TDS / TCS Report</b> tab adds up the period's tax invoices and credit notes that have <a href="invoices.html#tds-tcs">TDS or TCS</a> on them. These are income-tax amounts, not GST. It has two cards.</p>
@@ -672,7 +684,7 @@
   </main>
   <aside class="toc" aria-label="On this page">
     <p class="toc-heading">On this page</p>
-    <ul><li><a href="#gst-terms">GST words on this screen, in plain language</a></li><li><a href="#period">Choosing the period</a></li><li><a href="#whats-included">What is included</a></li><li><a href="#top-bar">Filed status, warnings and the summary strip</a></li><li><a href="#gstr-1">GSTR-1: your sales</a></li><li><a href="#gstr-1-files">GSTR-1 downloads</a></li><li><a href="#json-checks">Checks before the file is made</a></li><li><a href="#upload">Uploading GSTR-1 to the portal</a></li><li><a href="#gstr-3b">GSTR-3B: tax to pay</a></li><li><a href="#gstr-2b">Checking your credit against GSTR-2B</a></li><li><a href="#tds-tcs">TDS and TCS report</a></li><li><a href="#filing-guide">The Filing Guide tab</a></li><li><a href="#nil-return">NIL returns</a></li><li><a href="#e-invoice">E-invoicing (IRN)</a></li></ul>
+    <ul><li><a href="#gst-terms">GST words on this screen, in plain language</a></li><li><a href="#period">Choosing the period</a></li><li><a href="#whats-included">What is included</a></li><li><a href="#top-bar">Filed status, warnings and the summary strip</a></li><li><a href="#gstr-1">GSTR-1: your sales</a></li><li><a href="#gstr-1-files">GSTR-1 downloads</a></li><li><a href="#json-checks">Checks before the file is made</a></li><li><a href="#upload">Uploading GSTR-1 to the portal</a></li><li><a href="#gstr-3b">GSTR-3B: tax to pay</a></li><li><a href="#gstr-2b">Checking your credit against GSTR-2B</a></li><li><a href="#gstr-9">GSTR-9 Annual Return, CMP-08 &amp; GST Notice Shield</a></li><li><a href="#tds-tcs">TDS and TCS report</a></li><li><a href="#filing-guide">The Filing Guide tab</a></li><li><a href="#nil-return">NIL returns</a></li><li><a href="#e-invoice">E-invoicing (IRN)</a></li></ul>
   </aside>
 </div>
 <script src="assets/search-index.js" defer></script>

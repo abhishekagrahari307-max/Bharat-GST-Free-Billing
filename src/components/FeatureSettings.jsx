@@ -1,5 +1,6 @@
 import { useState, useEffect, Fragment } from 'react';
-import { ChevronUp, ChevronDown } from 'lucide-react';
+import { ChevronUp, ChevronDown, Sparkles, ExternalLink } from 'lucide-react';
+import { NEW_FUNCTIONS_CATALOG } from './NewFunctionsAndSyncHub';
 import { FEATURE_GROUPS, isModuleEnabled } from '../utils';
 import { BUSINESS_TYPES, businessTypeById, applyBusinessType, featureChanges, moduleLabel, orderedMenu, moveMenuItem, invoiceDefaultsForType, printStyleForType } from '../utils/businessTypes';
 import { getPrintSettings, savePrintSettings, PRINT_SETTINGS_EVENT } from '../utils/printSettings';
@@ -272,6 +273,38 @@ export function FeaturesPanel({ features, regionMode }) {
             </div>
           );
         })}
+      </div>
+
+      <h4 style={{ margin: '1.35rem 0 0.45rem', fontSize: '0.92rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+        <Sparkles size={15} style={{ color: 'var(--primary)' }} />
+        All Pro Functions &amp; AI Modules (1-Click Open)
+        <HelpButton title="All New Functions Hub" doc="new-functions#overview" size={16} style={{ marginLeft: 4 }} />
+      </h4>
+      <p style={{ ...muted, margin: '0 0 0.65rem' }}>
+        Click any module below to jump straight into that tool inside the All New Functions Hub (also searchable anytime with <kbd>Ctrl+K</kbd>).
+      </p>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(225px, 1fr))', gap: '0.55rem' }}>
+        {NEW_FUNCTIONS_CATALOG.map((card) => (
+          <button
+            key={card.id}
+            type="button"
+            className="surface-card"
+            onClick={() => window.dispatchEvent(new CustomEvent('fgsb:open-hub-module', { detail: card.id }))}
+            style={{
+              textAlign: 'left',
+              cursor: 'pointer',
+              padding: '0.6rem 0.75rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '0.5rem',
+              border: '1px solid var(--border)',
+            }}
+          >
+            <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text)' }}>{card.title}</span>
+            <ExternalLink size={13} style={{ color: 'var(--primary)', flexShrink: 0 }} />
+          </button>
+        ))}
       </div>
     </div>
   );

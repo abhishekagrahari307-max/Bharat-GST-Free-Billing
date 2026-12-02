@@ -129,7 +129,9 @@ export function saveCloudflareSyncConfig(next) {
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem(CLOUDFLARE_SYNC_CONFIG_KEY, JSON.stringify(clean));
     }
-  } catch { /* ignore */ }
+  } catch (err) {
+    console.warn('[BharatGST] Could not persist cloud sync config to localStorage:', err?.message || err);
+  }
   return clean;
 }
 
@@ -179,7 +181,7 @@ export async function pushWorkspaceToD1(snapshot, cfg = {}, fetchImpl = fetch) {
     headers: buildHeaders(cfg, { 'Content-Type': 'application/json' }),
     body: JSON.stringify({
       tenantId: cfg?.tenantId || 'default-firm',
-      schemaVersion: '6.0.2',
+      schemaVersion: '6.1.0',
       snapshot,
     }),
   });

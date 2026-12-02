@@ -25,15 +25,16 @@ export default [
 </section>
 
 <section id="tabs">
-<h2>The five tabs</h2>
-<p>Open ${ui('Income Tax')} from the sidebar. The buttons at the top switch between five tabs; rest the mouse on one to see what it does. The small ${ui('?')} at the end of the row opens this guide at the tab you are on.</p>
+<h2>The six Income Tax tabs</h2>
+<p>Open ${ui('Income Tax')} from the sidebar. The buttons at the top switch between six specialized tabs (or jump straight to any tab via <kbd>Ctrl</kbd> + <kbd>K</kbd>):</p>
 <div class="table-wrap"><table>
   <tr><th>Tab</th><th>What it does</th></tr>
-  <tr><td>${ui('Regime Calculator')}</td><td>Old and new regimes side by side, and which costs less</td></tr>
-  <tr><td>${ui('Presumptive (§44AD/ADA)')}</td><td>Income under sections 44AD, 44ADA and 44AE, without full books</td></tr>
-  <tr><td>${ui('Advance Tax')}</td><td>The instalments due, and interest for paying late</td></tr>
-  <tr><td>${ui('Bank Statement Import')}</td><td>Read a bank CSV and sort each transaction</td></tr>
-  <tr><td>${ui('ITR Summary')}</td><td>The year in one place, and the ITR-4 summary PDF</td></tr>
+  <tr><td>${ui('Regime Calculator')}</td><td>Old and new regimes (Sec 115BAC, ₹12L zero-tax rebate under 87A) side by side</td></tr>
+  <tr><td>${ui('Presumptive (§44AD/ADA)')}</td><td>Income under sections 44AD (6% digital / 8% cash), 44ADA (50%), and 44AE</td></tr>
+  <tr><td>${ui('Advance Tax')}</td><td>Quarterly instalments (15 Jun, 15 Sep, 15 Dec, 15 Mar) and Sec 234B/234C interest</td></tr>
+  <tr><td>${ui('Bank Statement Import')}</td><td>Read SBI/HDFC/ICICI/Axis/Kotak CSVs and classify business vs personal entries</td></tr>
+  <tr><td>${ui('ITR-3/4 & Cash Audit')}</td><td>Sec 40A(3) cash expense limit (&gt;₹10k), Sec 269ST cash receipt check (&ge;₹2L), Sec 43B(h) MSME audit &amp; GSTR-1 turnover tie-out</td></tr>
+  <tr><td>${ui('ITR Summary')}</td><td>Consolidated year summary and downloadable ITR-4 (Sugam) worksheet PDF</td></tr>
 </table></div>
 <p>The tabs work together: the Presumptive tab and the bank import fill the calculator, the calculator's tax drives the Advance Tax tab, and the ITR Summary uses all of them. What you type on the first three tabs is remembered in this browser, so you can close the app and come back. Figures read from your invoices, purchase bills and expenses are for the business selected in the sidebar; what you type stays the same whichever business is selected.</p>
 </section>
@@ -346,9 +347,20 @@ export default [
 <div class="note tip"><strong>Something wrong?</strong><p><b>"Could not generate PDF"</b>: press ${key('Ctrl', 'F5')} and try again. The PAN line is empty: add your PAN to the business in Settings. Business income in the PDF differs from the tax: the PDF takes the Presumptive tab's figure when that tab has one, while the tax comes from the calculator; click ${ui('Use ₹... as Business Income')} on the Presumptive tab so both match.</p></div>
 </section>
 
+<section id="ca-audit">
+<h2>ITR-3/4 Cash, Sec 40A(3), 269ST &amp; Turnover Tie-Out Audit</h2>
+<p>The ${ui('ITR-3/4 & Cash Audit')} tab runs automated statutory tax-audit checks on your books before you hand data to your CA:</p>
+<ul>
+  <li><b>Section 40A(3) Cash Expense Disallowance</b>: Flags single-day cash expenses above ₹10,000 (₹35,000 for goods transport GTA).</li>
+  <li><b>Section 269ST Cash Receipt Check</b>: Warns if cash receipts from a single party or single invoice reach ₹2,00,000 or more.</li>
+  <li><b>Section 43B(h) MSME 15/45-Day Check</b>: Highlights overdue Micro/Small supplier bills at risk of year-end deduction disallowance.</li>
+  <li><b>Books vs GSTR-1 Turnover Tie-Out &amp; AIS/26AS</b>: Reconciles your Income Tax gross receipts against your GSTR-1 reported taxable turnover; for full AIS/26AS JSON upload and Form 26Q RPU export, see <a href="new-functions.html#itr-26q-ais">All New Functions → ITR-3/4, AIS &amp; Form 26Q</a>.</li>
+</ul>
+</section>
+
 <section id="not-included">
-<h3>Not included yet</h3>
-<p>The last card lists what the helper does not do, so you know what to get elsewhere: reading Form 16, a capital-gains module with broker imports, a house-property module for several properties, ITR-1, ITR-2 and ITR-3, the ITR JSON file the portal uploads, and Form 26AS reconciliation. File the return itself on incometax.gov.in or through your CA.</p>
+<h3>Portal upload note</h3>
+<p>For AIS/26AS JSON matching and Form 26Q quarterly TDS worksheets, open <b>✨ All New Functions → ITR-3/4, AIS/26AS &amp; Form 26Q</b>. Final return submission and Aadhaar e-verification happen on <code>incometax.gov.in</code> or through your Chartered Accountant.</p>
 </section>
 `,
 },

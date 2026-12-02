@@ -1,4 +1,4 @@
-# Bharat GST Free Billing: complete documentation (version 6.0.2)
+# Bharat GST Free Billing: complete documentation (version 6.1.0)
 
 Source: https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/
 
@@ -15,20 +15,22 @@ Your invoices never leave your computer, there is no account to make, and nothin
 
 - [Install it Download, extract, click Install. About three minutes, no admin rights needed.](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/install.html)
 - [Make your first invoice From a blank app to a GST tax invoice you can send, in five minutes.](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/first-invoice.html)
+- [15 Pro Functions & All Tabs 5G Sync, Cloud Sync, GSTR-9, Weighing Scale, B2B Storefront, Godown FEFO & every tab explained.](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/new-functions.html)
 - [Something isn't working The common problems, what causes each one, and the fix.](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/troubleshooting.html)
 
-## Complete Feature Suite (v2.6.0 — Daily Auto-Update Edition)
+## Complete Feature Suite (v6.1.0 — Autonomous Cloud + Offline Edition)
 
-**Bharat GST Free Billing (v2.6.0)** — Created by **Abhishek Agrahari** — is a complete offline-first, AES-256-GCM encrypted GST invoicing, AI voice billing, inventory, accounting, and tax return platform for Indian businesses and international exporters (23 countries, 22 currencies).
+**Bharat GST Free Billing (v6.1.0)** — Created by **Abhishek Agrahari** — is a complete offline-first, AES-256-GCM encrypted GST invoicing, AI voice billing, multi-godown inventory, double-entry CA accounting, and tax return platform for Indian businesses and international exporters (23 countries, 22 currencies).
 
-- **🎙️ Bharat AI Voice & Fast Command Billing**: Speak or type naturally in Hinglish, Hindi (हिंदी), or English inside New Invoice to auto-match saved Clients, Products, HSN/SAC codes, Rates, Units, and GST slabs 100% offline.
+- **🎙️ Bharat AI Voice, Sound ON/OFF & Fast Command Billing**: Speak or type naturally in Hinglish, Hindi (हिंदी), or English inside New Invoice to auto-match saved Clients, Products, HSN/SAC codes, Rates, Units, and GST slabs 100% offline — with full **Sound ON / OFF** & startup voice greeting control in [Settings → Appearance & Sound](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/settings.html#sound).
+- **✨ 15 Pro Business & CA Functions**: Dedicated [Connect & Sync + All New Functions Hub](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/new-functions.html) featuring $0/mo Mumbai Cloud Sync, 5G WebRTC Mobile &harr; PC Sync, WebSerial Weighing Scale, Silent USB Thermal POS, 1-Click Tally XML & Vyapar Excel Import, WhatsApp B2B Storefront & FIFO Settlement, 31 March FY Rollover, Multi-Client CA Hub, GSTR-2B Action Sheet, AI GST Notice Shield & GSTR-9, Sec 43B(h) MSME Shield, ITR-3/4 + Form 26Q, and Multi-Godown FEFO + Manufacturing BOM.
 - **All 10 GST & Business Document Types**: Tax Invoice, Proforma Invoice, Quotation / Estimate, Credit Note, Debit Note, Bill of Supply, Composition Bill, Sales Order, Purchase Order, and Delivery Challan — with automatic CGST+SGST, IGST, UTGST, Cess, Reverse Charge (RCM), SEZ & LUT Export handling.
-- **🩺 Pre-Filing CA GST Health Auditor + Full GST Suite**: 0–100% GST Portal Readiness Score, portal-ready **GSTR-1 JSON & CSV**, **GSTR-3B JSON & CSV**, **GSTR-2B ITC Reconciliation**, **e-Invoice IRP JSON & QR**, **e-Way Bill JSON**, **TDS / TCS (Form 26Q / 27EQ)**, **Income Tax Calculator (Old vs New Regime, 87A, 234B/234C)**, and Period Books Lock after filing.
+- **🩺 Pre-Filing CA GST Health Auditor + Full GST Suite**: 0–100% GST Portal Readiness Score, portal-ready **GSTR-1 JSON & CSV**, **GSTR-3B JSON & CSV**, **GSTR-2B ITC Reconciliation**, **GSTR-9 Annual Return & CMP-08**, **e-Invoice IRP JSON & QR**, **e-Way Bill JSON**, **TDS / TCS (Form 26Q / 27EQ)**, **Income Tax Calculator (Old vs New Regime, 87A, 234B/234C)**, and Period Books Lock after filing.
 - **9 Specialized Indian Industry Presets**: Pharmacy & Medical (Batch, Expiry, Drug Licence), Mobile & Electronics (IMEI/Serial, Warranty), Jewellery (Purity, Gross/Net Wt, Making Charges), Retail/Kirana POS, Transport (LR/Vehicle), Textiles, Auto Parts, Hardware, and Freelance/IT.
 - **5 Print Layouts, 8 Colour Designs, 5 Bill Languages & Thermal POS**: Print on A4, A5, Letter, or **58mm / 80mm thermal receipt printers** with headings in **English, Hindi, Tamil, Marathi, or Bengali**, Dark Mode, dynamic UPI QR codes, logo, stamp, and signature.
 - **Complete Stock, Barcode, OCR & Migration Tools**: Multi-unit conversion (1 Box = 12 Pcs), barcode scanner & label printing, serial/IMEI tracking, low-stock alerts, Manufacturing BOM, Purchase Bills with **offline Tesseract photo OCR**, and 1-click import from **Vyapar, Tally XML, Excel/CSV, and Flipkart orders**.
-- **Full Reports, Cash Book & Bank Reconciliation**: Profit & Loss, Party-wise Outstanding & Aging, Client & Supplier PDF Statements, Stock Valuation, Receipt Vouchers, Cash Book, Expense Tracker, Cost Centres, and Bank Statement CSV/XLSX matching.
-- **AES-256-GCM Security, Multi-Business & Daily Auto-Updates**: WebCrypto AES-256-GCM + PBKDF2 (310,000 rounds) Vault, Fingerprint/Passkey unlock, Multi-Staff Role PINs, Per-Business PIN lock, Edit History audit trail, Trash Bin recovery, Same-Wi-Fi Phone QR Pairing, Google Drive auto-backup, and **Daily Continuous Safe Auto-Updates**.
+- **Full Reports, Double-Entry Books & Bank Reconciliation**: Profit & Loss, Trial Balance & Journal Vouchers (F4–F7), Schedule III Balance Sheet, Party-wise Outstanding & Aging, Stock Valuation, Receipt Vouchers, Cash Book, Expense Tracker, Cost Centres, and Bank Statement CSV/XLSX matching.
+- **AES-256-GCM Security, Remind-Me-Later Smart Updates & Failover**: WebCrypto AES-256-GCM + PBKDF2 (310,000 rounds) Vault, Fingerprint/Passkey unlock, Multi-Staff Role PINs, Per-Business PIN lock, SHA-256 tamper-proof audit trail, and **Remind Me Later + Timed Idle Automatic Updates** that never interrupt active billing.
 
 ## What you need
 
@@ -55,6 +57,142 @@ Yes. It is open source under the MIT licence. There is no trial, no invoice limi
 ## Getting help
 
 Every screen in the app with a ? button links to the matching part of these pages. If something is missing here, or the app does something these pages don't describe, open an issue on GitHub with a screenshot. Many features began as someone's request.
+
+---
+
+# All 15 Pro Functions, Connect & Sync Hub & Every App Tab Explained
+
+URL: https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/new-functions.html
+
+Step-by-step guide to every advanced module inside Connect & Sync and All New Functions — plus a complete map of every tab and sub-tab across GST Returns, Reports, Income Tax, Notifications, and Settings.
+
+Open any function in 1 second with Ctrl + K
+Press Ctrl + K (or tap **Search** on mobile) and type English, Hindi, or Hinglish — for example 2b, gstr-9, kanta, godown, 43b, rollover, sound, or remind later — to jump straight into that exact module or inner tab.
+
+## How Connect & Sync and All New Functions Hub Work
+
+In the left sidebar under **Connect & Sync** (and on the Dashboard quick-launch bar), you have two dedicated hubs:
+
+- **📱 Connect & Sync**: Step-by-step setup wizard with 4 focused tabs — 1. 5G Mobile ↔ Laptop Sync, 2. WhatsApp B2B Storefront, 3. PC Folder Live Mirror, and 4. All 15 New Functions.
+- **✨ All New Functions**: Unified workspace hosting all 15 Pro modules with category filter pills (**All**, **Connect & Sync**, **Hardware & POS**, **GST, Tax & CA**, **Inventory & AI**) and instant English + Hindi/Hinglish search.
+
+You can also jump directly into any module from [Settings → Features](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/settings.html#features) or from the 6 Pro Module chips at the top of the [Dashboard](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/dashboard.html).
+
+## 1. $0/mo Cloud Sync & 24 Free AI Models
+
+Syncs your encrypted business data across unlimited phones and PCs using **Mumbai (ap-south-1) Supabase PostgreSQL + Cloudflare D1/R2**, and unlocks 24 free cloud AI models alongside the built-in 100% offline parser.
+
+- **Open Cloud & Free AI**Go to **✨ All New Functions** → $0/mo Cloud & 24 Free AI.
+- **Set Tenant ID & Secret Sync Key**Create a private Business Tenant ID and strong Sync Key (min 8 characters). Only devices with your exact Secret Sync Key can push or pull your tenant&apos;s encrypted snapshot.
+- **Push or Pull Snapshot**Click Push Encrypted Backup to Cloud on Device A, then enter the same Tenant ID + Sync Key on Device B and click Pull from Cloud.
+- **Optional Free AI Keys**Paste a free API key from Google Gemini AI Studio, Groq, OpenRouter, Cerebras, or Mistral to use ultra-fast cloud LLMs for complex Hinglish voice bills and CA queries.
+
+## 2. 5G WebRTC Mobile Counter PC Live Sync
+
+Connects staff phones (even on 5G mobile data, with no shared Wi-Fi router needed) directly to your Counter PC using encrypted peer-to-peer WebRTC.
+
+- **Start Counter Host on PC**Open **Connect & Sync** → 1. 5G Mobile ↔ Laptop Sync, choose **Counter PC (Host)**, and note the **Room Code + 4-Digit Counter PIN** (or QR code).
+- **Pair Staff Phone**Open Bharat GST on your phone, scan the QR or enter the Room Code + 4-Digit PIN, and tap Connect to Counter.
+- **Bill Even When 5G Drops**If mobile network drops mid-rush, bills save into a durable local **Offline Sync Queue** and auto-flush to the Counter PC as soon as connection resumes.
+
+## 3. Weighing Scale (Kanta) & Silent USB ESC/POS Thermal Printer
+
+Connects physical shop counter hardware directly to Chrome or Edge without installing paid middleware drivers.
+
+- **Electronic Weighing Scale (WebSerial)**: Click Connect Weighing Scale (COM/USB), pick your scale&apos;s USB/Serial port and baud rate (typically 9600), and capture live kg / g weight straight into invoice item quantities.
+- **Silent USB Thermal Printer (WebUSB ESC/POS)**: Click Pair USB Thermal Printer to stream native ESC/POS bytes + auto-cut commands straight to 58mm or 80mm USB receipt printers with zero browser print popup.
+
+## 4. 1-Click Tally XML & Vyapar Excel Migration Importer
+
+Brings your existing books into Bharat GST Free Billing in under 60 seconds without manual re-typing.
+
+- **TallyPrime / Tally.ERP9 XML**: Export Masters.xml or DayBook.xml from Tally and drop the file into Tally & Vyapar Import to import Sundry Debtors/Creditors (with GSTIN & State), Stock Items (with HSN, GST % & Opening Stock), and Sales Vouchers.
+- **Vyapar / Busy / Marg Excel or CSV**: Drop your exported .xlsx or .csv sheet — columns are auto-mapped and de-duplicated before import.
+
+## 5. WhatsApp B2B Digital Catalog & Smart FIFO Bill Settlement
+
+Turns your product inventory into a zero-server wholesale ordering storefront and automates lump-sum udhaar recovery.
+
+- **Shareable WhatsApp Storefront**: Click Copy Shareable Catalog Link (#b2b-catalog=...) or Download Standalone HTML Catalog and send it on WhatsApp. Buyers tap items and quantities and send back a structured WhatsApp order that converts into a GST Tax Invoice in 1 click.
+- **Smart FIFO Lump-Sum Settlement**: When a party pays ₹25,000 against 6 pending bills, enter the lump sum — FIFO automatically settles the oldest unpaid invoices first, marks partial balances, and generates a WhatsApp settlement receipt.
+
+## 6. 1-Click Year-End FY Rollover (31 March 1 April)
+
+Transitions your business smoothly into the new Indian Financial Year (April–March) without losing historical ledgers.
+
+- **Preview Closing Balances**Open **✨ All New Functions** → Year-End FY Rollover to review closing inventory valuation, party-wise receivable/payable balances, and invoice counters.
+- **Download Archive Snapshot**Click Export Prior-FY Archive to save a sealed JSON/ZIP copy of the ending financial year.
+- **Execute Rollover & Lock Old FY**Carries forward closing stock & party opening balances, resets your new-year bill prefix (e.g. INV/2026-27/0001), and optionally locks prior-FY vouchers against accidental edits.
+
+## 7. Multi-Client CA Practice Reviewer Hub ( .bharatca )
+
+Built for Chartered Accountants, Tax Practitioners, and multi-branch owners reviewing multiple businesses on one desk.
+
+- Import multiple client .bharatca encrypted workpaper packages simultaneously.
+- Verify cryptographic **SHA-256 Audit Chain** integrity (MCA Rule 3(1) compliant) so any altered historical bill is spotted immediately.
+- Compare client turnover, Output GST, ITC, Trial Balance, Schedule III Balance Sheet, and GST Readiness Score from one dashboard.
+
+## 8. GSTR-2B ITC Action Sheet & GST Portal Auto-Fill Bridge
+
+Implements complete **CGST Section 16(2)(aa)** Input Tax Credit discipline alongside fuzzy supplier bill matching.
+
+- Upload your GST Portal GSTR-2B.json file — invoices match automatically even whenINV/2026/045 is typed as inv-45 (within ±₹2 rounding tolerance).
+- Mark every supplier invoice as **ACCEPT** (claim now), **PENDING / DEFER** (goods in transit or hold for next month), or **REJECT** (wrong GSTIN or ineligible ITC) to auto-compute exact **GSTR-3B Table 4(A)(5) & 4(B)(2)** numbers.
+- Use the **Zero-GSP Chrome/Edge Bookmarklet** to copy/assist GST Portal return table entry with zero paid GSP API fees.
+
+## 9. AI GST Notice Prevention Shield & GSTR-9 / CMP-08
+
+Pre-audits your books for the exact triggers that generate automated GST DRC-01B / DRC-01C / ASMT-10 portal notices:
+
+- **Section 17(5) Blocked ITC**: Flags personal, food/catering, motor vehicle, or non-business expense credits before they enter GSTR-3B.
+- **CGST Rule 37 (180-Day Supplier Payment Rule)**: Detects purchase bills unpaid beyond 180 days from invoice date where claimed ITC must be reversed with 18% interest.
+- **Rule 138 E-Way Bill Check**: Flags goods consignments above ₹50,000 missing an E-Way Bill number.
+- **GSTR-9 Annual Return & CMP-08 Working Papers**: Compiles full-year outward supplies (Table 4 & 5), ITC availed (Table 6), HSN summary (Table 17), and Composition quarterly CMP-08 figures (also available directly inside [GST Returns → GSTR-9 / CMP-08](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/gst-returns.html#gstr-9)).
+
+## 10. Autonomous AI Munim & Income Tax Sec 43B(h) MSME Shield
+
+- **AI Munim**: Continuously watches selling rates vs purchase cost (margin drop alerts), chronic overdue debtors, and tax-saving opportunities offline.
+- **Section 43B(h) 45-Day MSME Deduction Shield**: Tracks unpaid Micro & Small Udyam supplier bills approaching the strict 15-day (no written agreement) or 45-day (written agreement) limit before 31 March — showing exact Income Tax disallowance risk if left unpaid at year-end.
+
+## 11. ITR-3 vs ITR-4 Engine, AIS / 26AS Parser & Form 26Q TDS
+
+- **ITR-3 vs ITR-4 Optimizer**: Compares Regular Books (ITR-3) vs Presumptive Taxation (Sec 44AD 6%/8% & Sec 44ADA 50%) under the latest FY 2025-26 / AY 2026-27 New Regime slabs (including zero tax up to ₹12 Lakh via enhanced Sec 87A rebate).
+- **AIS / TIS & Form 26AS JSON Reconciler**: Upload your Income Tax Portal AIS/26AS JSON to detect unreported bank interest, high-value SFT turnover mismatches, or missing 194C/194J/194Q TDS credits.
+- **Form 26Q Quarterly TDS Return**: Computes section-wise deductee rows, challan summaries, and NSDL RPU-ready CSV/text worksheets.
+
+## 12. Multi-Godown Warehouse Transfer, FEFO Expiry & Manufacturing BOM
+
+- **Multi-Godown / Branch Stock**: Track stock across Main Shop, Godown, and Branch locations and print internal GST-exempt **Delivery Challan Stock Transfers**.
+- **FEFO (First-Expiry, First-Out) Batch Allocator**: Ideal for Pharmacy, Medical, FMCG, and Food — automatically picks the earliest-expiring batch first and blocks expired batches.
+- **Manufacturing Bill of Materials (BOM)**: Define raw-material recipes (e.g. fabric + buttons + labour &rarr; finished garment) and run 1-click production assemblies that deduct raw stock and add finished goods at exact unit cost.
+
+## 13. 30-Day Cash-Flow & Dead-Stock AI Forecaster
+
+Projects your next 30 days of expected customer collections vs supplier payables, highlights **Dead Stock** (items with zero sales in 60–90+ days locking working capital), and predicts exact days-to-stockout for your fastest-selling SKUs.
+
+## 14 & 15. SOS Support, Hinglish GST Dictionary, Demo Store & System Health
+
+- **🆘 SOS Help & Review Button**: Always available in the top bar — send zero-login bug reports, feature requests, or star ratings, or browse the built-in **Hinglish GST & Tax Dictionary** (GSTIN, HSN, CGST/SGST/IGST, GSTR-2B, RCM, Sec 43B(h), LUT explained in everyday Hindi + English).
+- **1-Click Sample Demo Store**: Load realistic sample Indian invoices, products, and clients on a new install to test printing and GST returns, then wipe demo data cleanly in 1 click.
+- **PC Folder Live Mirror & Backup Health Scorecard**: Auto-mirrors encrypted JSON backups to a local PC folder (which OneDrive/Google Drive/Dropbox can sync) and scores your backup freshness from 0–100%.
+
+## Complete Map of Every Screen & Inner Tab in the App
+
+Every screen below and every inner tab can be opened directly from the sidebar or via Ctrl + K Quick Search:
+
+| Main Screen | Inner Tabs / Pillars | Where Details Live |
+
+| **GST Returns** | GSTR-1 · GSTR-3B · GSTR-2B Match · GSTR-9 / CMP-08 · TDS / TCS Report · Filing Guide | [GST Returns Guide](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/gst-returns.html) |
+
+| **Reports & CA Desk** | **Financials & Books** ( Profit & Loss , Trial Balance & Vouchers , Balance Sheet ) · **Receivables & Parties** ( Outstanding & Aging , Party Outstanding , Client Analytics ) · **Inventory & Operations** ( Product Performance , Stock Valuation , By Cost Centre ) · **Tax & CA Audit** ( TDS & TCS , SHA-256 Audit & .bharatca ) | [Reports Guide](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/reports.html) |
+
+| **Income Tax** | Regime Calculator · Presumptive (§44AD/44ADA) · Advance Tax · Bank Import · ITR-3/4 Cash, 40A(3), 269ST & AIS Audit · ITR Summary | [Income Tax Guide](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/income-tax.html) |
+
+| **Connect & Sync** | 1. 5G Mobile ↔ Laptop Sync · 2. WhatsApp B2B Storefront · 3. PC Folder Live Mirror · 4. All 15 New Functions | Top of this page |
+
+| **Notifications (🔔)** | All · Overdue · Backups · Stock & GST · Activity Log · Sound & Push Settings | [Notifications Guide](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/shortcuts.html#notifications) |
+
+| **Settings (⚙️)** | Company · Invoice & Print · Features · Lock & Privacy · Backups & Data · Appearance & Sound · App & Updates (Remind Me Later + Auto-Update) | [Settings Guide](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/settings.html) |
 
 ---
 
@@ -528,7 +666,7 @@ It opens when you click **Update to v…** in the sidebar. At the top it shows t
 
 | Skip this version | Hides the **Update to v…** button for this version. The next version will be offered as usual, and you can still update from **Settings → App Updates**. |
 
-| Remind me later | Closes the window; the sidebar button stays. |
+| Remind me later | Snoozes the update notification for your chosen duration (**15 min, 30 min, 1 hr, or 2 hr**) while you keep billing, and schedules a safe automatic update once the snooze finishes and your screen is idle. |
 
 | View on GitHub | Opens the release page in your browser. |
 
@@ -536,6 +674,10 @@ It opens when you click **Update to v…** in the sidebar. At the top it shows t
 
 **Something wrong?**
 If the update stops with an error, your data is still safe. See [The update failed](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/troubleshooting.html#update-failed), or use one of the other ways on this page.
+
+## Remind Me Later & Timed Automatic Updates
+
+If an update arrives during peak counter rush, click Remind Later on the top update bar (choose **15 min**, **30 min**, **1 hr**, or **2 hr**). The banner disappears immediately. When the reminder period finishes, Bharat GST checks that you are **not** on the New Invoice screen and have no unsaved text typed in any field, displays a 10-second cancellable countdown, and applies the update automatically. You can customize or turn off automatic post-snooze updates anytime in [Settings → App & updates](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/settings.html#updates).
 
 ## Also easy: the install line again
 
@@ -5683,6 +5825,16 @@ The table shows Status, Supplier (name and GSTIN), Invoice No., Date, **2B Value
 
 How matching works: invoice numbers are compared ignoring capitals, spaces, slashes and dashes, so INV/12 matches inv-12. Your book value includes cess and any round-off on the bill. A bill entered in an earlier month still matches; only this period's bills can show as Books only.
 
+## GSTR-9 Annual Return, CMP-08 & GST Notice Shield
+
+The GSTR-9 / CMP-08 tab compiles your full-year GST working papers from your saved sales invoices, credit/debit notes, and purchase bills for the selected Financial Year:
+
+- **GSTR-9 Table 4 & Table 5 (Outward Supplies)**: Summarises B2B taxable sales, B2C sales, zero-rated exports/SEZ, nil-rated/exempt supplies, and credit/debit note adjustments across IGST, CGST, SGST, and Cess.
+- **GSTR-9 Table 6 (Input Tax Credit Availed)**: Aggregates eligible purchase ITC for cross-checking against your monthly GSTR-3B filings and GSTR-2B auto-populated statement.
+- **Composition CMP-08 Quarterly Statement**: Calculates quarterly outward turnover and composition tax liability for Composition dealers.
+- **Pre-Filing AI GST Notice Shield**: Automatically flags Section 17(5) blocked ITC items, CGST Rule 37 supplier bills unpaid beyond 180 days, and missing E-Way Bills above ₹50,000 before annual filing.
+- Click Export GSTR-9 Working JSON to save the structured annual summary for your CA or click Open Full Notice Shield to inspect bill-by-bill exceptions in the [All New Functions Hub](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/new-functions.html#gst-notice-shield).
+
 ## TDS and TCS report
 
 The **TDS / TCS Report** tab adds up the period's tax invoices and credit notes that have [TDS or TCS](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/invoices.html#tds-tcs) on them. These are income-tax amounts, not GST. It has two cards.
@@ -5867,29 +6019,19 @@ URL: https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guid
 
 Profit and loss, who owes you and for how long, party outstanding by month, your best clients, your best-selling products, closing stock with its value, TDS and TCS, and profit by branch or project. Every report prints and downloads as Excel or CSV.
 
-## The report tabs
+## The 4 Report Pillars & 11 Sub-Tabs
 
-Open Reports from the sidebar. A row of buttons at the top picks the report; the one you are on is filled in blue. The small ? at the end of that row opens the part of this guide for the report you are looking at.
+Open Reports & CA Desk from the sidebar. Reports are grouped into **4 commercial accounting pillars** at the top, with sub-tabs underneath (you can also jump directly to any sub-tab via Ctrl + K):
 
-| Tab | What it answers | Period |
+| Pillar | Sub-Tab | What it answers |
 
-| Profit & Loss | Did I make money? Sales minus expenses, without GST, and month by month. | The period you choose |
+| **1. Financials & Books** | Profit & Loss · Trial Balance & Vouchers (F4–F7) · Schedule III Balance Sheet | Net profit, balanced Debit = Credit ledger trial balance, Contra/Payment/Receipt/Journal vouchers, and full Assets vs Liabilities Balance Sheet. |
 
-| Outstanding & Aging | Who owes me money today, on which invoice, and how late is it? | Every unpaid invoice, any date |
+| **2. Receivables & Parties** | Outstanding & Aging · Party Outstanding · Client Analytics | Who owes you money (0–30, 31–60, 61–90, 90+ days), Tally-style month-by-month party matrix, and top/slowest-paying customers. |
 
-| Party Outstanding | The same money owed, one row per party and one column per month, the way Tally shows it. | A financial or calendar year |
+| **3. Inventory & Operations** | Product Performance · Stock Valuation · By Cost Centre | Top-selling SKUs, IMEI/serial lookup trail, month-end closing stock value, and branch/project profitability. |
 
-| Client Analytics | Who are my best customers, and who pays slowest? | The period you choose |
-
-| Product Performance | What sells most, by money and by quantity? | The period you choose |
-
-| Stock | How much of each product did I have at the end of a month, and what was it worth? | The month you choose |
-
-| TDS & TCS | Which clients deducted TDS from my sales, have their certificates come, what TCS did I collect, and what TDS did I deduct from suppliers? | A financial year, a quarter or your own dates |
-
-| By cost centre | What did each branch, site or project sell, spend and earn? Shows only when cost centres are turned on. | The period you choose |
-
-Reports always open on Profit & Loss. Which tab you were on is not remembered after you leave the screen.
+| **4. Tax & CA Audit** | TDS & TCS · SHA-256 Audit Chain & .bharatca | Quarterly 194C/194J/194Q/206C(1H) registers, tamper-proof MCA Rule 3(1) SHA-256 hash verification, and encrypted .bharatca CA package export. |
 
 ## What the reports include
 
@@ -6317,21 +6459,23 @@ If today falls in a later financial year, an amber banner at the top says **Thes
 
 The banner is a reminder, not an error. You can still use every tab to check FY 2025-26 before filing for it.
 
-## The five tabs
+## The six Income Tax tabs
 
-Open Income Tax from the sidebar. The buttons at the top switch between five tabs; rest the mouse on one to see what it does. The small ? at the end of the row opens this guide at the tab you are on.
+Open Income Tax from the sidebar. The buttons at the top switch between six specialized tabs (or jump straight to any tab via Ctrl + K):
 
 | Tab | What it does |
 
-| Regime Calculator | Old and new regimes side by side, and which costs less |
+| Regime Calculator | Old and new regimes (Sec 115BAC, ₹12L zero-tax rebate under 87A) side by side |
 
-| Presumptive (§44AD/ADA) | Income under sections 44AD, 44ADA and 44AE, without full books |
+| Presumptive (§44AD/ADA) | Income under sections 44AD (6% digital / 8% cash), 44ADA (50%), and 44AE |
 
-| Advance Tax | The instalments due, and interest for paying late |
+| Advance Tax | Quarterly instalments (15 Jun, 15 Sep, 15 Dec, 15 Mar) and Sec 234B/234C interest |
 
-| Bank Statement Import | Read a bank CSV and sort each transaction |
+| Bank Statement Import | Read SBI/HDFC/ICICI/Axis/Kotak CSVs and classify business vs personal entries |
 
-| ITR Summary | The year in one place, and the ITR-4 summary PDF |
+| ITR-3/4 & Cash Audit | Sec 40A(3) cash expense limit ( ₹10k), Sec 269ST cash receipt check ( ₹2L), Sec 43B(h) MSME audit & GSTR-1 turnover tie-out |
+
+| ITR Summary | Consolidated year summary and downloadable ITR-4 (Sugam) worksheet PDF |
 
 The tabs work together: the Presumptive tab and the bank import fill the calculator, the calculator's tax drives the Advance Tax tab, and the ITR Summary uses all of them. What you type on the first three tabs is remembered in this browser, so you can close the app and come back. Figures read from your invoices, purchase bills and expenses are for the business selected in the sidebar; what you type stays the same whichever business is selected.
 
@@ -6704,9 +6848,18 @@ The PDF uses the recommended regime, and your PDF accent colour from Print Setti
 
 **Something wrong?****"Could not generate PDF"**: press Ctrl + F5 and try again. The PAN line is empty: add your PAN to the business in Settings. Business income in the PDF differs from the tax: the PDF takes the Presumptive tab's figure when that tab has one, while the tax comes from the calculator; click Use ₹... as Business Income on the Presumptive tab so both match.
 
-### Not included yet
+## ITR-3/4 Cash, Sec 40A(3), 269ST & Turnover Tie-Out Audit
 
-The last card lists what the helper does not do, so you know what to get elsewhere: reading Form 16, a capital-gains module with broker imports, a house-property module for several properties, ITR-1, ITR-2 and ITR-3, the ITR JSON file the portal uploads, and Form 26AS reconciliation. File the return itself on incometax.gov.in or through your CA.
+The ITR-3/4 & Cash Audit tab runs automated statutory tax-audit checks on your books before you hand data to your CA:
+
+- **Section 40A(3) Cash Expense Disallowance**: Flags single-day cash expenses above ₹10,000 (₹35,000 for goods transport GTA).
+- **Section 269ST Cash Receipt Check**: Warns if cash receipts from a single party or single invoice reach ₹2,00,000 or more.
+- **Section 43B(h) MSME 15/45-Day Check**: Highlights overdue Micro/Small supplier bills at risk of year-end deduction disallowance.
+- **Books vs GSTR-1 Turnover Tie-Out & AIS/26AS**: Reconciles your Income Tax gross receipts against your GSTR-1 reported taxable turnover; for full AIS/26AS JSON upload and Form 26Q RPU export, see [All New Functions → ITR-3/4, AIS & Form 26Q](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/new-functions.html#itr-26q-ais).
+
+### Portal upload note
+
+For AIS/26AS JSON matching and Form 26Q quarterly TDS worksheets, open **✨ All New Functions → ITR-3/4, AIS/26AS & Form 26Q**. Final return submission and Aadhaar e-verification happen on incometax.gov.in or through your Chartered Accountant.
 
 ---
 
@@ -7355,11 +7508,31 @@ These are kept for this browser, and a copy goes in the app's data folder, so th
 - **Text is too big and things wrap**: choose Larger instead of Largest, or use the browser's own zoom (Ctrl + -).
 - **The PDF has the old blue**: that is on purpose. Change the invoice colour in [Print and PDF](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/print-settings.html).
 
-## App & updates
+## Sound & Voice Audio: Turn App Sound ON or OFF
 
-The App & updates tab: this copy of the app, its updates, and the buttons to restart, stop or remove it. (They were on the Control Panel screen until version 1.10.86.)
+Open Settings → Appearance & Sound (or press Ctrl + K and type sound) to control every audio effect and spoken voice prompt in the app:
 
-At the top it says how this copy was installed (for example Installed from the ZIP or Installed with the Windows Setup), then **Computer**, **Version** and **Data folder size**. **Technical details (for support)**, closed at first, shows the Node.js version, the port the app runs on and its folders: copy them when someone helps you.
+| Control | What it does |
+
+| App Sound (Master Switch) | Turns **ALL** app audio ON or OFF in one click — startup chime, welcome voice greeting, notification chimes, and voice assistant confirmation tones. When set to **OFF**, the entire app stays 100% silent. |
+
+| Startup Welcome Voice Greeting | Controls the spoken welcome greeting on app launch, with instant language choice between **English** and **Hinglish / हिंदी**. |
+
+| Notification Alert Chimes | Turns bell alert chimes ON or OFF independently while keeping voice billing active (synced with the 🔔 Notification Center settings tab). |
+
+| Test Sound | Plays a gentle preview chime and spoken greeting immediately so you can verify your counter speaker or phone volume. |
+
+## App & updates (Remind Me Later & Smart Automatic Update)
+
+The App & updates tab manages this copy of the app, your **Remind Me Later** snooze timer, **Automatic Idle Updates**, and the buttons to restart, stop or remove it.
+
+When a new version is released on Web/PWA or Desktop, a compact banner appears at the top of the workspace:
+
+- **Update Now**: Applies the update right away (on Desktop it saves a pre-update-date.zip backup first; on Web/PWA it activates the new Service Worker cleanly with zero data loss).
+- **Remind Me Later (15 min / 30 min / 1 hr / 2 hr)**: Hides the update banner while you finish busy counter billing. Once your chosen snooze timer expires, the app waits until you are **not** creating an invoice or typing in a form field, shows a 10-second **Cancel / Postpone** countdown, and then updates automatically.
+- **Smart Update Preferences Card**: Inside Settings → App & updates, toggle **Automatic Update After Snooze** ON or OFF and pick your default **Remind Me Later** duration (15 min, 30 min, 1 hour, or 2 hours).
+
+At the top it also says how this copy was installed (for example Installed from the ZIP or Installed with the Windows Setup), then **Computer**, **Version** and **Data folder size**. **Technical details (for support)**, closed at first, shows the Node.js version, the port the app runs on and its folders: copy them when someone helps you.
 
 - **Check**Click Check for Updates. It needs internet. Next to the button you see Current: v… | Latest: v…, and a green box says **New version v… is available!** when there is one.
 - **Update**Click Update Now. There is one Update Now button here; the Update to v… button in the sidebar opens the same update.
@@ -8208,7 +8381,7 @@ Click the business name at the top of the sidebar to open its list. **Edit busin
 
 The 🔔 bell at the top right of every screen has a small red count when something needs you. It is your daily to-do list: who has not paid, what is due soon, which return to file, what to re-order. The app works it out by itself when it opens and again every 10 minutes; nothing is sent to you by SMS or email.
 
-Click it to open the **Notifications** window. Each line is a button: click it and the window closes and takes you to the screen where you deal with it.
+Click it to open the **Notifications** drawer, which organizes alerts across **6 dedicated filter tabs** (All, Overdue, Backups, Stock & GST, Activity Log, and Alert & Sound Settings). Each line is a button: click it and the drawer takes you straight to the screen where you deal with it.
 
 | Line | What it means | Clicking it opens |
 
@@ -8237,14 +8410,16 @@ Mark all as read clears everything shown and the count goes to zero. The app rem
 
 **The filing dates do not match my returns.** The dates are the usual monthly due dates. If you file quarterly (QRMP) or the government extends a date, go by the GST portal.
 
-## Quick search: Ctrl + K
+## Quick search: Ctrl + K (and Mobile Search)
 
-Click the **Search…** box at the top of every screen (in a narrow window or on a phone, the magnifying glass at the top), or press Ctrl + K anywhere, even while typing, and start typing. You can:
+Click the **Search…** box at the top of every screen, tap **Search** in the mobile bottom bar, or press Ctrl + K anywhere, even while typing, and start typing in English, Hindi, or Hinglish. You can:
 
+- jump directly into any of the [15 Pro Functions](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/new-functions.html) (type 2b, gstr-9, kanta, godown, 43b, rollover, tally, b2b catalog, or 5g sync);
+- jump straight to any **inner tab or sub-screen** inside GST Returns, Reports (all 4 pillars), Income Tax, Notifications, or Settings;
+- turn **App Sound ON or OFF** in one click (type sound or mute) or adjust **Remind Me Later** update settings;
 - go to any screen, or start a new invoice;
 - open an invoice by its number or client;
 - find a client by name or GSTIN, or a product by name or HSN, which opens their list;
-- jump to Settings, switch dark mode, or see what is new in an update;
 - ask a question, such as how do I add my logo, credit note or bill kaise banaye (see below);
 - find a page of this guide by its title.
 - **Open it**Click **Search…** at the top, or press Ctrl + K (Mac: ⌘ + K). A box opens with **Search, or ask: how do I…**

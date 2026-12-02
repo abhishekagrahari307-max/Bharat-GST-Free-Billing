@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ChevronDown, Smartphone, Sparkles } from 'lucide-react';
 import { menuGroups, closedGroups, toggleGroup } from '../utils/menuGroups';
 import { getMenuOrder, getMenuClosed, setMenuClosed } from '../store';
@@ -12,7 +12,36 @@ const COMMERCIAL_GROUP_LABELS = {
   money: 'Tax, Accounting & CA',
 };
 
-const CONNECT_CLOSED_KEY = 'bharatgst_connect_group_closed';
+export const CONNECT_CLOSED_KEY = 'bharatgst_connect_group_closed';
+export const CONNECT_HIDDEN_KEY = 'bharatgst_connect_group_hidden';
+export const CONNECT_SLOT_KEY = 'bharatgst_connect_group_slot';
+export const CONNECT_PREFS_EVENT = 'fgsb:connect-group-changed';
+
+export function readConnectPrefs() {
+  try {
+    const slotRaw = Number(localStorage.getItem(CONNECT_SLOT_KEY));
+    return {
+      closed: localStorage.getItem(CONNECT_CLOSED_KEY) === '1',
+      hidden: localStorage.getItem(CONNECT_HIDDEN_KEY) === '1',
+      slot: Number.isFinite(slotRaw) && localStorage.getItem(CONNECT_SLOT_KEY) !== null ? slotRaw : -1,
+    };
+  } catch {
+    return { closed: false, hidden: false, slot: -1 };
+  }
+}
+
+export function writeConnectPrefs(patch = {}) {
+  const cur = readConnectPrefs();
+  const next = { ...cur, ...patch };
+  try {
+    localStorage.setItem(CONNECT_CLOSED_KEY, next.closed ? '1' : '0');
+    localStorage.setItem(CONNECT_HIDDEN_KEY, next.hidden ? '1' : '0');
+    if (next.slot === -1 || next.slot == null) localStorage.removeItem(CONNECT_SLOT_KEY);
+    else localStorage.setItem(CONNECT_SLOT_KEY, String(next.slot));
+    window.dispatchEvent(new CustomEvent(CONNECT_PREFS_EVENT, { detail: next }));
+  } catch { /* ignore */ }
+  return next;
+}
 
 // The red dot, with a small count when it helps. Its words are read out with
 // the button's name and shown on hover. The count is drawn by CSS (data-count),
@@ -28,9 +57,14 @@ export function NavDot({ dot }) {
 export default function SidebarMenu({ items, currentView, onPick, dots = {} }) {
   const byId = Object.fromEntries(items.map(i => [i.id, i]));
   const closed = closedGroups(getMenuClosed());
-  const [connectClosed, setConnectClosed] = useState(() => {
-    try { return localStorage.getItem(CONNECT_CLOSED_KEY) === '1'; } catch { return false; }
-  });
+  const [connectPrefs, setConnectPrefs] = useState(readConnectPrefs);
+  const connectClosed = connectPrefs.closed;
+
+  useEffect(() => {
+    const sync = () => setConnectPrefs(readConnectPrefs());
+    window.addEventListener(CONNECT_PREFS_EVENT, sync);
+    return () => window.removeEventListener(CONNECT_PREFS_EVENT, sync);
+  }, []);
 
   // Switched-off and hidden items are left out; a group with none to show is hidden.
   const groups = menuGroups(getMenuOrder())
@@ -77,8 +111,7 @@ export default function SidebarMenu({ items, currentView, onPick, dots = {} }) {
           title={`${connectClosed ? 'Open' : 'Close'} Connect & Sync`}
           onClick={() => {
             const next = !connectClosed;
-            setConnectClosed(next);
-            try { localStorage.setItem(CONNECT_CLOSED_KEY, next ? '1' : '0'); } catch { /* ignore */ }
+            setConnectPrefs(writeConnectPrefs({ closed: next }));
           }}
         >
           <span className="nav-group-label">Connect &amp; Sync</span>
@@ -123,9 +156,11 @@ export default function SidebarMenu({ items, currentView, onPick, dots = {} }) {
     </div>
   );
 
-  // Place Connect & Sync right before Tax, Accounting & CA (or at the end in Shop POS mode)
+  // Place Connect & Sync at user's chosen slot, or right before Tax, Accounting & CA by default
   const moneyIdx = groups.findIndex((g) => g.id === 'money');
-  const insertIdx = moneyIdx === -1 ? groups.length : moneyIdx;
+  const defaultInsertIdx = moneyIdx === -1 ? groups.length : moneyIdx;
+  const insertIdx = connectPrefs.slot >= 0 ? Math.min(connectPrefs.slot, groups.length) : defaultInsertIdx;
+  const showConnectGroup = !connectPrefs.hidden || currentView === 'connect-sync' || currentView === 'newfeatures';
 
   return (
     <div className="nav-groups">
@@ -176,12 +211,12 @@ export default function SidebarMenu({ items, currentView, onPick, dots = {} }) {
             </div>
           </div>
         );
-        if (idx === insertIdx) {
+        if (showConnectGroup && idx === insertIdx) {
           return [renderConnectSection(), block];
         }
         return block;
       })}
-      {insertIdx === groups.length && renderConnectSection()}
+      {showConnectGroup && insertIdx === groups.length && renderConnectSection()}
     </div>
   );
 }

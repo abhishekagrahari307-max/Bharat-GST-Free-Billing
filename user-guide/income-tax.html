@@ -54,7 +54,7 @@
   <nav class="sidebar" id="sidebar" aria-label="Documentation">
       <div class="nav-group">
         <p class="nav-heading">Start here</p>
-        <ul><li><a href="index.html">Welcome</a></li><li><a href="install.html">Install on Windows</a></li><li><a href="install-mac.html">Install on a Mac</a></li><li><a href="install-linux.html">Install on Linux / NAS</a></li><li><a href="update.html">Updating</a></li><li><a href="first-run.html">First-run setup</a></li><li><a href="first-invoice.html">Your first invoice</a></li><li><a href="gst-basics.html">GST basics</a></li><li><a href="security.html">Is it safe?</a></li><li><a href="privacy.html">Privacy Notice</a></li></ul>
+        <ul><li><a href="index.html">Welcome</a></li><li><a href="new-functions.html">15 Pro Functions &amp; Tabs</a></li><li><a href="install.html">Install on Windows</a></li><li><a href="install-mac.html">Install on a Mac</a></li><li><a href="install-linux.html">Install on Linux / NAS</a></li><li><a href="update.html">Updating</a></li><li><a href="first-run.html">First-run setup</a></li><li><a href="first-invoice.html">Your first invoice</a></li><li><a href="gst-basics.html">GST basics</a></li><li><a href="security.html">Is it safe?</a></li><li><a href="privacy.html">Privacy Notice</a></li></ul>
       </div>
       <div class="nav-group">
         <p class="nav-heading">Invoicing</p>
@@ -80,7 +80,7 @@
         <p class="nav-heading">Help</p>
         <ul><li><a href="shortcuts.html">Getting around</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="terminal.html">Using the Terminal</a></li><li><a href="limitations.html">What it does not do</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="support.html">About &amp; Support</a></li></ul>
       </div>
-    <p class="sidebar-foot">Guide for version 6.0.2 · Created by Abhishek Agrahari</p>
+    <p class="sidebar-foot">Guide for version 6.1.0 · Created by Abhishek Agrahari</p>
   </nav>
   <div class="scrim" hidden></div>
   <main id="main" class="doc">
@@ -104,15 +104,16 @@
 </section>
 
 <section id="tabs">
-<h2><a class="anchor" href="#tabs" aria-label="Link to this section">#</a>The five tabs</h2>
-<p>Open <span class="ui">Income Tax</span> from the sidebar. The buttons at the top switch between five tabs; rest the mouse on one to see what it does. The small <span class="ui">?</span> at the end of the row opens this guide at the tab you are on.</p>
+<h2><a class="anchor" href="#tabs" aria-label="Link to this section">#</a>The six Income Tax tabs</h2>
+<p>Open <span class="ui">Income Tax</span> from the sidebar. The buttons at the top switch between six specialized tabs (or jump straight to any tab via <kbd>Ctrl</kbd> + <kbd>K</kbd>):</p>
 <div class="table-wrap"><table>
   <tr><th>Tab</th><th>What it does</th></tr>
-  <tr><td><span class="ui">Regime Calculator</span></td><td>Old and new regimes side by side, and which costs less</td></tr>
-  <tr><td><span class="ui">Presumptive (§44AD/ADA)</span></td><td>Income under sections 44AD, 44ADA and 44AE, without full books</td></tr>
-  <tr><td><span class="ui">Advance Tax</span></td><td>The instalments due, and interest for paying late</td></tr>
-  <tr><td><span class="ui">Bank Statement Import</span></td><td>Read a bank CSV and sort each transaction</td></tr>
-  <tr><td><span class="ui">ITR Summary</span></td><td>The year in one place, and the ITR-4 summary PDF</td></tr>
+  <tr><td><span class="ui">Regime Calculator</span></td><td>Old and new regimes (Sec 115BAC, ₹12L zero-tax rebate under 87A) side by side</td></tr>
+  <tr><td><span class="ui">Presumptive (§44AD/ADA)</span></td><td>Income under sections 44AD (6% digital / 8% cash), 44ADA (50%), and 44AE</td></tr>
+  <tr><td><span class="ui">Advance Tax</span></td><td>Quarterly instalments (15 Jun, 15 Sep, 15 Dec, 15 Mar) and Sec 234B/234C interest</td></tr>
+  <tr><td><span class="ui">Bank Statement Import</span></td><td>Read SBI/HDFC/ICICI/Axis/Kotak CSVs and classify business vs personal entries</td></tr>
+  <tr><td><span class="ui">ITR-3/4 & Cash Audit</span></td><td>Sec 40A(3) cash expense limit (&gt;₹10k), Sec 269ST cash receipt check (&ge;₹2L), Sec 43B(h) MSME audit &amp; GSTR-1 turnover tie-out</td></tr>
+  <tr><td><span class="ui">ITR Summary</span></td><td>Consolidated year summary and downloadable ITR-4 (Sugam) worksheet PDF</td></tr>
 </table></div>
 <p>The tabs work together: the Presumptive tab and the bank import fill the calculator, the calculator's tax drives the Advance Tax tab, and the ITR Summary uses all of them. What you type on the first three tabs is remembered in this browser, so you can close the app and come back. Figures read from your invoices, purchase bills and expenses are for the business selected in the sidebar; what you type stays the same whichever business is selected.</p>
 </section>
@@ -425,9 +426,20 @@
 <div class="note tip"><strong>Something wrong?</strong><p><b>"Could not generate PDF"</b>: press <kbd>Ctrl</kbd> + <kbd>F5</kbd> and try again. The PAN line is empty: add your PAN to the business in Settings. Business income in the PDF differs from the tax: the PDF takes the Presumptive tab's figure when that tab has one, while the tax comes from the calculator; click <span class="ui">Use ₹... as Business Income</span> on the Presumptive tab so both match.</p></div>
 </section>
 
+<section id="ca-audit">
+<h2><a class="anchor" href="#ca-audit" aria-label="Link to this section">#</a>ITR-3/4 Cash, Sec 40A(3), 269ST &amp; Turnover Tie-Out Audit</h2>
+<p>The <span class="ui">ITR-3/4 & Cash Audit</span> tab runs automated statutory tax-audit checks on your books before you hand data to your CA:</p>
+<ul>
+  <li><b>Section 40A(3) Cash Expense Disallowance</b>: Flags single-day cash expenses above ₹10,000 (₹35,000 for goods transport GTA).</li>
+  <li><b>Section 269ST Cash Receipt Check</b>: Warns if cash receipts from a single party or single invoice reach ₹2,00,000 or more.</li>
+  <li><b>Section 43B(h) MSME 15/45-Day Check</b>: Highlights overdue Micro/Small supplier bills at risk of year-end deduction disallowance.</li>
+  <li><b>Books vs GSTR-1 Turnover Tie-Out &amp; AIS/26AS</b>: Reconciles your Income Tax gross receipts against your GSTR-1 reported taxable turnover; for full AIS/26AS JSON upload and Form 26Q RPU export, see <a href="new-functions.html#itr-26q-ais">All New Functions → ITR-3/4, AIS &amp; Form 26Q</a>.</li>
+</ul>
+</section>
+
 <section id="not-included">
-<h3><a class="anchor" href="#not-included" aria-label="Link to this section">#</a>Not included yet</h3>
-<p>The last card lists what the helper does not do, so you know what to get elsewhere: reading Form 16, a capital-gains module with broker imports, a house-property module for several properties, ITR-1, ITR-2 and ITR-3, the ITR JSON file the portal uploads, and Form 26AS reconciliation. File the return itself on incometax.gov.in or through your CA.</p>
+<h3><a class="anchor" href="#not-included" aria-label="Link to this section">#</a>Portal upload note</h3>
+<p>For AIS/26AS JSON matching and Form 26Q quarterly TDS worksheets, open <b>✨ All New Functions → ITR-3/4, AIS/26AS &amp; Form 26Q</b>. Final return submission and Aadhaar e-verification happen on <code>incometax.gov.in</code> or through your Chartered Accountant.</p>
 </section>
 
     </div>
@@ -441,7 +453,7 @@
   </main>
   <aside class="toc" aria-label="On this page">
     <p class="toc-heading">On this page</p>
-    <ul><li><a href="#which-year">Which year the figures are for</a></li><li><a href="#tabs">The five tabs</a></li><li><a href="#regime-calculator">Regime Calculator</a></li><li><a href="#presumptive">Presumptive income</a></li><li><a href="#advance-tax">Advance tax</a></li><li><a href="#bank-import">Bank statement import</a></li><li><a href="#itr-summary">ITR Summary and the ITR-4 PDF</a></li></ul>
+    <ul><li><a href="#which-year">Which year the figures are for</a></li><li><a href="#tabs">The six Income Tax tabs</a></li><li><a href="#regime-calculator">Regime Calculator</a></li><li><a href="#presumptive">Presumptive income</a></li><li><a href="#advance-tax">Advance tax</a></li><li><a href="#bank-import">Bank statement import</a></li><li><a href="#itr-summary">ITR Summary and the ITR-4 PDF</a></li><li><a href="#ca-audit">ITR-3/4 Cash, Sec 40A(3), 269ST &amp; Turnover Tie-Out Audit</a></li></ul>
   </aside>
 </div>
 <script src="assets/search-index.js" defer></script>

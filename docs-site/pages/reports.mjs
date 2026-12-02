@@ -10,20 +10,15 @@ export default [
   lead: 'Profit and loss, who owes you and for how long, party outstanding by month, your best clients, your best-selling products, closing stock with its value, TDS and TCS, and profit by branch or project. Every report prints and downloads as Excel or CSV.',
   body: `
 <section id="tabs">
-<h2>The report tabs</h2>
-<p>Open ${ui('Reports')} from the sidebar. A row of buttons at the top picks the report; the one you are on is filled in blue. The small ${ui('?')} at the end of that row opens the part of this guide for the report you are looking at.</p>
+<h2>The 4 Report Pillars &amp; 11 Sub-Tabs</h2>
+<p>Open ${ui('Reports & CA Desk')} from the sidebar. Reports are grouped into <b>4 commercial accounting pillars</b> at the top, with sub-tabs underneath (you can also jump directly to any sub-tab via <kbd>Ctrl</kbd> + <kbd>K</kbd>):</p>
 <div class="table-wrap"><table>
-  <tr><th>Tab</th><th>What it answers</th><th>Period</th></tr>
-  <tr><td>${ui('Profit & Loss')}</td><td>Did I make money? Sales minus expenses, without GST, and month by month.</td><td>The period you choose</td></tr>
-  <tr><td>${ui('Outstanding & Aging')}</td><td>Who owes me money today, on which invoice, and how late is it?</td><td>Every unpaid invoice, any date</td></tr>
-  <tr><td>${ui('Party Outstanding')}</td><td>The same money owed, one row per party and one column per month, the way Tally shows it.</td><td>A financial or calendar year</td></tr>
-  <tr><td>${ui('Client Analytics')}</td><td>Who are my best customers, and who pays slowest?</td><td>The period you choose</td></tr>
-  <tr><td>${ui('Product Performance')}</td><td>What sells most, by money and by quantity?</td><td>The period you choose</td></tr>
-  <tr><td>${ui('Stock')}</td><td>How much of each product did I have at the end of a month, and what was it worth?</td><td>The month you choose</td></tr>
-  <tr><td>${ui('TDS & TCS')}</td><td>Which clients deducted TDS from my sales, have their certificates come, what TCS did I collect, and what TDS did I deduct from suppliers?</td><td>A financial year, a quarter or your own dates</td></tr>
-  <tr><td>${ui('By cost centre')}</td><td>What did each branch, site or project sell, spend and earn? Shows only when cost centres are turned on.</td><td>The period you choose</td></tr>
+  <tr><th>Pillar</th><th>Sub-Tab</th><th>What it answers</th></tr>
+  <tr><td><b>1. Financials &amp; Books</b></td><td>${ui('Profit & Loss')} · ${ui('Trial Balance & Vouchers (F4–F7)')} · ${ui('Schedule III Balance Sheet')}</td><td>Net profit, balanced Debit = Credit ledger trial balance, Contra/Payment/Receipt/Journal vouchers, and full Assets vs Liabilities Balance Sheet.</td></tr>
+  <tr><td><b>2. Receivables &amp; Parties</b></td><td>${ui('Outstanding & Aging')} · ${ui('Party Outstanding')} · ${ui('Client Analytics')}</td><td>Who owes you money (0–30, 31–60, 61–90, 90+ days), Tally-style month-by-month party matrix, and top/slowest-paying customers.</td></tr>
+  <tr><td><b>3. Inventory &amp; Operations</b></td><td>${ui('Product Performance')} · ${ui('Stock Valuation')} · ${ui('By Cost Centre')}</td><td>Top-selling SKUs, IMEI/serial lookup trail, month-end closing stock value, and branch/project profitability.</td></tr>
+  <tr><td><b>4. Tax &amp; CA Audit</b></td><td>${ui('TDS & TCS')} · ${ui('SHA-256 Audit Chain & .bharatca')}</td><td>Quarterly 194C/194J/194Q/206C(1H) registers, tamper-proof MCA Rule 3(1) SHA-256 hash verification, and encrypted <code>.bharatca</code> CA package export.</td></tr>
 </table></div>
-<p>Reports always open on Profit &amp; Loss. Which tab you were on is not remembered after you leave the screen.</p>
 </section>
 
 <section id="included">
