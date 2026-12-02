@@ -410,6 +410,45 @@ export function validateManualVoucher(draft = {}) {
 }
 
 /**
+ * Creates an immutable Double-Entry Reversal Voucher (swapping every Debit <-> Credit line)
+ * so mistakes are reversed with full CA audit trail rather than destructively erased.
+ */
+export function createReversalVoucher(originalVoucher, { reason = 'Audit reversal entry', date, reversedBy = 'accountant' } = {}) {
+  if (!originalVoucher || !Array.isArray(originalVoucher.lines) || originalVoucher.lines.length < 2) {
+    return { valid: false, error: 'Cannot reverse an invalid or empty voucher.' };
+  }
+  if (originalVoucher.isReversal) {
+    return { valid: false, error: 'Reversal vouchers cannot themselves be reversed.' };
+  }
+  if (originalVoucher.reversedByVoucherId) {
+    return { valid: false, error: `Voucher ${originalVoucher.voucherNo} has already been reversed.` };
+  }
+  const flippedLines = originalVoucher.lines.map((l) => ({
+    account: l.account,
+    debit: r2(Number(l.credit) || 0),
+    credit: r2(Number(l.debit) || 0),
+  }));
+  const check = validateManualVoucher({
+    voucherType: originalVoucher.voucherType === 'CONTRA' ? 'CONTRA' : 'JOURNAL',
+    voucherNo: `REV-${originalVoucher.voucherNo || Date.now().toString().slice(-5)}`,
+    date: date || new Date().toISOString().slice(0, 10),
+    narration: `REVERSAL of ${originalVoucher.voucherNo}: ${String(reason || 'Audit correction').trim()}`,
+    lines: flippedLines,
+  });
+  if (!check.valid) return check;
+  return {
+    ...check,
+    voucher: {
+      ...check.voucher,
+      isReversal: true,
+      reversesVoucherId: originalVoucher.id,
+      reversesVoucherNo: originalVoucher.voucherNo,
+      reversedBy,
+    },
+  };
+}
+
+/**
  * Computes the complete Trial Balance from all journal vouchers (auto + manual).
  */
 export function computeTrialBalance(vouchers = []) {

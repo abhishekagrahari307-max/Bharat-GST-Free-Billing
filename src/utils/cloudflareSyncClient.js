@@ -152,7 +152,7 @@ export async function pushWorkspaceToD1(snapshot, cfg = {}, fetchImpl = fetch) {
     headers: buildHeaders(cfg, { 'Content-Type': 'application/json' }),
     body: JSON.stringify({
       tenantId: cfg?.tenantId || 'default-firm',
-      schemaVersion: '5.6.0',
+      schemaVersion: '6.0.0',
       snapshot,
     }),
   });

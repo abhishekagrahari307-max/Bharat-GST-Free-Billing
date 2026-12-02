@@ -28,7 +28,16 @@ export default defineConfig({
   // v1.10.83 - the Problem log stamps each entry with the version of the
   // bundle that failed; it must not depend on reaching the server.
   define: {
-    __APP_VERSION__: JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf-8')).version),
+    __APP_VERSION__: JSON.stringify(
+      JSON.parse(
+        fs.readFileSync(
+          fs.existsSync(path.join(__dirname, 'version.json'))
+            ? path.join(__dirname, 'version.json')
+            : path.join(__dirname, 'package.json'),
+          'utf-8'
+        )
+      ).version
+    ),
   },
   // Vite source root lives in src/ rather than the project root. Reason:
   // the project root holds the user-facing Launcher (renamed to index.html

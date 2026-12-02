@@ -1,8 +1,8 @@
 {
-  "version": "5.5.4",
+  "version": "6.0.0",
   "channel": "daily",
   "autoUpdate": true,
-  "releaseDate": "2026-11-25",
-  "buildTime": "2026-11-25T10:13:16.697Z",
+  "releaseDate": "2026-12-02",
+  "buildTime": "2026-12-02T07:33:26.483Z",
   "minSupportedSchema": 1
 }

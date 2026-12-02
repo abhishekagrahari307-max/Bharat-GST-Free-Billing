@@ -297,7 +297,7 @@ export function generateGovtGstr1HsnCsv(hsnRows = []) {
 
     const uqc = formatGovtUqc(r.uqc, hsn);
     const qty = uqc === 'NA' ? '0' : Number(r.qty ?? r.quantity ?? 0).toFixed(2);
-    const txval = round2(r.txval ?? r.taxableValue ?? 0);
+    const txval = round2(r.txval ?? r.taxableValue ?? r.taxable ?? 0);
     const iamt = round2(r.iamt ?? r.igst ?? 0);
     const camt = round2(r.camt ?? r.cgst ?? 0);
     const samt = round2(r.samt ?? r.sgst ?? 0);
@@ -873,7 +873,7 @@ export function reconcileGstr1And3bSummary({
   const g1Cess = round2(Number(outwardCess));
 
   const hsnTotals = (hsnRows || []).reduce((acc, r) => ({
-    taxable: round2(acc.taxable + Number(r.txval ?? r.taxableValue ?? 0)),
+    taxable: round2(acc.taxable + Number(r.txval ?? r.taxableValue ?? r.taxable ?? 0)),
     cgst: round2(acc.cgst + Number(r.camt ?? r.cgst ?? 0)),
     sgst: round2(acc.sgst + Number(r.samt ?? r.sgst ?? 0)),
     igst: round2(acc.igst + Number(r.iamt ?? r.igst ?? 0)),
