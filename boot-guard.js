@@ -17,6 +17,18 @@
   var forceGithub = false;
   var isVercel = /\.vercel\.app$/i.test(location.hostname || '');
 
+  // Anti-Clickjacking frame-busting guard on production hosts (protects static mirrors too)
+  try {
+    if (window.self !== window.top && (/\.github\.io$|^bharat-gst-free-billing\.vercel\.app$/i.test(location.hostname || ''))) {
+      var sameParent = false;
+      try { sameParent = window.top.location.origin === window.location.origin; } catch { sameParent = false; }
+      if (!sameParent) {
+        window.top.location = window.self.location.href;
+        return;
+      }
+    }
+  } catch { /* ignore */ }
+
   try {
     var params = new URLSearchParams(location.search);
     isSafe = params.get('safe') === '1';

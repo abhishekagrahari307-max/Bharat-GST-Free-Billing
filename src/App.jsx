@@ -931,8 +931,20 @@ function App() {
     return () => ro.disconnect();
   }, [barTitleEl, barActionsEl]);
   const topActions = topIds
-    .filter((id) => id !== 'guide') // Unified into the single SOS Help button in the top bar
     .map(id => ({
+    guide: (
+      <a
+        key={id}
+        href={DOCS_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="topbar-btn header-icon-btn"
+        title="Open Complete User Guide & Documentation"
+        aria-label="User Guide"
+      >
+        <BookOpen size={17} />
+      </a>
+    ),
     /* Opens the list of overdue / due-soon invoices, GST filing deadlines and
        low-stock items, each a click away from the page that fixes it. */
     notifications: (
@@ -1333,6 +1345,17 @@ function App() {
             )}
             {/* v1.10.83 - in the order chosen in Settings → Features; switched-off
                 ones are already left out of bottomIds. */}
+            <a
+              href={DOCS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="nav-btn"
+              onClick={() => closeSidebar()}
+              title="Open Complete Step-by-Step User Guide & Documentation"
+              style={{ textDecoration: 'none' }}
+            >
+              <BookOpen size={18} /> User Guide
+            </a>
             {bottomIds.filter(id => !menuHidden.includes(id)).map(id => ({
               support: (
                 <button key={id}
@@ -1391,6 +1414,8 @@ function App() {
               Created by <strong style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>Abhishek Agrahari</strong>
             </div>
             <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', paddingBottom: '0.2rem', fontSize: '0.66rem', color: 'var(--text-muted)' }}>
+              <a href={DOCS_URL} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'none', fontWeight: 600 }}>User Guide</a>
+              <span aria-hidden="true">·</span>
               <a href="./privacy.html" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'none' }}>Privacy</a>
               <span aria-hidden="true">·</span>
               <a href="./terms.html" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'none' }}>Terms</a>

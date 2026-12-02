@@ -5,6 +5,21 @@ Bharat GST Free Billing follows a **Daily Continuous Release & Safe Auto-Update*
 
 ---
 
+## [6.0.2] - 2026-11-21
+
+**Enterprise Zero-Trust Website Protection — Edge WAF, Per-IP Rate Limiter, Strict CORS/CSRF Shield, Cryptographic Tenant Ownership Lock, Supabase Force-RLS & Browser Anti-Tamper Shield (`v6.0.2`).**
+
+### Added, Audited & Fixed
+- **Edge & Serverless WAF (`src/utils/websiteSecurityShield.js`, `middleware.js`, `api/index.js`)**: Blocks `/.env`, `/.git`, `/wp-admin`, `/phpmyadmin`, path traversal (`..`), SQLi, XSS, cloud-metadata SSRF, scanner User-Agents (`sqlmap`, `nikto`, `nuclei`, `masscan`), and `TRACE`/`TRACK` verbs with `403`/`405`.
+- **Per-IP DDoS & API Rate Limiter**: Isolates abusive single-IP floods (`429 Too Many Requests` + `Retry-After`) at both Edge and Serverless layers before global failover thresholds are reached.
+- **Zero-Trust Per-Tenant Ownership Lock (`api/index.js`, `src/utils/cloudflareSyncClient.js`, `src/components/CloudflareZeroCostHub.jsx`)**: Auto-provisions unique `firm-*` IDs + 256-bit `X-Tenant-Secret` keys, stores HMAC-SHA256 `owner_key_hash` in Supabase `public.tenants` (`FORCE ROW LEVEL SECURITY` + `REVOKE ALL FROM anon, authenticated`), verifies secrets in constant time (`crypto.timingSafeEqual`), blocks shared `default-firm` tampering, enforces strict Trusted-Origin CORS, caps stream payload sizes (`413`), and strips `__proto__`/`constructor` prototype-pollution keys.
+- **Browser Security Headers, CSP & Runtime Shield (`vercel.json`, `index.html`, `src/index.html`, `public/boot-guard.js`, `src/main.jsx`)**: Added HSTS Preload, `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `Permissions-Policy`, `COOP`, updated CSP `connect-src` + `form-action`, frame-busting anti-clickjacking, reverse-tabnabbing guard, and Self-XSS console protection.
+
+### How to update
+**Current version:** 6.0.1  →  **New version:** 6.0.2
+
+---
+
 ## [6.0.1] - 2026-11-21
 
 **Automatic Vercel → GitHub Pages High-Traffic & Error Failover System (`v6.0.1`).**

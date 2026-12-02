@@ -69,10 +69,21 @@ export const CLOUDFLARE_FREE_STACK_LAYERS = [
   },
 ];
 
+function generateSecureHex(byteLen = 16) {
+  try {
+    const arr = new Uint8Array(byteLen);
+    globalThis.crypto.getRandomValues(arr);
+    return Array.from(arr, (b) => b.toString(16).padStart(2, '0')).join('');
+  } catch {
+    return `${Date.now().toString(16)}${Math.random().toString(16).slice(2, 18)}`;
+  }
+}
+
 export function readCloudflareSyncConfig() {
   const defaults = {
     endpointUrl: '',
     tenantId: 'default-firm',
+    tenantSecret: '',
     bearerToken: '',
     lastSyncedAt: '',
     lastSha256: '',
@@ -80,8 +91,22 @@ export function readCloudflareSyncConfig() {
   try {
     if (typeof localStorage === 'undefined') return defaults;
     const raw = JSON.parse(localStorage.getItem(CLOUDFLARE_SYNC_CONFIG_KEY) || 'null');
-    if (!raw || typeof raw !== 'object') return defaults;
-    return { ...defaults, ...raw };
+    const merged = raw && typeof raw === 'object' ? { ...defaults, ...raw } : { ...defaults };
+    let changed = false;
+    // Upgrade predictable 'default-firm' to a unique unguessable firm partition ID
+    if (!merged.tenantId || merged.tenantId === 'default-firm') {
+      merged.tenantId = `firm-${generateSecureHex(6)}`;
+      changed = true;
+    }
+    // Auto-provision 256-bit per-tenant ownership lock secret
+    if (!merged.tenantSecret || String(merged.tenantSecret).length < 16) {
+      merged.tenantSecret = `bgs_${generateSecureHex(24)}`;
+      changed = true;
+    }
+    if (changed) {
+      localStorage.setItem(CLOUDFLARE_SYNC_CONFIG_KEY, JSON.stringify(merged));
+    }
+    return merged;
   } catch {
     return defaults;
   }
@@ -90,11 +115,12 @@ export function readCloudflareSyncConfig() {
 export function saveCloudflareSyncConfig(next) {
   const clean = {
     endpointUrl: String(next?.endpointUrl || '').trim().replace(/\/+$/, ''),
-    tenantId: String(next?.tenantId || 'default-firm')
+    tenantId: String(next?.tenantId || '')
       .trim()
       .toLowerCase()
       .replace(/[^a-z0-9_-]+/g, '-')
-      .slice(0, 64) || 'default-firm',
+      .slice(0, 64) || `firm-${generateSecureHex(6)}`,
+    tenantSecret: String(next?.tenantSecret || '').trim() || `bgs_${generateSecureHex(24)}`,
     bearerToken: String(next?.bearerToken || '').trim(),
     lastSyncedAt: String(next?.lastSyncedAt || ''),
     lastSha256: String(next?.lastSha256 || ''),
@@ -110,6 +136,7 @@ export function saveCloudflareSyncConfig(next) {
 function buildHeaders(cfg, extra = {}) {
   return {
     ...(cfg?.tenantId ? { 'X-Tenant-Id': cfg.tenantId } : {}),
+    ...(cfg?.tenantSecret ? { 'X-Tenant-Secret': cfg.tenantSecret } : {}),
     ...(cfg?.bearerToken ? { Authorization: `Bearer ${cfg.bearerToken}` } : {}),
     ...extra,
   };
@@ -152,7 +179,7 @@ export async function pushWorkspaceToD1(snapshot, cfg = {}, fetchImpl = fetch) {
     headers: buildHeaders(cfg, { 'Content-Type': 'application/json' }),
     body: JSON.stringify({
       tenantId: cfg?.tenantId || 'default-firm',
-      schemaVersion: '6.0.1',
+      schemaVersion: '6.0.2',
       snapshot,
     }),
   });

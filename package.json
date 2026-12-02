@@ -1,7 +1,7 @@
 {
   "name": "bharat-gst-free-billing",
-  "version": "6.0.1",
-  "description": "Bharat GST Free Billing v6.0.1 — Professional Business OS: Offline-First GST, GSTR-1/2B/3B, Double-Entry Accounting, SHA-256 Audit Chain, AI Voice Billing & $0/Month Cloud Sync.",
+  "version": "6.0.2",
+  "description": "Bharat GST Free Billing v6.0.2 — Professional Business OS: Offline-First GST, GSTR-1/2B/3B, Double-Entry Accounting, SHA-256 Audit Chain, AI Voice Billing & $0/Month Cloud Sync.",
   "author": "Abhishek Agrahari",
   "license": "MIT",
   "repository": {
@@ -88,7 +88,7 @@
     "prebuild": "node scripts/bundle-tesseract-assets.mjs && node docs-site/build.mjs",
     "dev": "node scripts/bundle-tesseract-assets.mjs && node server.js & vite",
     "dev:win": "node scripts/bundle-tesseract-assets.mjs && (start /b node server.js) && vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/copy-guide-to-dist.mjs",
     "build:pages": "npm run build && node scripts/publish-static-pages.mjs",
     "version:sync": "node scripts/sync-version.mjs",
     "version:check": "node scripts/sync-version.mjs --check",
