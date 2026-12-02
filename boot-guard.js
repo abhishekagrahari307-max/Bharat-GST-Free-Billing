@@ -1,14 +1,96 @@
-/* Bharat GST Free Billing - Two-Stage Non-Destructive Boot Guard.
+/* Bharat GST Free Billing - Three-Stage Non-Destructive Boot & Failover Guard.
    Stage 1: Clears stale offline Service Worker / asset caches once per session
             if a module script fails to load or the app fails to mount.
-   Stage 2: If Stage 1 already ran and the app still hasn't mounted within 8s,
-            redirects to Safe Mode (?safe=1) while keeping all IndexedDB &
-            localStorage business data 100% untouched. */
+   Stage 2: Enters Safe Mode (?safe=1) while keeping all IndexedDB &
+            localStorage business data 100% untouched.
+   Stage 3: On *.vercel.app, if Vercel returns 429/5xx, signals X-Bharat-Failover,
+            or fails to boot while GitHub Pages is reachable online, redirects
+            cleanly to the High-Availability GitHub Mirror (preserving paths &
+            query params, respecting ?stay=vercel, and protecting local data). */
 (function () {
   var RETRY_KEY = 'fgsb-boot-retry';
   var SAFE_KEY = 'bharat_gst_boot_rescue_step';
+  var GITHUB_MIRROR_ORIGIN = 'https://abhishekagrahari307-max.github.io';
+  var GITHUB_MIRROR_BASE = '/Bharat-GST-Free-Billing';
   var isSafe = false;
-  try { isSafe = new URLSearchParams(location.search).get('safe') === '1'; } catch { /* ignore */ }
+  var stayVercel = false;
+  var forceGithub = false;
+  var isVercel = /\.vercel\.app$/i.test(location.hostname || '');
+
+  try {
+    var params = new URLSearchParams(location.search);
+    isSafe = params.get('safe') === '1';
+    stayVercel = params.get('stay') === 'vercel' || params.get('nofailover') === '1';
+    forceGithub = params.get('simulate_failover') === '1' || params.get('force_github') === '1';
+  } catch { /* ignore */ }
+
+  function buildMirrorUrl(reason) {
+    var subPath = location.pathname || '/';
+    if (subPath.indexOf(GITHUB_MIRROR_BASE) === 0) {
+      subPath = subPath.slice(GITHUB_MIRROR_BASE.length) || '/';
+    }
+    if (subPath.charAt(0) !== '/') subPath = '/' + subPath;
+    var target = new URL(GITHUB_MIRROR_ORIGIN + GITHUB_MIRROR_BASE + subPath);
+    try {
+      var cur = new URLSearchParams(location.search);
+      cur.forEach(function (v, k) {
+        if (k === 'simulate_failover' || k === 'force_github' || k === 'safe') return;
+        target.searchParams.set(k, v);
+      });
+    } catch { /* ignore */ }
+    target.searchParams.set('failover_from', 'vercel');
+    target.searchParams.set('failover_reason', reason || 'vercel-boot-rescue');
+    target.hash = location.hash || '';
+    return target.toString();
+  }
+
+  function hasLocalOriginDraftOrBills() {
+    try {
+      if (sessionStorage.getItem('gst_invoiceDraft')) return true;
+      if (localStorage.getItem('gst_profile') || localStorage.getItem('fgsb_has_local_bills') === '1') return true;
+    } catch { /* ignore */ }
+    return false;
+  }
+
+  function tryFailoverToGitHub(reason, fallbackFn) {
+    if (!isVercel || stayVercel) {
+      if (fallbackFn) fallbackFn();
+      return;
+    }
+    if (!forceGithub && hasLocalOriginDraftOrBills()) {
+      if (fallbackFn) fallbackFn();
+      return;
+    }
+    var done = false;
+    var timer = setTimeout(function () {
+      if (done) return;
+      done = true;
+      if (fallbackFn) fallbackFn();
+    }, 3500);
+
+    fetch(GITHUB_MIRROR_ORIGIN + GITHUB_MIRROR_BASE + '/version.json?probe=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        if (r && r.ok) {
+          location.replace(buildMirrorUrl(reason));
+        } else if (fallbackFn) {
+          fallbackFn();
+        }
+      })
+      .catch(function () {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        if (fallbackFn) fallbackFn();
+      });
+  }
+
+  if (isVercel && forceGithub && !stayVercel) {
+    location.replace(buildMirrorUrl('simulated-failover'));
+    return;
+  }
 
   if (isSafe && navigator.serviceWorker) {
     navigator.serviceWorker.getRegistrations()
@@ -35,7 +117,7 @@
     } catch { return; }
 
     if (alreadyRetried) {
-      enterSafeMode();
+      tryFailoverToGitHub('vercel-boot-timeout', enterSafeMode);
       return;
     }
 
@@ -54,7 +136,23 @@
   }
 
   function recover() {
-    if (/\.github\.io$|\.netlify\.app$|\.vercel\.app$|\.pages\.dev$/i.test(location.hostname)) {
+    if (isVercel && !stayVercel) {
+      fetch('./version.json?check=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) {
+          var hdr = (r.headers && r.headers.get && r.headers.get('x-bharat-failover')) || '';
+          if (hdr === 'github-pages' || r.status === 429 || r.status >= 500) {
+            tryFailoverToGitHub('vercel-http-' + r.status, clearAndReload);
+          } else {
+            clearAndReload();
+          }
+        })
+        .catch(function () {
+          tryFailoverToGitHub('vercel-network-unreachable', clearAndReload);
+        });
+      return;
+    }
+
+    if (/\.github\.io$|\.netlify\.app$|\.pages\.dev$/i.test(location.hostname)) {
       clearAndReload();
       return;
     }
@@ -76,6 +174,8 @@
   }, true);
   window.addEventListener('load', function () {
     setTimeout(function () { if (!window.__fgsbBooted) recover(); }, 4500);
-    setTimeout(function () { if (!window.__fgsbBooted) enterSafeMode(); }, 8500);
+    setTimeout(function () {
+      if (!window.__fgsbBooted) tryFailoverToGitHub('vercel-mount-timeout', enterSafeMode);
+    }, 8500);
   });
 })();

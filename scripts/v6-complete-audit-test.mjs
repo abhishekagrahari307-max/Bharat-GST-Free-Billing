@@ -122,16 +122,16 @@ await test('M1-Version', 'version.json single source matches package.json, READM
   const llms = fs.readFileSync(path.join(ROOT, 'public/llms.txt'), 'utf8');
   const changelog = fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8');
 
-  assert.equal(ver.version, '6.0.0');
-  assert.equal(pkg.version, '6.0.0');
-  assert.equal(pubVer.version, '6.0.0');
-  assert.ok(readme.includes('`v6.0.0`'), 'README missing v6.0.0');
+  assert.match(ver.version, /^6\.\d+\.\d+$/);
+  assert.equal(pkg.version, ver.version);
+  assert.equal(pubVer.version, ver.version);
+  assert.ok(readme.includes(`\`v${ver.version}\``), `README missing v${ver.version}`);
   assert.ok(!readme.includes('v5.5.0'), 'README still contains stale v5.5.0');
-  assert.ok(rootHtml.includes('"softwareVersion": "6.0.0"'), 'index.html JSON-LD mismatch');
-  assert.ok(srcHtml.includes('"softwareVersion": "6.0.0"'), 'src/index.html JSON-LD mismatch');
+  assert.ok(rootHtml.includes(`"softwareVersion": "${ver.version}"`), 'index.html JSON-LD mismatch');
+  assert.ok(srcHtml.includes(`"softwareVersion": "${ver.version}"`), 'src/index.html JSON-LD mismatch');
   assert.ok(!rootHtml.includes('v3.0.0') && !srcHtml.includes('v3.0.0'), 'HTML noscript still contains stale v3.0.0');
-  assert.ok(llms.includes('v6.0.0') && !llms.includes('v3.0.0'), 'llms.txt version mismatch');
-  assert.match(changelog, /^# Changelog[\s\S]*?## \[6\.0\.0\] - \d{4}-\d{2}-\d{2}/);
+  assert.ok(llms.includes(`v${ver.version}`) && !llms.includes('v3.0.0'), 'llms.txt version mismatch');
+  assert.ok(changelog.includes(`## [${ver.version}]`), `CHANGELOG missing [${ver.version}]`);
 });
 
 // ---------------------------------------------------------------------------
@@ -548,9 +548,10 @@ await test('M10-AuditChain', 'Detects single-block tamper AND full local chain r
   assert.equal(emptyAnchor.blockCount, 0);
   assert.equal((await verifyChainAgainstExternalAnchor([], emptyAnchor)).valid, true);
 
+  const expectedVer = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8')).version;
   // Export external cryptographic anchor BEFORE any attacker touches IndexedDB
   const anchor = await createExternalAuditAnchor(chain, { businessGstin: '09AAPFU0939F1ZV', fyLabel: '2026-27' });
-  assert.equal(anchor.version, '6.0.0');
+  assert.equal(anchor.version, expectedVer);
 
   // Case A: Appending a legitimate new voucher v3 STILL passes external anchor check!
   const v3 = validateManualVoucher({
@@ -577,7 +578,7 @@ await test('M10-AuditChain', 'Detects single-block tamper AND full local chain r
 
   // Encrypted .bharatca CA workpaper bundle round-trip
   const caBundle = await buildCaWorkpaperBundle({ profile: { businessName: 'Sharma Traders' }, vouchers: [v1, v2], auditChain: chain });
-  assert.equal(caBundle.version, '6.0.0');
+  assert.equal(caBundle.version, expectedVer);
   const sealedPkg = await sealCaPackage(caBundle, 'CA-Audit-2026');
   const openedPkg = await openCaPackage(sealedPkg, 'CA-Audit-2026');
   assert.equal(openedPkg.voucherCount, 2);

@@ -63,7 +63,7 @@ const D1_SCHEMA_STATEMENTS = [
   )`,
   `CREATE TABLE IF NOT EXISTS sync_snapshots (
     tenant_id TEXT PRIMARY KEY,
-    schema_version TEXT NOT NULL DEFAULT '6.0.0',
+    schema_version TEXT NOT NULL DEFAULT '6.0.1',
     sha256 TEXT NOT NULL DEFAULT '',
     invoice_count INTEGER NOT NULL DEFAULT 0,
     client_count INTEGER NOT NULL DEFAULT 0,
@@ -212,7 +212,7 @@ export async function handleApiRequest(request, env = {}) {
     return jsonResponse({
       ok: true,
       service: 'Bharat GST Cloudflare $0/Month Edge Stack',
-      version: '6.0.0',
+      version: '6.0.1',
       bindings: {
         d1Database: Boolean(env?.DB),
         r2Storage: Boolean(env?.BACKUP_BUCKET),
@@ -326,7 +326,7 @@ export async function handleApiRequest(request, env = {}) {
            updated_at = excluded.updated_at`
       ).bind(
         effectiveTenant,
-        String(body.schemaVersion || '6.0.0'),
+        String(body.schemaVersion || '6.0.1'),
         sha256,
         bills.length,
         clients.length,

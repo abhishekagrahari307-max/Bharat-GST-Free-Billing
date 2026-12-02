@@ -48,6 +48,7 @@ import { notifyUpdate, canAskToNotify, askToNotify } from './utils/updateNotice'
 import Dashboard from './components/Dashboard';
 import ToastContainer, { toast } from './components/Toast';
 import UpdateOverlay from './components/UpdateOverlay';
+import FailoverStatusBanner from './components/FailoverStatusBanner';
 import { releaseNoteTitles } from './utils/changelog';
 import ErrorBoundary from './components/ErrorBoundary';
 import ConfirmModalContainer, { promptAction } from './components/ConfirmModal';
@@ -1467,6 +1468,7 @@ function App() {
             </button>
           </div>
         </header>
+        <FailoverStatusBanner />
         <PageBarSlots.Provider value={barSlots}>
         {/* v1.10.83 - a screen that throws shows "ran into a problem" here
             instead of blanking the app; keyed by screen so the sidebar works

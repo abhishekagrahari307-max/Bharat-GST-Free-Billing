@@ -5,6 +5,22 @@ Bharat GST Free Billing follows a **Daily Continuous Release & Safe Auto-Update*
 
 ---
 
+## [6.0.1] - 2026-11-21
+
+**Automatic Vercel → GitHub Pages High-Traffic & Error Failover System (`v6.0.1`).**
+
+### Added, Audited & Fixed
+- **4-Layer Automatic Vercel → GitHub Pages Failover (`middleware.js`, `api/index.js`, `api/cloud/*.js`, `public/boot-guard.js`, `src/utils/vercelFailover.js`, `src/components/FailoverStatusBanner.jsx`)**:
+  - **Edge Middleware (`middleware.js`)**: Zero-cold-start sliding-window RPM traffic guard + `FORCE_GITHUB_FAILOVER=1` emergency switch + `?simulate_failover=1` live verification returning HTTP `307 Temporary Redirect` to `https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/` while preserving deep paths, query parameters, and hash routes.
+  - **Serverless Load Shedding & Circuit Breaker (`api/index.js`, `api/cloud/health.js`, `api/cloud/failover.js`, `api/cloud/sync.js`, `api/cloud/init-db.js`, `api/cloud/r2-list.js`, `api/cloud/r2/[key].js`, `api/ai/chat.js`)**: Active concurrency guard, sliding-window RPM limit, 5-error upstream circuit breaker, `X-Bharat-Failover: github-pages` headers, and native Vercel Function route wrappers.
+  - **Stage 3 Boot Rescue (`public/boot-guard.js`)**: Distinguishes Vercel `429/5xx` or bundle failure from user offline mode by probing `github.io/version.json` before redirecting.
+  - **Data-Safe Runtime Failover Watchdog (`src/components/FailoverStatusBanner.jsx`)**: Auto-redirects clean visitors immediately while protecting merchants who have local IndexedDB bills or open drafts with a 1-click **Backup & Switch to GitHub Mirror** bar.
+
+### How to update
+**Current version:** 6.0.0  →  **New version:** 6.0.1
+
+---
+
 ## [6.0.0] - 2026-11-21
 
 **Professional Business OS — Single-Source Version Architecture, Verified GST/UTGST/GSTR-1/2B/3B Engine, Backup Integrity & Conflict Shield, Double-Entry Reversals, External SHA-256 Audit Anchoring, Hinglish Voice Billing & Live Cloud Passthrough.**
