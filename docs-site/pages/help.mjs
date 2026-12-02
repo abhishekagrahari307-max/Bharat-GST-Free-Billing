@@ -74,7 +74,7 @@ export default [
 <section id="notifications">
 <h2>Notifications</h2>
 <p>The 🔔 bell at the top right of every screen has a small red count when something needs you. It is your daily to-do list: who has not paid, what is due soon, which return to file, what to re-order. The app works it out by itself when it opens and again every 10 minutes; nothing is sent to you by SMS or email.</p>
-<p>Click it to open the <b>Notifications</b> window. Each line is a button: click it and the window closes and takes you to the screen where you deal with it.</p>
+<p>Click it to open the <b>Notifications</b> drawer, which organizes alerts across <b>6 dedicated filter tabs</b> (${ui('All')}, ${ui('Overdue')}, ${ui('Backups')}, ${ui('Stock & GST')}, ${ui('Activity Log')}, and ${ui('Alert & Sound Settings')}). Each line is a button: click it and the drawer takes you straight to the screen where you deal with it.</p>
 <div class="table-wrap"><table>
   <tr><th>Line</th><th>What it means</th><th>Clicking it opens</th></tr>
   <tr><td>🔁 <b>N recurring invoices due to be made</b></td><td>A <a href="recurring.html#automatic">recurring template</a> is due but its invoice was not made (the app was off on that day, or it failed). Open Recurring and use ${ui('Generate Now')}.</td><td>Recurring</td></tr>
@@ -95,13 +95,15 @@ export default [
 </section>
 
 <section id="command-palette">
-<h2>Quick search: Ctrl + K</h2>
-<p>Click the <b>Search…</b> box at the top of every screen (in a narrow window or on a phone, the magnifying glass at the top), or press <kbd>Ctrl</kbd> + <kbd>K</kbd> anywhere, even while typing, and start typing. You can:</p>
+<h2>Quick search: Ctrl + K (and Mobile Search)</h2>
+<p>Click the <b>Search…</b> box at the top of every screen, tap <b>Search</b> in the mobile bottom bar, or press <kbd>Ctrl</kbd> + <kbd>K</kbd> anywhere, even while typing, and start typing in English, Hindi, or Hinglish. You can:</p>
 <ul>
+  <li>jump directly into any of the <a href="new-functions.html"><b>15 Pro Functions</b></a> (type <code>2b</code>, <code>gstr-9</code>, <code>kanta</code>, <code>godown</code>, <code>43b</code>, <code>rollover</code>, <code>tally</code>, <code>b2b catalog</code>, or <code>5g sync</code>);</li>
+  <li>jump straight to any <b>inner tab or sub-screen</b> inside GST Returns, Reports (all 4 pillars), Income Tax, Notifications, or Settings;</li>
+  <li>turn <b>App Sound ON or OFF</b> in one click (type <code>sound</code> or <code>mute</code>) or adjust <b>Remind Me Later</b> update settings;</li>
   <li>go to any screen, or start a new invoice;</li>
   <li>open an invoice by its number or client;</li>
   <li>find a client by name or GSTIN, or a product by name or HSN, which opens their list;</li>
-  <li>jump to Settings, switch dark mode, or see what is new in an update;</li>
   <li>ask a question, such as <code>how do I add my logo</code>, <code>credit note</code> or <code>bill kaise banaye</code> (see below);</li>
   <li>find a page of this guide by its title.</li>
 </ul>

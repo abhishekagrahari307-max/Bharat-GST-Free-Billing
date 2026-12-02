@@ -416,6 +416,18 @@ export default [
 <p>How matching works: invoice numbers are compared ignoring capitals, spaces, slashes and dashes, so <code>INV/12</code> matches <code>inv-12</code>. Your book value includes cess and any round-off on the bill. A bill entered in an earlier month still matches; only this period's bills can show as Books only.</p>
 </section>
 
+<section id="gstr-9">
+<h2>GSTR-9 Annual Return, CMP-08 &amp; GST Notice Shield</h2>
+<p>The ${ui('GSTR-9 / CMP-08')} tab compiles your full-year GST working papers from your saved sales invoices, credit/debit notes, and purchase bills for the selected Financial Year:</p>
+<ul>
+  <li><b>GSTR-9 Table 4 &amp; Table 5 (Outward Supplies)</b>: Summarises B2B taxable sales, B2C sales, zero-rated exports/SEZ, nil-rated/exempt supplies, and credit/debit note adjustments across IGST, CGST, SGST, and Cess.</li>
+  <li><b>GSTR-9 Table 6 (Input Tax Credit Availed)</b>: Aggregates eligible purchase ITC for cross-checking against your monthly GSTR-3B filings and GSTR-2B auto-populated statement.</li>
+  <li><b>Composition CMP-08 Quarterly Statement</b>: Calculates quarterly outward turnover and composition tax liability for Composition dealers.</li>
+  <li><b>Pre-Filing AI GST Notice Shield</b>: Automatically flags Section 17(5) blocked ITC items, CGST Rule 37 supplier bills unpaid beyond 180 days, and missing E-Way Bills above ₹50,000 before annual filing.</li>
+  <li>Click ${ui('Export GSTR-9 Working JSON')} to save the structured annual summary for your CA or click ${ui('Open Full Notice Shield')} to inspect bill-by-bill exceptions in the <a href="new-functions.html#gst-notice-shield">All New Functions Hub</a>.</li>
+</ul>
+</section>
+
 <section id="tds-tcs">
 <h2>TDS and TCS report</h2>
 <p>The <b>TDS / TCS Report</b> tab adds up the period's tax invoices and credit notes that have <a href="invoices.html#tds-tcs">TDS or TCS</a> on them. These are income-tax amounts, not GST. It has two cards.</p>

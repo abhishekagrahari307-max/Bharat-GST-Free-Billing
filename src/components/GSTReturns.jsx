@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { FileText, Download, Upload, ExternalLink, CheckCircle, ChevronDown, ChevronRight, AlertTriangle, BookOpen, BarChart3 } from 'lucide-react';
+import { FileText, Download, Upload, ExternalLink, CheckCircle, ChevronDown, ChevronRight, AlertTriangle, BookOpen, BarChart3, ShieldCheck, Sparkles } from 'lucide-react';
 import { getAllBills, getAllExpenses, getAllPurchases, getProfile, getEnabledModules, getAllDebitNotes } from '../store';
+import { buildGstr9AndCmp08WorkingPapers, runGstNoticeShield } from '../utils/gstNoticeShield';
 import { purchaseReturnsTax, netItc, rcmInward, splitRcmItc } from '../utils/debitNotes';
 import { purchaseLineTax } from '../utils/purchaseOrders';
 import { hsnTable, stripEmpty, lineTreatment, nilTable, expTable, exportNote, b2bInvType, docIssueSummary, docIssueDetails, cleanGstin, gstinFormatOk, hsnSplitFrom, hsnSummary, mergeHsnRows, hsnRowValue, billIsInterstate, billSplit, isExportBill, hsnSign, ecoSummary } from '../utils/gstr1Json';
@@ -551,7 +552,7 @@ function StepList({ steps, title, doc }) {
 }
 
 // ========== Main Component ==========
-export default function GSTReturns({ onOpenPurchases } = {}) {
+export default function GSTReturns({ onOpenPurchases, onOpenHubModule } = {}) {
   const [bills, setBills] = useState([]);
   // v1.10.74 - cancelled invoices, kept apart so they reach only the Table 13
   // document count (the portal wants them in "Cancelled"), never the tax tables.
@@ -567,8 +568,27 @@ export default function GSTReturns({ onOpenPurchases } = {}) {
   const [quarterFilter, setQuarterFilter] = useState('Q1');
   // v1.10.86 - (#175) back from saving a bill made from 2B: the GSTR-2B tab,
   // with the 2B file imported before (kept in this tab's sessionStorage).
-  const [activeTab, setActiveTab] = useState(() => (wantsBackToTwoB() ? 'gstr2b' : 'gstr1'));
-  useEffect(() => { clearBackToTwoB(); }, []);
+  const [activeTab, setActiveTab] = useState(() => {
+    try {
+      const pending = sessionStorage.getItem('gst_filingTab');
+      if (pending && ['gstr1', 'gstr3b', 'gstr2b', 'gstr9', 'tds', 'guide'].includes(pending)) {
+        sessionStorage.removeItem('gst_filingTab');
+        return pending;
+      }
+    } catch { /* ignore */ }
+    return wantsBackToTwoB() ? 'gstr2b' : 'gstr1';
+  });
+  const [cmpRatePct, setCmpRatePct] = useState(1);
+  useEffect(() => {
+    clearBackToTwoB();
+    const onFilingTab = (e) => {
+      if (e?.detail && ['gstr1', 'gstr3b', 'gstr2b', 'gstr9', 'tds', 'guide'].includes(e.detail)) {
+        setActiveTab(e.detail);
+      }
+    };
+    window.addEventListener('fgsb:filing-tab', onFilingTab);
+    return () => window.removeEventListener('fgsb:filing-tab', onFilingTab);
+  }, []);
   const [gstr2bData, setGstr2bData] = useState(() => keptTwoBFile()); // imported 2B JSON
   const [gstr2bFilter, setGstr2bFilter] = useState('all'); // all | matched | mismatch | bookOnly | twoBOnly
   const gstr2bInputRef = useRef(null);
@@ -1778,6 +1798,7 @@ export default function GSTReturns({ onOpenPurchases } = {}) {
           { id: 'gstr3b', label: 'GSTR-3B', icon: FileText },
           // v1.10.83 - Settings → Features → GSTR-2B matching off hides this tab.
           ...(isModuleEnabled('gstr2b', getEnabledModules()) ? [{ id: 'gstr2b', label: 'GSTR-2B Reconciliation', icon: CheckCircle }] : []),
+          { id: 'gstr9', label: 'GSTR-9 / CMP-08', icon: ShieldCheck },
           { id: 'tds', label: 'TDS / TCS Report', icon: FileText },
           { id: 'guide', label: 'Filing Guide', icon: BookOpen },
         ].map(tab => (
@@ -1786,7 +1807,7 @@ export default function GSTReturns({ onOpenPurchases } = {}) {
             <tab.icon size={14} /> {tab.label}
           </button>
         ))}
-        <HelpButton title="This tab" doc={{ gstr1: 'gst-returns#gstr-1', gstr3b: 'gst-returns#gstr-3b', gstr2b: 'gst-returns#gstr-2b', tds: 'gst-returns#tds-tcs', guide: 'gst-returns#filing-guide' }[activeTab]} size={16} style={{ alignSelf: 'center' }} />
+        <HelpButton title="This tab" doc={{ gstr1: 'gst-returns#gstr-1', gstr3b: 'gst-returns#gstr-3b', gstr2b: 'gst-returns#gstr-2b', gstr9: 'gst-returns#gstr-9', tds: 'gst-returns#tds-tcs', guide: 'gst-returns#filing-guide' }[activeTab]} size={16} style={{ alignSelf: 'center' }} />
         {/* v1.10.86 - the filed status moved here from the page title row
             (the title row is the top bar now and has no room for it). */}
         <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
@@ -2838,6 +2859,142 @@ export default function GSTReturns({ onOpenPurchases } = {}) {
                 )}
         </>
       )}
+
+      {/* ===================== GSTR-9 / CMP-08 & NOTICE SHIELD TAB ===================== */}
+      {activeTab === 'gstr9' && (() => {
+        const activeFy = fyFilter || getFYOptions()[0]?.value || 'ALL';
+        const wp = buildGstr9AndCmp08WorkingPapers({
+          bills,
+          purchases,
+          compositionRatePct: cmpRatePct,
+          fy: activeFy,
+          ownerGstin: profile?.gstin || '',
+        });
+        const shield = runGstNoticeShield({
+          bills,
+          purchases,
+          expenses,
+          fy: activeFy,
+          ownerGstin: profile?.gstin || '',
+        });
+        const downloadGstr9Json = () => {
+          const blob = new Blob([JSON.stringify({ generatedAt: new Date().toISOString(), gstin: profile?.gstin || '', ...wp, noticeShield: shield }, null, 2)], { type: 'application/json' });
+          triggerTrackedBrowserDownload({
+            blob,
+            filename: `GSTR9-CMP08-WorkingPapers-${activeFy}.json`,
+            category: 'gstr',
+            label: `GSTR-9 & CMP-08 Working Papers (${activeFy})`,
+            allowEmpty: true,
+            portalAdvisory: 'CA Reconciliation Working Paper — verify against GSTR-1, GSTR-3B & Table 8A on GST Portal',
+          });
+        };
+
+        return (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <div className="glass-panel p-4" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '1rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                  <ShieldCheck size={18} style={{ color: 'var(--primary)' }} />
+                  GSTR-9 Annual Return, CMP-08 &amp; GST Notice Shield ({activeFy})
+                </h3>
+                <p style={{ margin: '0.2rem 0 0', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                  {wp.gstr9.disclaimer}
+                </p>
+              </div>
+              <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+                <button type="button" className="btn btn-primary btn-sm" onClick={downloadGstr9Json}>
+                  <Download size={14} /> Export Working Papers JSON
+                </button>
+                {onOpenHubModule && (
+                  <button type="button" className="btn btn-secondary btn-sm" onClick={() => onOpenHubModule('notice')}>
+                    <Sparkles size={14} /> Open Full AI Notice Shield
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '0.75rem' }}>
+              <div className="glass-panel p-4">
+                <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 600 }}>Table 4 · Net Outward Taxable</div>
+                <div style={{ fontSize: '1.15rem', fontWeight: 700, marginTop: 4 }}>{formatCurrency(wp.gstr9.netOutwardTaxable)}</div>
+                <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)', marginTop: 2 }}>Outward Tax: {formatCurrency(wp.gstr9.netOutwardTax)}</div>
+              </div>
+              <div className="glass-panel p-4">
+                <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 600 }}>Table 6 · Total Inward ITC</div>
+                <div style={{ fontSize: '1.15rem', fontWeight: 700, marginTop: 4, color: '#16a34a' }}>{formatCurrency(wp.gstr9.table6ItcAvailment.totalItc)}</div>
+                <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)', marginTop: 2 }}>Inward Taxable: {formatCurrency(wp.gstr9.table6ItcAvailment.inwardTaxable)}</div>
+              </div>
+              <div className="glass-panel p-4">
+                <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 600 }}>Table 9 · Net Tax Payable (Cash)</div>
+                <div style={{ fontSize: '1.15rem', fontWeight: 700, marginTop: 4 }}>{formatCurrency(wp.gstr9.table9NetTaxPayableCash)}</div>
+                <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)', marginTop: 2 }}>Credit Notes: {formatCurrency(wp.gstr9.table4CreditNotes.taxable)}</div>
+              </div>
+              <div className="glass-panel p-4">
+                <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 600 }}>Notice Shield Risk Check</div>
+                <div style={{ fontSize: '1.15rem', fontWeight: 700, marginTop: 4, color: shield.clean ? '#16a34a' : '#dc2626' }}>
+                  {shield.clean ? '0 Risks (Clean)' : `${shield.alerts.length} Alert${shield.alerts.length > 1 ? 's' : ''}`}
+                </div>
+                <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                  Sec 17(5) / Rule 37 Risk: {formatCurrency(shield.totalNoticeRiskAmount)}
+                </div>
+              </div>
+            </div>
+
+            <div className="glass-panel p-4">
+              <h4 style={{ margin: '0 0 0.65rem', fontSize: '0.92rem' }}>GSTR-9 Table 4 &amp; Table 6 Summary</h4>
+              <div className="table-scroll">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>GSTR-9 Table / Particulars</th>
+                      <th style={{ textAlign: 'right' }}>Taxable Value</th>
+                      <th style={{ textAlign: 'right' }}>Total GST / ITC</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>4A · Supplies to Unregistered Persons (B2C)</td><td style={{ textAlign: 'right' }}>{formatCurrency(wp.gstr9.table4B2C.taxable)}</td><td style={{ textAlign: 'right' }}>{formatCurrency(wp.gstr9.table4B2C.tax)}</td></tr>
+                    <tr><td>4B · Supplies to Registered Persons (B2B)</td><td style={{ textAlign: 'right' }}>{formatCurrency(wp.gstr9.table4B2B.taxable)}</td><td style={{ textAlign: 'right' }}>{formatCurrency(wp.gstr9.table4B2B.tax)}</td></tr>
+                    <tr><td>4C/4D · Zero-Rated Exports / SEZ</td><td style={{ textAlign: 'right' }}>{formatCurrency(wp.gstr9.table4Exports.taxable)}</td><td style={{ textAlign: 'right' }}>{formatCurrency(0)}</td></tr>
+                    <tr><td>4I · Credit Notes Issued (–)</td><td style={{ textAlign: 'right' }}>{formatCurrency(wp.gstr9.table4CreditNotes.taxable)}</td><td style={{ textAlign: 'right' }}>{formatCurrency(wp.gstr9.table4CreditNotes.tax)}</td></tr>
+                    <tr style={{ fontWeight: 700 }}><td>4N · Net Outward Supplies</td><td style={{ textAlign: 'right' }}>{formatCurrency(wp.gstr9.netOutwardTaxable)}</td><td style={{ textAlign: 'right' }}>{formatCurrency(wp.gstr9.netOutwardTax)}</td></tr>
+                    <tr><td>6B · Inward Purchases &amp; ITC Claimed</td><td style={{ textAlign: 'right' }}>{formatCurrency(wp.gstr9.table6ItcAvailment.inwardTaxable)}</td><td style={{ textAlign: 'right' }}>{formatCurrency(wp.gstr9.table6ItcAvailment.totalItc)}</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="glass-panel p-4">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem', marginBottom: '0.5rem' }}>
+                <h4 style={{ margin: 0, fontSize: '0.92rem' }}>CMP-08 Composition Scheme Tax Estimator</h4>
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.8rem' }}>
+                  <span>Composition Rate:</span>
+                  <select className="form-input" value={cmpRatePct} onChange={(e) => setCmpRatePct(Number(e.target.value))} style={{ width: 'auto', padding: '0.2rem 0.45rem', height: 'auto', fontSize: '0.78rem' }}>
+                    <option value={1}>1% (Traders / Manufacturers — 0.5% CGST + 0.5% SGST)</option>
+                    <option value={5}>5% (Restaurants — 2.5% CGST + 2.5% SGST)</option>
+                    <option value={6}>6% (Service Providers — 3% CGST + 3% SGST)</option>
+                  </select>
+                </label>
+              </div>
+              <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                Outward Turnover: <strong>{formatCurrency(wp.cmp08.outwardSuppliesTurnover)}</strong> · CGST: <strong>{formatCurrency(wp.cmp08.cgstPayable)}</strong> · SGST: <strong>{formatCurrency(wp.cmp08.sgstPayable)}</strong> · Total CMP-08 Payable: <strong>{formatCurrency(wp.cmp08.totalCompositionTax)}</strong>
+              </p>
+            </div>
+
+            {shield.alerts.length > 0 && (
+              <div className="glass-panel p-4" style={{ borderLeft: '4px solid #dc2626' }}>
+                <h4 style={{ margin: '0 0 0.5rem', fontSize: '0.9rem', color: '#dc2626' }}>
+                  ⚠️ Pre-Filing GST Notice Alerts (Sec 17(5), Rule 37 180-Day Unpaid &amp; Rule 138 E-Way Bill)
+                </h4>
+                <ul style={{ margin: 0, paddingLeft: '1.15rem', fontSize: '0.8rem', lineHeight: 1.6 }}>
+                  {shield.alerts.slice(0, 12).map((a, idx) => (
+                    <li key={idx}><strong>{a.docNo} ({a.party}):</strong> {a.message}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        );
+      })()}
     </div>
   );
 }

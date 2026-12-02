@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { LayoutDashboard, Plus, Users, Package, BarChart3, Menu, Download, X, Share } from 'lucide-react';
+import { LayoutDashboard, Plus, Users, Package, BarChart3, Menu, Download, X, Share, Search } from 'lucide-react';
 import { toast } from './Toast';
 
 const DISMISS_INSTALL_KEY = 'fgsb_pwa_install_dismissed';
@@ -26,6 +26,7 @@ export default function MobileBottomBar({
   onNavigate,
   onNewInvoice,
   onOpenMenu,
+  onOpenSearch,
   hasInventory = true,
   anyDot = null,
 }) {
@@ -177,6 +178,18 @@ export default function MobileBottomBar({
           <fourthTab.Icon size={19} />
           <span>{fourthTab.label}</span>
         </button>
+
+        {onOpenSearch && (
+          <button
+            type="button"
+            className="mobile-bottom-tab"
+            onClick={onOpenSearch}
+            aria-label="Quick Search"
+          >
+            <Search size={19} />
+            <span>Search</span>
+          </button>
+        )}
 
         <button
           type="button"

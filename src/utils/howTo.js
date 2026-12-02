@@ -18,6 +18,7 @@ export const VIEW_LABELS = {
   dashboard: 'Dashboard', new: 'New Invoice', clients: 'Clients', inventory: 'Products',
   expenses: 'Expenses', purchases: 'Purchases', recurring: 'Recurring', receipts: 'Receipts',
   cashbook: 'Cash book', reports: 'Reports', filing: 'GST Returns', incometax: 'Income Tax',
+  'connect-sync': 'Connect & Sync', newfeatures: 'All New Functions',
   settings: 'Settings', support: 'Support & About',
 };
 
@@ -27,13 +28,13 @@ export const SECTION_LABELS = {
   'section-modules': 'Features', 'section-costcentres': 'Cost centres', 'section-stock': 'Low-stock alerts',
   'section-lock': 'App lock (PIN)', 'section-phone': 'Phone access', 'section-privacy': 'Privacy & internet',
   'section-backups': 'Backups', 'section-books': 'Close the books', 'section-cloud': 'Google Drive backup',
-  'section-data': 'Data management', 'section-appearance': 'Appearance', 'section-updates': 'App & updates',
+  'section-data': 'Data management', 'section-sound': 'Sound & voice audio', 'section-appearance': 'Appearance', 'section-updates': 'App & updates',
   // v1.10.86 - the Control Panel's cards, now in Settings.
   'section-app': 'Restart, stop or remove the app', 'section-backupzip': 'Backup files (ZIP)',
 };
 
 const ACTION_LABELS = {
-  'new-invoice': 'New Invoice', 'customise-menu': 'Customise menu', 'dark-mode': 'Dark mode', shortcuts: 'Keyboard shortcuts',
+  'new-invoice': 'New Invoice', 'customise-menu': 'Customise menu', 'dark-mode': 'Dark mode', shortcuts: 'Keyboard shortcuts', 'toggle-sound': 'Toggle app sound',
 };
 
 const S = (section, find, more) => ({ view: 'settings', section, ...(find ? { find } : {}), ...more });
@@ -137,6 +138,19 @@ export const HOW_TO = [
   { q: 'How do I reset my PIN?', k: 'forgot pin reset password remove lock bhool gaya', go: S('section-lock'), doc: 'troubleshooting#pin-forgotten' },
   { q: 'How do I pair my phone?', k: 'phone mobile tablet pair qr wifi android iphone', go: S('section-phone', 'Pair a phone or tablet'), doc: 'phone#pair', pop: true },
   { q: 'How do I keep the app offline?', k: 'offline mode internet privacy no internet', go: S('section-privacy'), doc: 'security#offline-mode' },
+  { q: 'How do I turn app sound or voice greeting on or off?', k: 'sound off sound on mute unmute volume audio chime welcome voice awaz band chalu', go: S('section-sound'), doc: 'settings#sound' },
+  { q: 'How do I snooze an update with Remind Me Later or auto-update?', k: 'remind me later snooze postpone automatic update schedule idle timer', go: S('section-updates'), doc: 'update#remind-later' },
+  { q: 'How do I prepare GSTR-9 annual return or CMP-08?', k: 'gstr9 gstr 9 annual return cmp08 cmp 08 yearly notice shield', go: { view: 'filing', tab: 'gstr9' }, doc: 'gst-returns#gstr-9' },
+  { q: 'How do I transfer stock between godowns or use FEFO expiry?', k: 'fefo godown warehouse branch stock transfer earliest expiry batch bom', go: { view: 'newfeatures', hubFn: 'supplychain' }, doc: 'new-functions#godown-fefo-bom' },
+  { q: 'How do I run 31 March year-end financial year rollover?', k: 'year end rollover 31 march 1 april new financial year carry forward closing balance', go: { view: 'newfeatures', hubFn: 'rollover' }, doc: 'new-functions#fy-rollover' },
+  { q: 'How do I prepare Form 26Q TDS or reconcile AIS and 26AS?', k: 'form 26q 26as ais tis quarterly tds rpu itr3 itr4', go: { view: 'newfeatures', hubFn: 'itr' }, doc: 'new-functions#itr-26q-ais' },
+  { q: 'How do I check Section 43B(h) 45-day MSME supplier deduction risk?', k: '43b 43bh section 43b msme udyam 45 days 15 days disallowance ai munim', go: { view: 'newfeatures', hubFn: 'munim' }, doc: 'new-functions#ai-munim-43bh' },
+  { q: 'How do I connect an electronic weighing scale (kanta)?', k: 'weighing scale kanta taraju weight machine webserial kg gram', go: { view: 'newfeatures', hubFn: 'hardware' }, doc: 'new-functions#hardware-pos' },
+  { q: 'How do I share a B2B digital catalog or settle bills by FIFO?', k: 'b2b catalog storefront wholesale order link fifo lump sum settlement', go: { view: 'newfeatures', hubFn: 'fifo' }, doc: 'new-functions#b2b-fifo' },
+  { q: 'How do I sync live over 5G between counter PC and staff mobile?', k: '5g sync webrtc counter pin live sync offline queue', go: { view: 'connect-sync' }, doc: 'new-functions#p2p-sync' },
+  { q: 'How do I open the Hinglish GST dictionary or load demo data?', k: 'hinglish gst dictionary glossary terms meaning demo store sample data sos', go: { view: 'newfeatures', hubFn: 'action:sos' }, doc: 'new-functions#sos-dictionary-health' },
+  { q: 'How do I review multiple client .bharatca files in CA Hub?', k: 'bharatca ca hub multi client reviewer sha256 audit chain', go: { view: 'newfeatures', hubFn: 'cahub' }, doc: 'new-functions#ca-hub' },
+  { q: 'How do I forecast 30-day cash flow and dead stock?', k: '30 day cash flow dead stock slow moving stockout forecast', go: { view: 'newfeatures', hubFn: 'forecast' }, doc: 'new-functions#cashflow-forecast' },
   { q: 'How do I update the app?', k: 'update upgrade new version latest', go: S('section-updates'), doc: 'update#in-app' },
   { q: 'How do I report a problem?', k: 'problem error bug issue report help support', go: { view: 'support' }, doc: 'troubleshooting#report-problem' },
   { q: 'How do I see the keyboard shortcuts?', k: 'keyboard shortcuts keys ctrl', go: { action: 'shortcuts' }, doc: 'shortcuts#keyboard' },

@@ -49,6 +49,16 @@ import Dashboard from './components/Dashboard';
 import ToastContainer, { toast } from './components/Toast';
 import UpdateOverlay from './components/UpdateOverlay';
 import FailoverStatusBanner from './components/FailoverStatusBanner';
+import SmartUpdateBanner from './components/SmartUpdateBanner';
+import {
+  SMART_UPDATE_EVENT,
+  snoozeUpdateNotification,
+  shouldShowUpdatePrompt,
+  shouldTriggerScheduledAutoUpdate,
+  clearUpdateSnooze,
+  recordUpdateFirstSeen,
+  getUpdateSnoozeMinutes,
+} from './utils/smartUpdateManager';
 import { releaseNoteTitles } from './utils/changelog';
 import ErrorBoundary from './components/ErrorBoundary';
 import ConfirmModalContainer, { promptAction } from './components/ConfirmModal';
@@ -132,6 +142,12 @@ function App() {
         return 'connect-sync';
       }
       const params = new URLSearchParams(window.location.search);
+      const fnParam = params.get('fn');
+      if (fnParam) {
+        try { sessionStorage.setItem('gst_hubFn', fnParam); } catch { /* ignore */ }
+        window.history.replaceState({}, '', window.location.pathname);
+        return 'newfeatures';
+      }
       const v = params.get('view');
       // v1.10.74 - 'controlpanel' added so ?view=controlpanel deep links work too.
       const valid = ['dashboard', 'new', 'clients', 'inventory', 'expenses', 'purchases', 'recurring', 'receipts', 'cashbook', 'reports', 'filing', 'incometax', 'connect-sync', 'p2psync', 'newfeatures', 'settings', 'controlpanel', 'support'];
@@ -187,30 +203,73 @@ function App() {
   // banner doesn't keep nagging once they've seen it. A NEW version released
   // after that dismissal will re-show the banner.
   const [updateInfo, setUpdateInfo] = useState(null);
+  const [swUpdateReady, setSwUpdateReady] = useState(() => Boolean(typeof window !== 'undefined' && window.__fgsbSwUpdateReady));
+  const [smartUpdateTick, setSmartUpdateTick] = useState(0);
+  const [autoUpdateCountdown, setAutoUpdateCountdown] = useState(null);
   const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [notifyAsked, setNotifyAsked] = useState(false);
-  const updateBannerVisible = updateInfo?.updateAvailable
-    && localStorage.getItem('freegstbill_dismissedUpdate') !== updateInfo.latest;
+  const [hubInitialFn, setHubInitialFn] = useState(() => {
+    try { return sessionStorage.getItem('gst_hubFn') || 'p2p'; } catch { return 'p2p'; }
+  });
+
+  const effectiveUpdateAvailable = Boolean(updateInfo?.updateAvailable || swUpdateReady);
+  const effectiveLatestVersion = updateInfo?.latest || (typeof window !== 'undefined' && window.__fgsbLatestVersion) || (swUpdateReady ? 'sw-ready' : '');
+  // Read smartUpdateTick so snooze/clear re-evaluates banner visibility immediately
+  const updateBannerVisible = useMemo(
+    () => {
+      void smartUpdateTick;
+      return shouldShowUpdatePrompt({ updateAvailable: effectiveUpdateAvailable, latest: effectiveLatestVersion });
+    },
+    [effectiveUpdateAvailable, effectiveLatestVersion, smartUpdateTick]
+  );
 
   useEffect(() => {
     let cancelled = false;
     const check = async () => {
-      // The server also skips it when Offline mode is on, but it reads the
-      // copy in the data folder, which can lag behind this browser's.
       if (isOfflineMode()) return;
       try {
         const res = await fetch('/api/check-update');
         const data = await res.json();
-        if (!cancelled) setUpdateInfo(data);
-        // v1.10.84 - and a Windows notification, once per version (if allowed).
+        if (!cancelled) {
+          setUpdateInfo(data);
+          if (data?.updateAvailable && data?.latest) {
+            recordUpdateFirstSeen(data.latest);
+          }
+        }
         if (!cancelled && data?.updateAvailable && localStorage.getItem('freegstbill_dismissedUpdate') !== data.latest) notifyUpdate(data.latest);
       } catch { /* offline — quietly skip */ }
     };
-    // First check ~5 seconds after mount so it doesn't fight the initial load.
+    const onSwReady = () => {
+      setSwUpdateReady(true);
+      setSmartUpdateTick((t) => t + 1);
+    };
+    const onRemoteVer = (e) => {
+      const ver = e?.detail?.version;
+      if (ver) {
+        setUpdateInfo((prev) => prev || { updateAvailable: true, current: APP_VERSION, latest: String(ver), channel: 'daily', autoUpdate: true });
+        setSmartUpdateTick((t) => t + 1);
+      }
+    };
+    const onSmartUpdateChanged = () => setSmartUpdateTick((t) => t + 1);
+
+    window.addEventListener('fgsb-sw-update-ready', onSwReady);
+    window.addEventListener('fgsb:remote-version-detected', onRemoteVer);
+    window.addEventListener(SMART_UPDATE_EVENT, onSmartUpdateChanged);
+
     const initial = setTimeout(check, 5000);
-    // Then re-check every 6 hours while the app is open.
     const interval = setInterval(check, 6 * 60 * 60 * 1000);
-    return () => { cancelled = true; clearTimeout(initial); clearInterval(interval); };
+    // Heartbeat every 15s to check if a "Remind Me Later" snooze has expired for safe automatic update
+    const snoozeHeartbeat = setInterval(() => setSmartUpdateTick((t) => t + 1), 15000);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(initial);
+      clearInterval(interval);
+      clearInterval(snoozeHeartbeat);
+      window.removeEventListener('fgsb-sw-update-ready', onSwReady);
+      window.removeEventListener('fgsb:remote-version-detected', onRemoteVer);
+      window.removeEventListener(SMART_UPDATE_EVENT, onSmartUpdateChanged);
+    };
   }, []);
 
   // ---- Notification centre ----
@@ -481,24 +540,67 @@ function App() {
   const [updating, setUpdating] = useState(false);
   // v1.10.86 - the progress window (UpdateOverlay) shows the steps and any
   // error; on success the page reloads on the new version by itself.
-  const handleUpdateNow = async () => {
+  const handleUpdateNow = useCallback(async () => {
+    clearUpdateSnooze();
+    setAutoUpdateCountdown(null);
     setUpdating(true);
     setShowUpdateModal(false);
+    if (typeof window !== 'undefined' && window.__fgsbSwUpdateReady && typeof window.__fgsbApplyUpdate === 'function') {
+      toast('Applying update — your invoices & settings stay 100% safe!', 'success');
+      setTimeout(() => window.__fgsbApplyUpdate(true), 350);
+      return;
+    }
     const result = await runUpdateNow();
     setUpdating(false);
     if (result.hint) toast(result.error, 'info', 10000);
-  };
+  }, []);
+
+  const handleRemindUpdateLater = useCallback((customMins) => {
+    const mins = customMins || getUpdateSnoozeMinutes();
+    const { minutes } = snoozeUpdateNotification(effectiveLatestVersion || 'sw-ready', mins);
+    setAutoUpdateCountdown(null);
+    setShowUpdateModal(false);
+    setSmartUpdateTick((t) => t + 1);
+    const label = minutes >= 60 ? `${minutes / 60} hour${minutes > 60 ? 's' : ''}` : `${minutes} minutes`;
+    toast(`Reminder set for ${label}. The app will update automatically later when your screen is idle.`, 'info', 6000);
+  }, [effectiveLatestVersion]);
 
   const dismissUpdate = () => {
-    if (updateInfo?.latest) {
-      localStorage.setItem('freegstbill_dismissedUpdate', updateInfo.latest);
-      // v1.10.6 — audit L10: was `setUpdateInfo(prev => prev ? { ...prev }
-      // : prev)` "to trigger re-render". No-op — `setShowUpdateModal(false)`
-      // below already re-renders, and `updateBannerVisible` reads
-      // localStorage every render so the new dismissal is picked up.
+    clearUpdateSnooze();
+    setAutoUpdateCountdown(null);
+    const targetVer = effectiveLatestVersion;
+    if (targetVer) {
+      localStorage.setItem('freegstbill_dismissedUpdate', targetVer);
     }
+    setSmartUpdateTick((t) => t + 1);
     setShowUpdateModal(false);
   };
+
+  // Scheduled Safe Auto-Update: triggers after "Remind Me Later" snooze expires (or idle grace period)
+  // ONLY when user is not editing an invoice or typing in a form field.
+  useEffect(() => {
+    if (!effectiveUpdateAvailable || updating || updateInfo?.updateHint) return undefined;
+    const busyEditing = currentView === 'new' || Boolean(typeof window !== 'undefined' && window.__fgsbHasUnsavedInput?.());
+    if (busyEditing) {
+      if (autoUpdateCountdown !== null) setAutoUpdateCountdown(null);
+      return undefined;
+    }
+    if (autoUpdateCountdown === null) {
+      const due = shouldTriggerScheduledAutoUpdate({
+        updateAvailable: effectiveUpdateAvailable,
+        latest: effectiveLatestVersion,
+        hasUnsaved: busyEditing,
+      });
+      if (due) setAutoUpdateCountdown(10);
+      return undefined;
+    }
+    if (autoUpdateCountdown <= 0) {
+      handleUpdateNow();
+      return undefined;
+    }
+    const timer = setTimeout(() => setAutoUpdateCountdown((c) => (c !== null ? c - 1 : null)), 1000);
+    return () => clearTimeout(timer);
+  }, [effectiveUpdateAvailable, effectiveLatestVersion, smartUpdateTick, currentView, updating, updateInfo?.updateHint, autoUpdateCountdown, handleUpdateNow]);
 
   // Check if server is running — continuously monitors
   useEffect(() => {
@@ -856,7 +958,7 @@ function App() {
   const shownIds = [...navItems.map(i => i.id), ...bottomIds];
   const allDots = getMenuDots() ? menuDots(notifications, {
     live: isLive, autoFire: notifications.autoFire,
-    update: updateBannerVisible ? updateInfo.latest : null,
+    update: updateBannerVisible ? (effectiveLatestVersion && effectiveLatestVersion !== 'sw-ready' ? effectiveLatestVersion : 'ready') : null,
     unseenNew: Object.keys(NEW_IN.items).filter(id => !newSeen.includes(id) && !menuHidden.includes(id)),
   }) : {};
   const dots = Object.fromEntries(Object.entries(allDots).filter(([id]) => shownIds.includes(id)));
@@ -884,7 +986,9 @@ function App() {
   const pageLabel = (NAV_EXTRAS[currentView] || menu.find(m => m.id === currentView))?.label;
   const windowName = String(brand?.businessName || '').trim() || 'Bharat GST Free Billing';
   // v1.10.84 - and says so when an update is waiting (the taskbar shows it too).
-  const updateNote = updateBannerVisible ? ` (update ${updateInfo.latest} available)` : '';
+  const updateNote = updateBannerVisible
+    ? ` (update ${effectiveLatestVersion && effectiveLatestVersion !== 'sw-ready' ? effectiveLatestVersion : 'ready'} available)`
+    : '';
   useEffect(() => {
     document.title = (pageLabel ? `${pageLabel} - ${windowName}` : windowName) + updateNote;
   }, [pageLabel, windowName, updateNote]);
@@ -909,6 +1013,56 @@ function App() {
   const [isP2pSynced, setIsP2pSynced] = useState(false);
   const [browserOnline, setBrowserOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine !== false : true));
   const openHelpDesk = (tab = 'HELP', job = null) => setHelpDeskState({ open: true, tab, job });
+
+  const openHubModule = useCallback((fnId = 'p2p') => {
+    if (fnId === 'action:sos') {
+      openHelpDesk('REVIEW');
+      return;
+    }
+    if (fnId === 'action:health') {
+      openSettingsSection('section-data');
+      return;
+    }
+    setHubInitialFn(fnId);
+    try { sessionStorage.setItem('gst_hubFn', fnId); } catch { /* ignore */ }
+    setCurrentView('newfeatures');
+    setTimeout(() => window.dispatchEvent(new CustomEvent('fgsb:hub-open', { detail: fnId })), 70);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const openViewTab = useCallback((view, tab) => {
+    if (view === 'newfeatures') {
+      openHubModule(tab);
+      return;
+    }
+    if (view === 'notifications') {
+      try { sessionStorage.setItem('gst_notifTab', tab); } catch { /* ignore */ }
+      setShowNotifs(true);
+      setTimeout(() => window.dispatchEvent(new CustomEvent('fgsb:notif-tab', { detail: tab })), 50);
+      return;
+    }
+    const map = {
+      filing: ['gst_filingTab', 'fgsb:filing-tab'],
+      reports: ['gst_reportsTab', 'fgsb:reports-tab'],
+      incometax: ['gst_incomeTaxTab', 'fgsb:incometax-tab'],
+      'connect-sync': ['gst_syncTab', 'fgsb:sync-tab'],
+    }[view];
+    if (map) {
+      try { sessionStorage.setItem(map[0], tab); } catch { /* ignore */ }
+      setCurrentView(view);
+      setTimeout(() => window.dispatchEvent(new CustomEvent(map[1], { detail: tab })), 70);
+      return;
+    }
+    setCurrentView(view);
+  }, [openHubModule]);
+
+  useEffect(() => {
+    const onOpenHubEvent = (e) => {
+      if (e?.detail) openHubModule(e.detail);
+    };
+    window.addEventListener('fgsb:open-hub-module', onOpenHubEvent);
+    return () => window.removeEventListener('fgsb:open-hub-module', onOpenHubEvent);
+  }, [openHubModule]);
 
   useEffect(() => {
     const onUp = () => setBrowserOnline(true);
@@ -1312,8 +1466,12 @@ function App() {
             {updateBannerVisible && (
               <button
                 className="nav-btn"
-                onClick={() => { closeSidebar(); setShowUpdateModal(true); }}
-                title={`v${updateInfo.latest} is available`}
+                onClick={() => {
+                  closeSidebar();
+                  if (updateInfo) setShowUpdateModal(true);
+                  else handleUpdateNow();
+                }}
+                title={effectiveLatestVersion && effectiveLatestVersion !== 'sw-ready' ? `v${effectiveLatestVersion} is available` : 'New update is ready'}
                 style={{
                   background: 'var(--info-bg)',
                   borderColor: 'var(--info-border)',
@@ -1324,7 +1482,7 @@ function App() {
               >
                 <Download size={18} />
                 <span style={{ flex: 1, textAlign: 'left' }}>
-                  Update to v{updateInfo.latest}
+                  {effectiveLatestVersion && effectiveLatestVersion !== 'sw-ready' ? `Update to v${effectiveLatestVersion}` : 'Update Ready'}
                 </span>
                 <span style={{
                   width: 8, height: 8, borderRadius: '50%',
@@ -1333,6 +1491,14 @@ function App() {
                 }} />
               </button>
             )}
+            <button
+              type="button"
+              className="nav-btn"
+              onClick={() => { closeSidebar(); setShowPalette(true); }}
+              title="Search bills, clients, products, tabs & 15 Pro Functions (Ctrl+K)"
+            >
+              <Search size={18} /> Quick Search (Ctrl+K)
+            </button>
             {typeof window !== 'undefined' && !window.matchMedia?.('(display-mode: standalone)')?.matches && (
               <button
                 type="button"
@@ -1494,6 +1660,15 @@ function App() {
           </div>
         </header>
         <FailoverStatusBanner />
+        <SmartUpdateBanner
+          visible={updateBannerVisible}
+          latestVersion={effectiveLatestVersion}
+          updating={updating}
+          autoUpdateCountdown={autoUpdateCountdown}
+          onUpdateNow={handleUpdateNow}
+          onRemindLater={handleRemindUpdateLater}
+          onOpenDetails={updateInfo ? () => setShowUpdateModal(true) : null}
+        />
         <PageBarSlots.Provider value={barSlots}>
         {/* v1.10.83 - a screen that throws shows "ran into a problem" here
             instead of blanking the app; keyed by screen so the sidebar works
@@ -1512,6 +1687,7 @@ function App() {
             onOpenGstReturns={() => setCurrentView('filing')}
             onOpenConnectSync={() => setCurrentView('connect-sync')}
             onOpenAllNewFunctions={() => setCurrentView('newfeatures')}
+            onOpenHubModule={openHubModule}
             onOpenSettings={() => {
               if (isStaffModeLocked()) {
                 toast('Settings पर Staff Lock लगा है — अनलॉक करने के लिए Admin PIN डालें।', 'warning');
@@ -1567,7 +1743,7 @@ function App() {
           <ReportsView key={businessKey} />
         )}
         {currentView === 'filing' && (
-          <GSTReturns key={businessKey} onOpenPurchases={() => setCurrentView('purchases')} />
+          <GSTReturns key={businessKey} onOpenPurchases={() => setCurrentView('purchases')} onOpenHubModule={openHubModule} />
         )}
         {currentView === 'incometax' && (
           <IncomeTax key={businessKey} />
@@ -1585,6 +1761,7 @@ function App() {
           <AllNewFunctionsHubView
             key={businessKey}
             activeProfile={profile}
+            initialFunctionId={hubInitialFn}
             onOpenHelpDesk={openHelpDesk}
             onOpenSettingsData={() => openSettingsSection('section-data')}
             onOpenDedicatedP2p={() => setCurrentView('connect-sync')}
@@ -1628,6 +1805,8 @@ function App() {
             onNewInvoice={() => { closeSidebar(); handleNewInvoice(); }}
             onEditInvoice={(bill) => { closeSidebar(); handleEditInvoice(bill); }}
             onView={(view) => { closeSidebar(); setCurrentView(view); }}
+            onViewTab={(view, tab) => { closeSidebar(); openViewTab(view, tab); }}
+            onOpenHubModule={(fnId) => { closeSidebar(); openHubModule(fnId); }}
             onSettings={(sec) => { closeSidebar(); openSettingsSection(sec); }}
             onDarkMode={() => setDarkMode(d => !d)}
             onShortcuts={() => setShowShortcutsHelp(true)} onUpdate={() => setShowUpdateModal(true)}
@@ -1726,7 +1905,7 @@ function App() {
               <button type="button" className="btn btn-secondary" onClick={dismissUpdate}>
                 Skip this version
               </button>
-              <button type="button" className="btn btn-secondary" onClick={() => setShowUpdateModal(false)}>
+              <button type="button" className="btn btn-secondary" onClick={() => handleRemindUpdateLater()}>
                 Remind me later
               </button>
               {updateInfo.releaseUrl && (
@@ -1771,6 +1950,10 @@ function App() {
         onNewInvoice={() => {
           closeSidebar();
           handleNewInvoice();
+        }}
+        onOpenSearch={() => {
+          closeSidebar();
+          setShowPalette(true);
         }}
         onOpenMenu={() => setNavOpen((v) => !v)}
         hasInventory={isModuleEnabled('inventory', enabledModules)}

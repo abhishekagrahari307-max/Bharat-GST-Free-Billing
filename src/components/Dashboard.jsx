@@ -233,7 +233,7 @@ const foreignReceiptFields = (input) => {
   };
 };
 
-export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConvert, onOpenProducts, onOpenPurchases, onOpenSettings, onOpenGuide, onOpenSupport, onOpenHelpDesk, onOpenConnectSync, onOpenAllNewFunctions, onOpenGstReturns, activeProfile }) {
+export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConvert, onOpenProducts, onOpenPurchases, onOpenSettings, onOpenGuide, onOpenSupport, onOpenHelpDesk, onOpenConnectSync, onOpenAllNewFunctions, onOpenHubModule, onOpenGstReturns, activeProfile }) {
   const [reviewDismissed, setReviewDismissed] = useState(() => {
     try { return localStorage.getItem('bharatgst_review_prompt_dismissed') === '1'; } catch { return false; }
   });
@@ -1874,35 +1874,61 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
         onOpenLowStock={onOpenProducts}
       />
 
-      {/* Quick Connect & Smart OS Shortcuts Strip */}
+      {/* Quick Connect & Smart OS Shortcuts Strip + Direct Pro Module Chips */}
       {(onOpenConnectSync || onOpenAllNewFunctions) && (
         <div
           className="pro-card"
           style={{
-            padding: '10px 14px',
+            padding: '11px 14px',
             marginBottom: '18px',
             display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '10px',
+            flexDirection: 'column',
+            gap: '9px',
           }}
         >
-          <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
-            ⚡ Quick Workspace Shortcuts: Mobile ↔ Laptop 5G Sync, WhatsApp B2B Catalog &amp; Pro Tools
-          </span>
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-            {onOpenConnectSync && (
-              <button type="button" className="btn btn-primary btn-sm" onClick={onOpenConnectSync}>
-                <Smartphone size={14} /> Mobile ↔ PC Sync &amp; B2B
-              </button>
-            )}
-            {onOpenAllNewFunctions && (
-              <button type="button" className="btn btn-secondary btn-sm" onClick={onOpenAllNewFunctions}>
-                <Sparkles size={14} /> All New Functions (14)
-              </button>
-            )}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
+            <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
+              ⚡ Quick Workspace Shortcuts: Mobile ↔ Laptop 5G Sync, WhatsApp B2B Catalog &amp; Pro Tools
+            </span>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              {onOpenConnectSync && (
+                <button type="button" className="btn btn-primary btn-sm" onClick={onOpenConnectSync}>
+                  <Smartphone size={14} /> Mobile ↔ PC Sync &amp; B2B
+                </button>
+              )}
+              {onOpenAllNewFunctions && (
+                <button type="button" className="btn btn-secondary btn-sm" onClick={onOpenAllNewFunctions}>
+                  <Sparkles size={14} /> All New Functions (15)
+                </button>
+              )}
+            </div>
           </div>
+
+          {onOpenHubModule && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', paddingTop: '6px', borderTop: '1px dashed var(--border)' }}>
+              <span style={{ fontSize: '0.73rem', color: 'var(--text-muted)', fontWeight: 600, marginRight: '2px' }}>
+                Direct Pro Modules:
+              </span>
+              {[
+                ['rollover', '📅 Year-End Rollover'],
+                ['fuzzy2b', '🧾 GSTR-2B Action Sheet'],
+                ['notice', '🛡️ GSTR-9 & Notice Shield'],
+                ['itr', '📊 ITR-3/4 & Form 26Q'],
+                ['supplychain', '🏭 Godown & FEFO'],
+                ['migrate', '📥 Tally / Vyapar Import'],
+              ].map(([fnId, label]) => (
+                <button
+                  key={fnId}
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  style={{ fontSize: '0.73rem', padding: '0.24rem 0.58rem' }}
+                  onClick={() => onOpenHubModule(fnId)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
 

@@ -21,7 +21,7 @@ const components = readdirSync(join(ROOT, 'src', 'components')).filter((f) => f.
   .map((f) => read(`src/components/${f}`)).join('\n').toLowerCase();
 const docs = new Set(helpIndex().map(([d]) => d));
 
-ok(HOW_TO.length >= 60 && HOW_TO.length <= 90, `60-90 questions (${HOW_TO.length})`);
+ok(HOW_TO.length >= 60 && HOW_TO.length <= 120, `60-120 questions (${HOW_TO.length})`);
 ok(new Set(HOW_TO.map((h) => h.q)).size === HOW_TO.length, 'No question twice');
 for (const h of HOW_TO) {
   const { view, section, find, click, action } = h.go || {};
@@ -58,6 +58,15 @@ const expect = [
   ['whatsap', 'How do I send an invoice on WhatsApp?'],
   ['thermel printer', 'How do I print on a thermal printer?'],
   ['box 12', 'How do I sell in boxes (Box = 12 Pcs)?'],
+  ['sound off', 'How do I turn app sound or voice greeting on or off?'],
+  ['remind me later', 'How do I snooze an update with Remind Me Later or auto-update?'],
+  ['gstr9', 'How do I prepare GSTR-9 annual return or CMP-08?'],
+  ['fefo godown', 'How do I transfer stock between godowns or use FEFO expiry?'],
+  ['year end rollover', 'How do I run 31 March year-end financial year rollover?'],
+  ['form 26q', 'How do I prepare Form 26Q TDS or reconcile AIS and 26AS?'],
+  ['43b msme', 'How do I check Section 43B(h) 45-day MSME supplier deduction risk?'],
+  ['weighing scale', 'How do I connect an electronic weighing scale (kanta)?'],
+  ['b2b catalog', 'How do I share a B2B digital catalog or settle bills by FIFO?'],
 ];
 for (const [q, want] of expect) ok(first(q) === want, `"${q}" -> ${want} (got ${first(q)})`);
 ok(matchHowTo('').length === 5 && matchHowTo('').every((h) => h.pop), 'Empty search: 5 popular questions');

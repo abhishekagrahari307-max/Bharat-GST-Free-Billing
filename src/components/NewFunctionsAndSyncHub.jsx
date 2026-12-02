@@ -40,6 +40,7 @@ export const NEW_FUNCTIONS_CATALOG = [
     badge: '$0/mo Cloud + AI',
     title: 'Cloudflare $0/mo Full-Stack + 24 Free AI Models',
     subtitle: 'Cloudflare Pages, Workers, D1 SQL, R2 Storage व Groq / Gemini / Gemma 4 / OpenRouter Free AI',
+    keywords: 'cloud sync क्लाउड सिंक free ai मुफ्त एआई supabase backup r2 d1 groq gemini openrouter',
     icon: Cloud,
     accent: '#f97316',
   },
@@ -49,6 +50,7 @@ export const NEW_FUNCTIONS_CATALOG = [
     badge: '5G P2P',
     title: '5G WebRTC Mobile ↔ Counter PC Sync',
     subtitle: 'मोबाइल से काउंटर PC पर लाइव ऑर्डर व कैटलॉग सिंक (6-अंकीय PIN + QR + ऑफ़लाइन क्यू)',
+    keywords: '5g webrtc mobile pc sync मोबाइल पीसी सिंक फोन काउंटर qr pin hotspot live order',
     icon: Smartphone,
     accent: '#2563eb',
   },
@@ -58,6 +60,7 @@ export const NEW_FUNCTIONS_CATALOG = [
     badge: 'Hardware',
     title: 'WebSerial Weighing Scale & Silent POS',
     subtitle: 'डिजिटल कांटा मशीन से सीधा वज़न और बिना डायलॉग बॉक्स के साइलेंट USB थर्मल प्रिंटिंग',
+    keywords: 'weighing scale kanta कांटा मशीन तराजू वजन silent pos thermal printer थर्मल प्रिंटर usb webserial',
     icon: Cpu,
     accent: '#0891b2',
   },
@@ -67,6 +70,7 @@ export const NEW_FUNCTIONS_CATALOG = [
     badge: 'Migration',
     title: '1-Click Tally XML & Vyapar Importer',
     subtitle: 'TallyPrime XML व Vyapar Excel से पार्टी, HSN स्टॉक और वाउचर का सुरक्षित माइग्रेशन',
+    keywords: 'tally vyapar import टैली व्यापार इम्पोर्ट माइग्रेशन excel xml पुराने बिल पार्टी स्टॉक',
     icon: Database,
     accent: '#7c3aed',
   },
@@ -76,6 +80,7 @@ export const NEW_FUNCTIONS_CATALOG = [
     badge: 'Catalog & FIFO',
     title: 'B2B HTML Catalog & Smart FIFO Settlement',
     subtitle: 'WhatsApp ऑर्डर पार्सर, शेयर करने योग्य B2B कैटलॉग और पुराने बिलों का ऑटो-FIFO निपटान',
+    keywords: 'b2b catalog कैटलॉग whatsapp व्हाट्सएप ऑर्डर fifo उधार बकाया निपटान settlement',
     icon: ShoppingBag,
     accent: '#0d9488',
   },
@@ -85,6 +90,7 @@ export const NEW_FUNCTIONS_CATALOG = [
     badge: 'v5.3 New',
     title: 'Year-End FY Rollover (31 Mar → 1 Apr)',
     subtitle: 'AS-2 क्लोज़िंग स्टॉक, पार्टी बकाया और 1 अप्रैल बैलेंस्ड ओपनिंग वाउचर व Period Lock विज़ार्ड',
+    keywords: 'year end rollover 31 march 1 april नया साल वित्तीय वर्ष क्लोजिंग ओपनिंग बकाया रोलओवर period lock',
     icon: CalendarCheck2,
     accent: '#ea580c',
   },
@@ -94,6 +100,7 @@ export const NEW_FUNCTIONS_CATALOG = [
     badge: 'v5.3 New',
     title: 'CA Multi-Client .bharatca Reviewer Hub',
     subtitle: '20–50+ क्लाइंट्स की एन्क्रिप्टेड .bharatca फ़ाइलों का SHA-256 ऑडिट व रिस्क डैशबोर्ड',
+    keywords: 'ca hub सीए हब multi client bharatca audit ऑडिट क्लाइंट रिव्यू sha256',
     icon: Briefcase,
     accent: '#4f46e5',
   },
@@ -103,6 +110,7 @@ export const NEW_FUNCTIONS_CATALOG = [
     badge: 'v5.3 New',
     title: 'GSTR-2B ITC Action Sheet (Sec 16(2)(aa))',
     subtitle: 'Accept / Keep Pending / Defer / Reject निर्णय और लाइव GSTR-3B Table 4 की गणना',
+    keywords: 'gstr-2b gstr2b 2b itc action sheet इनपुट टैक्स क्रेडिट मिलान रिकॉन्सिलिएशन table 4',
     icon: SearchCheck,
     accent: '#16a34a',
   },
@@ -112,6 +120,7 @@ export const NEW_FUNCTIONS_CATALOG = [
     badge: 'GST Shield',
     title: 'AI GST Notice Shield & GSTR-9 / CMP-08',
     subtitle: 'Sec 17(5) Blocked ITC, Rule 37 (180-दिन अनपेड) रिवर्सल व GSTR-9 वर्किंग पेपर्स',
+    keywords: 'gst notice shield जीएसटी नोटिस gstr-9 gstr9 cmp-08 सालाना रिटर्न annual return 17(5) rule 37 180 days',
     icon: ShieldAlert,
     accent: '#dc2626',
   },
@@ -121,6 +130,7 @@ export const NEW_FUNCTIONS_CATALOG = [
     badge: 'AI Munim',
     title: 'AI Munim, Sec 43B(h) MSME & #b2b-catalog=',
     subtitle: 'MSME 15/45-दिन टैक्स बचाव अलर्ट, मार्जिन आर्बिट्राज सलाहकार व कंप्रेस्ड WhatsApp स्टोरफ्रंट',
+    keywords: 'ai munim मुनीम 43b 43bh msme 45 days एमएसएमई पेमेंट टैक्स बचाव margin advisor storefront',
     icon: Brain,
     accent: '#9333ea',
   },
@@ -130,6 +140,7 @@ export const NEW_FUNCTIONS_CATALOG = [
     badge: 'ITR & 26Q',
     title: 'ITR-3/4, AIS/26AS, Form 26Q & Portal Bridge',
     subtitle: 'Sec 44AD/44ADA (5% कैश नियम), Sec 87A मार्जिनल रिलीफ़, TDS 26Q व Zero-GSP पोर्टल ऑटो-फ़िल',
+    keywords: 'itr-3 itr-4 itr3 itr4 इनकम टैक्स रिटर्न ais 26as form 26q tds टीडीएस 44ad 44ada 87a',
     icon: FileSpreadsheet,
     accent: '#0284c7',
   },
@@ -139,6 +150,7 @@ export const NEW_FUNCTIONS_CATALOG = [
     badge: 'ERP & BOM',
     title: 'Multi-Godown, Live FEFO & Manufacturing BOM',
     subtitle: 'गोदाम ट्रांसफ़र चालान, एक्सपायरी-आधारित FEFO बैच चयन व Raw-to-Finished BOM कॉस्टिंग',
+    keywords: 'godown warehouse गोदाम वेयरहाउस ट्रांसफर fefo एक्सपायरी बैच manufacturing bom मैन्युफैक्चरिंग उत्पादन',
     icon: Warehouse,
     accent: '#b45309',
   },
@@ -148,6 +160,7 @@ export const NEW_FUNCTIONS_CATALOG = [
     badge: 'Forecast AI',
     title: '30-Day Cash-Flow & Dead-Stock Forecaster',
     subtitle: 'अगले 30 दिन की नकदी स्थिति, 90+ दिन से रुका डेड-स्टॉक व स्टॉक-आउट काउंटडाउन',
+    keywords: 'forecast cash flow नकदी कैश फ्लो dead stock डेड स्टॉक रुका माल slow moving stockout',
     icon: TrendingUp,
     accent: '#059669',
   },
@@ -157,6 +170,7 @@ export const NEW_FUNCTIONS_CATALOG = [
     badge: 'Zero-Login SOS',
     title: 'SOS Help, Direct Review & GST Dictionary',
     subtitle: 'बिना किसी लॉग-इन के सीधा एरर/रिव्यू सबमिट, Hinglish GST शब्दकोश व 1-Click Demo Store',
+    keywords: 'sos help मदद सहायता dictionary शब्दकोश डिक्शनरी demo store डेमो दुकान किराना review error',
     icon: LifeBuoy,
     accent: '#e11d48',
   },
@@ -166,6 +180,7 @@ export const NEW_FUNCTIONS_CATALOG = [
     badge: 'Settings',
     title: 'PC Folder Mirror, Backups & Hygiene Status',
     subtitle: 'Settings → Data & Backups में लाइव हार्ड-ड्राइव मिरर, .fgsb बैकअप व 8-पॉइंट सिस्टम हेल्थ',
+    keywords: 'pc folder mirror फोल्डर बैकअप health हेल्थ backup restore सुरक्षा',
     icon: HardDrive,
     accent: '#334155',
   },
@@ -422,14 +437,57 @@ export function AllNewFunctionsHubView({
 }) {
   const { bills, purchases, expenses, products, ownerProfile, reload } =
     useWorkspaceData(activeProfile);
-  const [selectedFn, setSelectedFn] = useState(initialFunctionId || 'p2p');
+  const [selectedFn, setSelectedFn] = useState(() => {
+    try {
+      const fromUrl = new URLSearchParams(window.location.search).get('fn');
+      const fromSession = sessionStorage.getItem('gst_hubFn');
+      const candidate = fromUrl || fromSession || initialFunctionId || 'p2p';
+      if (fromSession) sessionStorage.removeItem('gst_hubFn');
+      return NEW_FUNCTIONS_CATALOG.some((c) => c.id === candidate && !c.id.startsWith('action:'))
+        ? candidate
+        : (initialFunctionId || 'p2p');
+    } catch {
+      return initialFunctionId || 'p2p';
+    }
+  });
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [cardsExpanded, setCardsExpanded] = useState(true);
 
+  useEffect(() => {
+    if (initialFunctionId && !initialFunctionId.startsWith('action:')) {
+      setSelectedFn(initialFunctionId);
+    }
+  }, [initialFunctionId]);
+
+  useEffect(() => {
+    const onHubOpen = (e) => {
+      const fnId = e?.detail;
+      if (!fnId) return;
+      if (fnId === 'action:sos') {
+        onOpenHelpDesk?.('REVIEW');
+        return;
+      }
+      if (fnId === 'action:health') {
+        onOpenSettingsData?.();
+        return;
+      }
+      if (NEW_FUNCTIONS_CATALOG.some((c) => c.id === fnId)) {
+        setCategoryFilter('ALL');
+        setSearchQuery('');
+        setSelectedFn(fnId);
+        setTimeout(() => {
+          document.getElementById('new-functions-live-workspace')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 80);
+      }
+    };
+    window.addEventListener('fgsb:hub-open', onHubOpen);
+    return () => window.removeEventListener('fgsb:hub-open', onHubOpen);
+  }, [onOpenHelpDesk, onOpenSettingsData]);
+
   const CATEGORIES = [
-    { id: 'ALL', label: '🌟 सभी नए फ़ंक्शन (All 14)' },
-    { id: 'SYNC', label: '📡 5G Sync, Hardware & Import (4)' },
+    { id: 'ALL', label: '🌟 सभी नए फ़ंक्शन (All 15)' },
+    { id: 'SYNC', label: '📡 5G Sync, Cloud, Hardware & Import (5)' },
     { id: 'CA_GST', label: '🏛️ CA Hub, Year-End & GST (4)' },
     { id: 'AI_ERP', label: '🧠 AI Munim, ITR & Godown ERP (4)' },
     { id: 'SUPPORT', label: '🛟 SOS Support & Backup Health (2)' },
@@ -443,7 +501,8 @@ export function AllNewFunctionsHubView({
         !q ||
         item.title.toLowerCase().includes(q) ||
         item.subtitle.toLowerCase().includes(q) ||
-        item.badge.toLowerCase().includes(q);
+        item.badge.toLowerCase().includes(q) ||
+        (item.keywords && item.keywords.toLowerCase().includes(q));
       return catOk && queryOk;
     });
   }, [categoryFilter, searchQuery]);

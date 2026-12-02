@@ -302,8 +302,12 @@ export async function requestOsNotificationPermission() {
   }
 }
 
-export function playSoftAlertChime() {
+export function playSoftAlertChime({ ignoreMaster = false } = {}) {
   try {
+    if (!ignoreMaster) {
+      const rawMaster = globalThis.localStorage?.getItem('bharatgst_app_sound_enabled');
+      if (rawMaster === '0' || rawMaster === 'false') return;
+    }
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
     const ctx = new AudioCtx();

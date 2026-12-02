@@ -4,8 +4,10 @@
 // with automatic 0ms page-open playback + instant 1st-touch fallback on strict mobile/tablet browsers.
 // NOTE: Keep free of ../store.js and ../components/* imports (server test isolation).
 
+const APP_SOUND_KEY = 'bharatgst_app_sound_enabled';
 const SOUND_ENABLED_KEY = 'bharatgst_welcome_sound';
 const VOICE_STYLE_KEY = 'bharatgst_welcome_style';
+export const APP_SOUND_EVENT = 'fgsb:sound-changed';
 
 const STUDIO_AUDIO_PATHS = {
   en: './audio/welcome-en.mp3',
@@ -28,7 +30,44 @@ if (typeof window !== 'undefined' && typeof Audio !== 'undefined') {
   } catch { /* ignore */ }
 }
 
+function dispatchSoundChanged() {
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+    try {
+      window.dispatchEvent(new CustomEvent(APP_SOUND_EVENT, {
+        detail: {
+          appSound: isAppSoundEnabled(),
+          welcomeSound: isWelcomeSoundEnabled(),
+          voiceStyle: getWelcomeVoiceStyle(),
+        },
+      }));
+    } catch { /* ignore */ }
+  }
+}
+
+export function isAppSoundEnabled() {
+  try {
+    const raw = globalThis.localStorage?.getItem(APP_SOUND_KEY);
+    return raw === null ? true : raw === '1' || raw === 'true';
+  } catch {
+    return true;
+  }
+}
+
+export function setAppSoundEnabled(enabled) {
+  const on = Boolean(enabled);
+  try {
+    globalThis.localStorage?.setItem(APP_SOUND_KEY, on ? '1' : '0');
+    globalThis.localStorage?.setItem(SOUND_ENABLED_KEY, on ? '1' : '0');
+  } catch { /* ignore */ }
+  if (!on) {
+    stopAllAppAudio();
+  }
+  dispatchSoundChanged();
+  return on;
+}
+
 export function isWelcomeSoundEnabled() {
+  if (!isAppSoundEnabled()) return false;
   try {
     const raw = globalThis.localStorage?.getItem(SOUND_ENABLED_KEY);
     return raw === null ? true : raw === '1' || raw === 'true';
@@ -38,9 +77,18 @@ export function isWelcomeSoundEnabled() {
 }
 
 export function setWelcomeSoundEnabled(enabled) {
+  const on = Boolean(enabled);
   try {
-    globalThis.localStorage?.setItem(SOUND_ENABLED_KEY, enabled ? '1' : '0');
+    globalThis.localStorage?.setItem(SOUND_ENABLED_KEY, on ? '1' : '0');
+    if (on && !isAppSoundEnabled()) {
+      globalThis.localStorage?.setItem(APP_SOUND_KEY, '1');
+    }
   } catch { /* ignore */ }
+  if (!on) {
+    stopActiveStudioAudio();
+  }
+  dispatchSoundChanged();
+  return on;
 }
 
 export function getWelcomeVoiceStyle() {
@@ -53,9 +101,19 @@ export function getWelcomeVoiceStyle() {
 }
 
 export function setWelcomeVoiceStyle(style = 'en') {
+  const chosen = style === 'hinglish' ? 'hinglish' : 'en';
   try {
-    globalThis.localStorage?.setItem(VOICE_STYLE_KEY, style === 'hinglish' ? 'hinglish' : 'en');
+    globalThis.localStorage?.setItem(VOICE_STYLE_KEY, chosen);
   } catch { /* ignore */ }
+  dispatchSoundChanged();
+  return chosen;
+}
+
+export function stopAllAppAudio() {
+  stopActiveStudioAudio();
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    try { window.speechSynthesis.cancel(); } catch { /* ignore */ }
+  }
 }
 
 export function buildWelcomeVoiceText(businessName = '', style = getWelcomeVoiceStyle()) {

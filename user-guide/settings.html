@@ -54,7 +54,7 @@
   <nav class="sidebar" id="sidebar" aria-label="Documentation">
       <div class="nav-group">
         <p class="nav-heading">Start here</p>
-        <ul><li><a href="index.html">Welcome</a></li><li><a href="install.html">Install on Windows</a></li><li><a href="install-mac.html">Install on a Mac</a></li><li><a href="install-linux.html">Install on Linux / NAS</a></li><li><a href="update.html">Updating</a></li><li><a href="first-run.html">First-run setup</a></li><li><a href="first-invoice.html">Your first invoice</a></li><li><a href="gst-basics.html">GST basics</a></li><li><a href="security.html">Is it safe?</a></li><li><a href="privacy.html">Privacy Notice</a></li></ul>
+        <ul><li><a href="index.html">Welcome</a></li><li><a href="new-functions.html">15 Pro Functions &amp; Tabs</a></li><li><a href="install.html">Install on Windows</a></li><li><a href="install-mac.html">Install on a Mac</a></li><li><a href="install-linux.html">Install on Linux / NAS</a></li><li><a href="update.html">Updating</a></li><li><a href="first-run.html">First-run setup</a></li><li><a href="first-invoice.html">Your first invoice</a></li><li><a href="gst-basics.html">GST basics</a></li><li><a href="security.html">Is it safe?</a></li><li><a href="privacy.html">Privacy Notice</a></li></ul>
       </div>
       <div class="nav-group">
         <p class="nav-heading">Invoicing</p>
@@ -80,7 +80,7 @@
         <p class="nav-heading">Help</p>
         <ul><li><a href="shortcuts.html">Getting around</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="terminal.html">Using the Terminal</a></li><li><a href="limitations.html">What it does not do</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="support.html">About &amp; Support</a></li></ul>
       </div>
-    <p class="sidebar-foot">Guide for version 6.0.2 · Created by Abhishek Agrahari</p>
+    <p class="sidebar-foot">Guide for version 6.1.0 · Created by Abhishek Agrahari</p>
   </nav>
   <div class="scrim" hidden></div>
   <main id="main" class="doc">
@@ -650,10 +650,28 @@
 </ul>
 </section>
 
+<section id="sound">
+<h2><a class="anchor" href="#sound" aria-label="Link to this section">#</a>Sound &amp; Voice Audio: Turn App Sound ON or OFF</h2>
+<p>Open <span class="ui">Settings → Appearance & Sound</span> (or press <kbd>Ctrl</kbd> + <kbd>K</kbd> and type <code>sound</code>) to control every audio effect and spoken voice prompt in the app:</p>
+<div class="table-wrap"><table>
+  <tr><th>Control</th><th>What it does</th></tr>
+  <tr><td><span class="ui">App Sound (Master Switch)</span></td><td>Turns <b>ALL</b> app audio ON or OFF in one click — startup chime, welcome voice greeting, notification chimes, and voice assistant confirmation tones. When set to <b>OFF</b>, the entire app stays 100% silent.</td></tr>
+  <tr><td><span class="ui">Startup Welcome Voice Greeting</span></td><td>Controls the spoken welcome greeting on app launch, with instant language choice between <b>English</b> and <b>Hinglish / हिंदी</b>.</td></tr>
+  <tr><td><span class="ui">Notification Alert Chimes</span></td><td>Turns bell alert chimes ON or OFF independently while keeping voice billing active (synced with the 🔔 Notification Center settings tab).</td></tr>
+  <tr><td><span class="ui">Test Sound</span></td><td>Plays a gentle preview chime and spoken greeting immediately so you can verify your counter speaker or phone volume.</td></tr>
+</table></div>
+</section>
+
 <section id="updates">
-<h2><a class="anchor" href="#updates" aria-label="Link to this section">#</a>App &amp; updates</h2>
-<p>The <span class="ui">App &amp; updates</span> tab: this copy of the app, its updates, and the buttons to restart, stop or remove it. (They were on the Control Panel screen until version 1.10.86.)</p>
-<p>At the top it says how this copy was installed (for example <i>Installed from the ZIP</i> or <i>Installed with the Windows Setup</i>), then <b>Computer</b>, <b>Version</b> and <b>Data folder size</b>. <b>Technical details (for support)</b>, closed at first, shows the Node.js version, the port the app runs on and its folders: copy them when someone helps you.</p>
+<h2><a class="anchor" href="#updates" aria-label="Link to this section">#</a>App &amp; updates (Remind Me Later &amp; Smart Automatic Update)</h2>
+<p>The <span class="ui">App & updates</span> tab manages this copy of the app, your <b>Remind Me Later</b> snooze timer, <b>Automatic Idle Updates</b>, and the buttons to restart, stop or remove it.</p>
+<p>When a new version is released on Web/PWA or Desktop, a compact banner appears at the top of the workspace:</p>
+<ul>
+  <li><b>Update Now</b>: Applies the update right away (on Desktop it saves a <code>pre-update-<i>date</i>.zip</code> backup first; on Web/PWA it activates the new Service Worker cleanly with zero data loss).</li>
+  <li><b>Remind Me Later (15 min / 30 min / 1 hr / 2 hr)</b>: Hides the update banner while you finish busy counter billing. Once your chosen snooze timer expires, the app waits until you are <b>not</b> creating an invoice or typing in a form field, shows a 10-second <b>Cancel / Postpone</b> countdown, and then updates automatically.</li>
+  <li><b>Smart Update Preferences Card</b>: Inside <span class="ui">Settings → App & updates</span>, toggle <b>Automatic Update After Snooze</b> ON or OFF and pick your default <b>Remind Me Later</b> duration (<code>15 min</code>, <code>30 min</code>, <code>1 hour</code>, or <code>2 hours</code>).</li>
+</ul>
+<p>At the top it also says how this copy was installed (for example <i>Installed from the ZIP</i> or <i>Installed with the Windows Setup</i>), then <b>Computer</b>, <b>Version</b> and <b>Data folder size</b>. <b>Technical details (for support)</b>, closed at first, shows the Node.js version, the port the app runs on and its folders: copy them when someone helps you.</p>
 <ol class="steps">
   <li><strong>Check</strong>Click <span class="ui">Check for Updates</span>. It needs internet. Next to the button you see <i>Current: v… | Latest: v…</i>, and a green box says <b>New version v… is available!</b> when there is one.</li>
   <li><strong>Update</strong>Click <span class="ui">Update Now</span>. There is one Update Now button here; the <span class="ui">Update to v…</span> button in the sidebar opens the same update.</li>
@@ -758,7 +776,7 @@
   </main>
   <aside class="toc" aria-label="On this page">
     <p class="toc-heading">On this page</p>
-    <ul><li><a href="#save-bar">Settings tabs and the Save all changes bar</a></li><li><a href="#business-type">Business type</a></li><li><a href="#company-details">Company Details</a></li><li><a href="#gstr-details">GSTR filing details</a></li><li><a href="#lut">LUT for exports and SEZ supplies</a></li><li><a href="#payment-accounts">Payment Accounts: bank and UPI</a></li><li><a href="#invoice-numbers">Invoice Number Format</a></li><li><a href="#branding">Branding: logo, signature and stamp</a></li><li><a href="#business-profiles">Business Profiles</a></li><li><a href="#terms">Terms &amp; Conditions Templates</a></li><li><a href="#new-invoice">New invoice starts with</a></li><li><a href="#print-settings">Print &amp; PDF</a></li><li><a href="#features">Features</a></li><li><a href="#stock">Low-stock alerts</a></li><li><a href="#region">Region Preference</a></li><li><a href="#lock">App lock (PIN)</a></li><li><a href="#privacy-internet">Privacy &amp; internet</a></li><li><a href="#backups">Backups</a></li><li><a href="#google-drive">Cloud Backup (Google Drive)</a></li><li><a href="#data">Import/Export (Data Management)</a></li><li><a href="#appearance">Appearance: App colour, Text size, Compact lists</a></li><li><a href="#updates">App &amp; updates</a></li><li><a href="#app-buttons">Restart, stop or remove the app</a></li></ul>
+    <ul><li><a href="#save-bar">Settings tabs and the Save all changes bar</a></li><li><a href="#business-type">Business type</a></li><li><a href="#company-details">Company Details</a></li><li><a href="#gstr-details">GSTR filing details</a></li><li><a href="#lut">LUT for exports and SEZ supplies</a></li><li><a href="#payment-accounts">Payment Accounts: bank and UPI</a></li><li><a href="#invoice-numbers">Invoice Number Format</a></li><li><a href="#branding">Branding: logo, signature and stamp</a></li><li><a href="#business-profiles">Business Profiles</a></li><li><a href="#terms">Terms &amp; Conditions Templates</a></li><li><a href="#new-invoice">New invoice starts with</a></li><li><a href="#print-settings">Print &amp; PDF</a></li><li><a href="#features">Features</a></li><li><a href="#stock">Low-stock alerts</a></li><li><a href="#region">Region Preference</a></li><li><a href="#lock">App lock (PIN)</a></li><li><a href="#privacy-internet">Privacy &amp; internet</a></li><li><a href="#backups">Backups</a></li><li><a href="#google-drive">Cloud Backup (Google Drive)</a></li><li><a href="#data">Import/Export (Data Management)</a></li><li><a href="#appearance">Appearance: App colour, Text size, Compact lists</a></li><li><a href="#sound">Sound &amp; Voice Audio: Turn App Sound ON or OFF</a></li><li><a href="#updates">App &amp; updates (Remind Me Later &amp; Smart Automatic Update)</a></li><li><a href="#app-buttons">Restart, stop or remove the app</a></li></ul>
   </aside>
 </div>
 <script src="assets/search-index.js" defer></script>

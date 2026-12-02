@@ -5,6 +5,21 @@ Bharat GST Free Billing follows a **Daily Continuous Release & Safe Auto-Update*
 
 ---
 
+## [6.1.0] - 2026-11-21
+
+**Master Sound ON/OFF Control, Remind-Me-Later + Timed Idle Auto-Update, Complete User Guide for All 15 Pro Functions & Tabs, and Full v6.0.2 Audit Resolution (`v6.1.0`).**
+
+### Added, Audited & Fixed
+- **Master App Sound ON / OFF in Settings (`src/utils/welcomeSound.js`, `src/utils/notificationSystem.js`, `src/components/AppearanceSettings.jsx`, `src/components/SettingsView.jsx`, `src/components/QuickSearch.jsx`)**: Added a dedicated **Sound & Voice Audio** card under **Settings → Appearance & Sound** (`#section-sound`) and a 1-click `Ctrl+K` toggle to turn all app audio ON or OFF (startup chime, spoken English/Hinglish welcome greeting, notification chimes, and voice assistant sounds), with live preview.
+- **Update Notification "Remind Me Later" + Timed Safe Auto-Update (`src/utils/smartUpdateManager.js`, `src/components/SmartUpdateBanner.jsx`, `src/components/AppSettings.jsx`, `src/main.jsx`, `src/App.jsx`)**: Added configurable **Remind Me Later** snooze (`15 min`, `30 min`, `1 hr`, `2 hr`) on update banners and modals across Web/PWA and Desktop, followed by an automatic 10-second cancellable idle update once the snooze expires (never interrupting active invoice editing or unsaved form inputs).
+- **Complete User Guide for All 15 Pro Functions & All App Tabs (`docs-site/pages/new-functions.mjs`, `setup.mjs`, `money.mjs`, `reports.mjs`, `income-tax.mjs`, `install.mjs`, `help.mjs`, `start.mjs`)**: Added a dedicated **15 Pro Functions & Tabs** User Guide page plus detailed section anchors for Sound ON/OFF (`settings#sound`), Remind Me Later (`update#remind-later`), GSTR-9 / CMP-08 (`gst-returns#gstr-9`), 4-Pillar Reports, 6-Tab Income Tax (`income-tax#ca-audit`), 6-Tab Notifications, and `Ctrl+K` Quick Search.
+- **Full `AUDIT-REPORT-v6.0.2` Resolution (`QuickSearch.jsx`, `NewFunctionsAndSyncHub.jsx`, `GSTReturns.jsx`, `Dashboard.jsx`, `FeatureSettings.jsx`, `MobileBottomBar.jsx`, `MenuCustomise.jsx`, `SidebarMenu.jsx`, `howTo.js`)**: Indexed all 15 Pro modules and inner sub-tabs in `Ctrl+K` with English/Hindi/Hinglish keywords, added the **GSTR-9 / CMP-08** tab in GST Returns, added 6 Dashboard Pro module chips, added 15 module deep-links in Settings → Features, added Mobile Quick Search, and made the **Connect & Sync** sidebar group customizable.
+
+### How to update
+**Current version:** 6.0.2  →  **New version:** 6.1.0
+
+---
+
 ## [6.0.2] - 2026-11-21
 
 **Enterprise Zero-Trust Website Protection — Edge WAF, Per-IP Rate Limiter, Strict CORS/CSRF Shield, Cryptographic Tenant Ownership Lock, Supabase Force-RLS & Browser Anti-Tamper Shield (`v6.0.2`).**

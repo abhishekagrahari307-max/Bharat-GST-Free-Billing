@@ -106,7 +106,23 @@ const ayOf = (fy) => {
 const dueText = (iso) => parseLocalDate(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 
 export default function IncomeTax() {
-  const [tab, setTab] = useState('calculator');
+  const [tab, setTab] = useState(() => {
+    try {
+      const saved = sessionStorage.getItem('gst_incomeTaxTab');
+      if (saved && TABS.some((t) => t.key === saved)) {
+        sessionStorage.removeItem('gst_incomeTaxTab');
+        return saved;
+      }
+    } catch { /* ignore */ }
+    return 'calculator';
+  });
+  useEffect(() => {
+    const onIncomeTab = (e) => {
+      if (e?.detail && TABS.some((t) => t.key === e.detail)) setTab(e.detail);
+    };
+    window.addEventListener('fgsb:incometax-tab', onIncomeTab);
+    return () => window.removeEventListener('fgsb:incometax-tab', onIncomeTab);
+  }, []);
   // v1.10.84 - which year the figures are for: tax year 2026-27 (default) or
   // FY 2025-26 for late and revised returns. Remembered on this PC.
   const [fy, setFy] = useState(() => {

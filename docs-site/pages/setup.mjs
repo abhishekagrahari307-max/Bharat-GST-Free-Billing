@@ -568,10 +568,28 @@ export default [
 </ul>
 </section>
 
+<section id="sound">
+<h2>Sound &amp; Voice Audio: Turn App Sound ON or OFF</h2>
+<p>Open ${ui('Settings → Appearance & Sound')} (or press <kbd>Ctrl</kbd> + <kbd>K</kbd> and type <code>sound</code>) to control every audio effect and spoken voice prompt in the app:</p>
+<div class="table-wrap"><table>
+  <tr><th>Control</th><th>What it does</th></tr>
+  <tr><td>${ui('App Sound (Master Switch)')}</td><td>Turns <b>ALL</b> app audio ON or OFF in one click — startup chime, welcome voice greeting, notification chimes, and voice assistant confirmation tones. When set to <b>OFF</b>, the entire app stays 100% silent.</td></tr>
+  <tr><td>${ui('Startup Welcome Voice Greeting')}</td><td>Controls the spoken welcome greeting on app launch, with instant language choice between <b>English</b> and <b>Hinglish / हिंदी</b>.</td></tr>
+  <tr><td>${ui('Notification Alert Chimes')}</td><td>Turns bell alert chimes ON or OFF independently while keeping voice billing active (synced with the 🔔 Notification Center settings tab).</td></tr>
+  <tr><td>${ui('Test Sound')}</td><td>Plays a gentle preview chime and spoken greeting immediately so you can verify your counter speaker or phone volume.</td></tr>
+</table></div>
+</section>
+
 <section id="updates">
-<h2>App &amp; updates</h2>
-<p>The ${ui('App &amp; updates')} tab: this copy of the app, its updates, and the buttons to restart, stop or remove it. (They were on the Control Panel screen until version 1.10.86.)</p>
-<p>At the top it says how this copy was installed (for example <i>Installed from the ZIP</i> or <i>Installed with the Windows Setup</i>), then <b>Computer</b>, <b>Version</b> and <b>Data folder size</b>. <b>Technical details (for support)</b>, closed at first, shows the Node.js version, the port the app runs on and its folders: copy them when someone helps you.</p>
+<h2>App &amp; updates (Remind Me Later &amp; Smart Automatic Update)</h2>
+<p>The ${ui('App & updates')} tab manages this copy of the app, your <b>Remind Me Later</b> snooze timer, <b>Automatic Idle Updates</b>, and the buttons to restart, stop or remove it.</p>
+<p>When a new version is released on Web/PWA or Desktop, a compact banner appears at the top of the workspace:</p>
+<ul>
+  <li><b>Update Now</b>: Applies the update right away (on Desktop it saves a <code>pre-update-<i>date</i>.zip</code> backup first; on Web/PWA it activates the new Service Worker cleanly with zero data loss).</li>
+  <li><b>Remind Me Later (15 min / 30 min / 1 hr / 2 hr)</b>: Hides the update banner while you finish busy counter billing. Once your chosen snooze timer expires, the app waits until you are <b>not</b> creating an invoice or typing in a form field, shows a 10-second <b>Cancel / Postpone</b> countdown, and then updates automatically.</li>
+  <li><b>Smart Update Preferences Card</b>: Inside ${ui('Settings → App & updates')}, toggle <b>Automatic Update After Snooze</b> ON or OFF and pick your default <b>Remind Me Later</b> duration (<code>15 min</code>, <code>30 min</code>, <code>1 hour</code>, or <code>2 hours</code>).</li>
+</ul>
+<p>At the top it also says how this copy was installed (for example <i>Installed from the ZIP</i> or <i>Installed with the Windows Setup</i>), then <b>Computer</b>, <b>Version</b> and <b>Data folder size</b>. <b>Technical details (for support)</b>, closed at first, shows the Node.js version, the port the app runs on and its folders: copy them when someone helps you.</p>
 <ol class="steps">
   <li><strong>Check</strong>Click ${ui('Check for Updates')}. It needs internet. Next to the button you see <i>Current: v… | Latest: v…</i>, and a green box says <b>New version v… is available!</b> when there is one.</li>
   <li><strong>Update</strong>Click ${ui('Update Now')}. There is one Update Now button here; the ${ui('Update to v…')} button in the sidebar opens the same update.</li>

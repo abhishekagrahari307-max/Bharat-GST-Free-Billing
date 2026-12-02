@@ -2,14 +2,191 @@
 // (utils/appLook.js). They change only the app's screens on this computer;
 // invoices, PDFs and prints keep Print & PDF's own colour, font scale and
 // row density. Each choice applies and is remembered at once (no Save).
-import { useState } from 'react';
-import { Check, RotateCcw, Moon } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Check, RotateCcw, Moon, Volume2, VolumeX, Play } from 'lucide-react';
 import HelpButton from './HelpButton';
 import {
   APP_COLOURS, DEFAULT_COLOUR, getAppColour, setAppColour,
   TEXT_SIZES, getTextSize, setTextSize, getCompact, setCompact,
 } from '../utils/appLook';
+import {
+  APP_SOUND_EVENT,
+  isAppSoundEnabled,
+  setAppSoundEnabled,
+  isWelcomeSoundEnabled,
+  setWelcomeSoundEnabled,
+  getWelcomeVoiceStyle,
+  setWelcomeVoiceStyle,
+  playWelcomeVoice,
+} from '../utils/welcomeSound';
+import {
+  readNotifPrefs,
+  saveNotifPrefs,
+  playSoftAlertChime,
+  NOTIF_EVENT,
+} from '../utils/notificationSystem';
+import { toast } from './Toast';
 import { getMenuDots, setMenuDots } from '../store';
+
+export function SoundSettingsCard() {
+  const [masterSound, setMasterSound] = useState(isAppSoundEnabled);
+  const [welcomeSound, setWelcomeSound] = useState(isWelcomeSoundEnabled);
+  const [voiceStyle, setVoiceStyle] = useState(getWelcomeVoiceStyle);
+  const [alertChime, setAlertChime] = useState(() => !!readNotifPrefs()?.soundEnabled);
+
+  useEffect(() => {
+    const syncSound = () => {
+      setMasterSound(isAppSoundEnabled());
+      setWelcomeSound(isWelcomeSoundEnabled());
+      setVoiceStyle(getWelcomeVoiceStyle());
+    };
+    const syncNotif = () => {
+      setAlertChime(!!readNotifPrefs()?.soundEnabled);
+    };
+    window.addEventListener(APP_SOUND_EVENT, syncSound);
+    window.addEventListener(NOTIF_EVENT, syncNotif);
+    return () => {
+      window.removeEventListener(APP_SOUND_EVENT, syncSound);
+      window.removeEventListener(NOTIF_EVENT, syncNotif);
+    };
+  }, []);
+
+  const handleToggleMaster = (next) => {
+    setAppSoundEnabled(next);
+    setMasterSound(next);
+    setWelcomeSound(next);
+    if (!next && alertChime) {
+      saveNotifPrefs({ soundEnabled: false });
+      setAlertChime(false);
+    }
+    toast(next ? '🔊 App sound turned ON' : '🔇 All app sounds muted (OFF)', 'info');
+    if (next) playSoftAlertChime({ ignoreMaster: true });
+  };
+
+  const handleToggleWelcome = (next) => {
+    setWelcomeSoundEnabled(next);
+    setWelcomeSound(next);
+    if (next && !masterSound) setMasterSound(true);
+    toast(next ? 'Startup voice greeting enabled' : 'Startup voice greeting muted', 'info');
+  };
+
+  const handleToggleChime = (next) => {
+    if (next && !masterSound) {
+      setAppSoundEnabled(true);
+      setMasterSound(true);
+    }
+    saveNotifPrefs({ soundEnabled: next });
+    setAlertChime(next);
+    if (next) playSoftAlertChime({ ignoreMaster: true });
+  };
+
+  return (
+    <>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '0.9rem' }}>
+        <div>
+          <h3 className="section-title" style={{ marginTop: 0, marginBottom: '0.25rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+            {masterSound ? <Volume2 size={19} style={{ color: 'var(--primary)' }} /> : <VolumeX size={19} style={{ color: '#dc2626' }} />}
+            Sound &amp; Voice Audio
+            <HelpButton title="Sound & voice audio" doc="settings#sound" size={16} style={{ marginLeft: 4 }} />
+          </h3>
+          <p className="page-subtitle" style={{ margin: 0, maxWidth: '70ch' }}>
+            Turn all app sounds, startup voice greeting, and notification chimes ON or OFF on this device.
+          </p>
+        </div>
+        <button
+          type="button"
+          className={`btn ${masterSound ? 'btn-primary' : 'btn-secondary'}`}
+          onClick={() => handleToggleMaster(!masterSound)}
+          aria-pressed={masterSound}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontWeight: 700 }}
+        >
+          {masterSound ? <Volume2 size={16} /> : <VolumeX size={16} />}
+          {masterSound ? 'Sound: ON' : 'Sound: OFF (Muted)'}
+        </button>
+      </div>
+
+      <div className="look-row">
+        <label className="look-row-label" style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start', cursor: 'pointer' }}>
+          <input
+            type="checkbox"
+            checked={masterSound}
+            onChange={(e) => handleToggleMaster(e.target.checked)}
+            style={{ marginTop: 3, width: 18, height: 18, flexShrink: 0 }}
+          />
+          <span style={{ margin: 0 }}>
+            <b style={{ color: 'var(--text)', fontSize: '0.92rem' }}>Master App Sound (ON / OFF)</b>
+            <span>Switch off to completely silence startup greetings, voice playback, and reminder chimes across the app.</span>
+          </span>
+        </label>
+      </div>
+
+      <div className="look-row" style={{ opacity: masterSound ? 1 : 0.6 }}>
+        <label className="look-row-label" style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start', cursor: 'pointer' }}>
+          <input
+            type="checkbox"
+            checked={welcomeSound}
+            onChange={(e) => handleToggleWelcome(e.target.checked)}
+            style={{ marginTop: 3, width: 18, height: 18, flexShrink: 0 }}
+          />
+          <span style={{ margin: 0 }}>
+            <b style={{ color: 'var(--text)', fontSize: '0.92rem' }}>Startup Welcome Voice Greeting</b>
+            <span>Plays natural studio Indian-English or Hinglish greeting when you open Bharat GST Free Billing.</span>
+          </span>
+        </label>
+        <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', alignItems: 'center', marginTop: '0.45rem' }}>
+          <button
+            type="button"
+            className={`btn btn-sm ${voiceStyle === 'en' ? 'btn-primary' : 'btn-secondary'}`}
+            onClick={() => { setWelcomeVoiceStyle('en'); setVoiceStyle('en'); }}
+          >
+            🇮🇳 English Voice
+          </button>
+          <button
+            type="button"
+            className={`btn btn-sm ${voiceStyle === 'hinglish' ? 'btn-primary' : 'btn-secondary'}`}
+            onClick={() => { setWelcomeVoiceStyle('hinglish'); setVoiceStyle('hinglish'); }}
+          >
+            🇮🇳 Hinglish Voice
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => {
+              if (!masterSound) handleToggleMaster(true);
+              playWelcomeVoice('', { force: true, style: voiceStyle });
+            }}
+          >
+            <Play size={13} /> Test Voice
+          </button>
+        </div>
+      </div>
+
+      <div className="look-row" style={{ opacity: masterSound ? 1 : 0.6 }}>
+        <label className="look-row-label" style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start', cursor: 'pointer' }}>
+          <input
+            type="checkbox"
+            checked={alertChime}
+            onChange={(e) => handleToggleChime(e.target.checked)}
+            style={{ marginTop: 3, width: 18, height: 18, flexShrink: 0 }}
+          />
+          <span style={{ margin: 0 }}>
+            <b style={{ color: 'var(--text)', fontSize: '0.92rem' }}>Notification &amp; Reminder Alert Chime</b>
+            <span>Plays a gentle chime when overdue payment, low-stock, or GST return alerts appear.</span>
+          </span>
+        </label>
+        <div style={{ marginTop: '0.4rem' }}>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => playSoftAlertChime({ ignoreMaster: true })}
+          >
+            <Play size={13} /> Test Chime
+          </button>
+        </div>
+      </div>
+    </>
+  );
+}
 
 export default function AppearanceSettings() {
   const [colour, setColour] = useState(getAppColour);

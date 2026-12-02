@@ -52,15 +52,27 @@ export default function ReportsView() {
   const [bills, setBills] = useState([]);
   const [expenses, setExpenses] = useState([]);
   const [products, setProducts] = useState([]);
-  const [activePillar, setActivePillar] = useState('FINANCIAL');
-  const [enterpriseSec, setEnterpriseSec] = useState('fuzzy2b');
-  const [activeTab, setActiveTab] = useState(() => {
+  const initialReportRoute = (() => {
     try {
-      return new URLSearchParams(window.location.search).get('p2p') ? 'enterprise' : 'pl';
-    } catch {
-      return 'pl';
-    }
-  });
+      const pending = sessionStorage.getItem('gst_reportsTab');
+      if (pending) {
+        sessionStorage.removeItem('gst_reportsTab');
+        const foundPillar = REPORT_PILLARS.find((p) => p.tabs.some((t) => t.id === pending));
+        if (pending.startsWith('ent:')) {
+          return { pillar: foundPillar?.id || 'TAX', ent: pending.slice(4), tab: 'enterprise' };
+        }
+        return { pillar: foundPillar?.id || 'FINANCIAL', ent: 'fuzzy2b', tab: pending };
+      }
+      if (new URLSearchParams(window.location.search).get('p2p')) {
+        return { pillar: 'TAX', ent: 'fuzzy2b', tab: 'enterprise' };
+      }
+    } catch { /* ignore */ }
+    return { pillar: 'FINANCIAL', ent: 'fuzzy2b', tab: 'pl' };
+  })();
+
+  const [activePillar, setActivePillar] = useState(initialReportRoute.pillar);
+  const [enterpriseSec, setEnterpriseSec] = useState(initialReportRoute.ent);
+  const [activeTab, setActiveTab] = useState(initialReportRoute.tab);
 
   const activeSubTabKey = activeTab === 'enterprise' ? `ent:${enterpriseSec}` : activeTab;
 
@@ -74,6 +86,14 @@ export default function ReportsView() {
     const foundPillar = REPORT_PILLARS.find((p) => p.tabs.some((t) => t.id === subId));
     if (foundPillar) setActivePillar(foundPillar.id);
   };
+
+  useEffect(() => {
+    const onReportsTab = (e) => {
+      if (e?.detail) handleSelectReportSubTab(e.detail);
+    };
+    window.addEventListener('fgsb:reports-tab', onReportsTab);
+    return () => window.removeEventListener('fgsb:reports-tab', onReportsTab);
+  }, []);
   const [filterMode, setFilterMode] = useState('fy');
   const [fyFilter, setFyFilter] = useState('');
   const [monthFilter, setMonthFilter] = useState('');

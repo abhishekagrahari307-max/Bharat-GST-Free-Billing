@@ -450,13 +450,18 @@ bash "_system/start-unix.sh"</code></pre>
   <tr><td>The release notes</td><td>What changed in this version.</td></tr>
   <tr><td><b>Recommended:</b> export a backup</td><td>${ui('Open Settings → Data Management')} takes you to <a href="backup.html#export-import">Export Backup</a>. Worth doing before any update, just in case.</td></tr>
   <tr><td>${ui('Skip this version')}</td><td>Hides the <b>Update to v…</b> button for this version. The next version will be offered as usual, and you can still update from <b>Settings → App Updates</b>.</td></tr>
-  <tr><td>${ui('Remind me later')}</td><td>Closes the window; the sidebar button stays.</td></tr>
+  <tr><td>${ui('Remind me later')}</td><td>Snoozes the update notification for your chosen duration (<b>15 min, 30 min, 1 hr, or 2 hr</b>) while you keep billing, and schedules a safe automatic update once the snooze finishes and your screen is idle.</td></tr>
   <tr><td>${ui('View on GitHub')}</td><td>Opens the release page in your browser.</td></tr>
   <tr><td>${ui('Update Now')}</td><td>Backs up your data, then fetches and installs the new version. A window shows each step; leave the app open, and it reloads on the new version by itself (about a minute).</td></tr>
 </table></div>
 <div class="note tip"><strong>Something wrong?</strong>
 <p>If the update stops with an error, your data is still safe. See <a href="troubleshooting.html#update-failed">The update failed</a>, or use one of the other ways on this page.</p>
 </div>
+</section>
+
+<section id="remind-later">
+<h2>Remind Me Later &amp; Timed Automatic Updates</h2>
+<p>If an update arrives during peak counter rush, click ${ui('Remind Later')} on the top update bar (choose <b>15 min</b>, <b>30 min</b>, <b>1 hr</b>, or <b>2 hr</b>). The banner disappears immediately. When the reminder period finishes, Bharat GST checks that you are <b>not</b> on the New Invoice screen and have no unsaved text typed in any field, displays a 10-second cancellable countdown, and applies the update automatically. You can customize or turn off automatic post-snooze updates anytime in <a href="settings.html#updates">Settings → App &amp; updates</a>.</p>
 </section>
 
 <section id="one-line">
