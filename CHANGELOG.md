@@ -5,6 +5,22 @@ Bharat GST Free Billing follows a **Daily Continuous Release & Safe Auto-Update*
 
 ---
 
+## [5.6.0] - 2026-11-21
+
+**$0/Month Full-Stack Cloudflare (Pages, Workers, D1 SQL, R2 Storage) + 25 Free-Tier AI Models Router & AI CA Munim.**
+
+### Added & Hardened
+- **$0/Month Cloudflare Full-Stack Edge Infrastructure (`wrangler.toml`, `cloudflare/worker.js`, `cloudflare/d1-schema.sql`, `functions/api/[[path]].js`, `src/utils/cloudflareSyncClient.js`, `docs/CLOUDFLARE_ZERO_COST_FULLSTACK_GUIDE.md`)**: Pre-wired 6-layer `$0/month` architecture spanning GitHub + Cloudflare Pages + Cloudflare Workers (`100K req/day`) + Cloudflare D1 SQLite (`5 GB`, `5M reads/day`) + Cloudflare R2 (`10 GB`, `$0` egress) + Cloudflare DNS/SSL with free-tier quota estimator and 1-command CLI scripts (`npm run cf:deploy`).
+- **25 Free-Tier AI Models Router, AI CA Munim & Voice Smart Parse (`src/utils/freeAiModels.js`, `src/components/CloudflareZeroCostHub.jsx`, `src/components/VoiceBillingModal.jsx`, `src/components/ConnectAndSyncHub.jsx`)**: Integrated Groq, Google Gemini (`3.8/3.6/3.5/3.1/2.5 Flash & Flash-Lite`), Gemma 4 (`31B` & `26B A4B`), Cloudflare Workers AI (`env.AI`), and OpenRouter (`:free` — `DeepSeek R1`, `Mistral Small 3.1`, `Qwen 3.8/3/2.5`, `Llama 4 Scout`, `Llama 3.3 70B`, `GPT-OSS 120B/20B`, `NVIDIA Nemotron 3`, `GLM 4.7 Flash`, `QwQ 32B`) with automatic model fallback and deterministic offline Voice Billing fallback.
+
+### How to update
+**Current version:** 5.5.5  →  **New version:** 5.6.0
+
+- **Web & Installable PWA**: Refresh the page or click **Update** in **Settings → About & Updates** (`5.5.5` → `5.6.0`).
+- **Desktop / Portable (`Free-GST-Billing.zip` / `Free-GST-Billing-v5.6.0.zip`)**: Click **Update** in **Settings**, or download `Free-GST-Billing-v5.6.0.zip` and extract over your existing folder (your `data/` folder is never touched).
+
+---
+
 ## [5.5.5] - 2026-11-21
 
 **Complete A-to-Z Statutory GST, NIC e-Way Bill, ITR-3/4, Sec 40A(3)/269ST Cash Shield, MSME Sec 43B(h), CA Double-Entry & Mandi License Print Suite.**

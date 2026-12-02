@@ -1,0 +1,47 @@
+#:schema node_modules/wrangler/config-schema.json
+# ============================================================================
+# Bharat GST Free Billing — $0/Month Cloudflare Full-Stack Configuration
+# Stack: GitHub + Cloudflare Pages/Workers + D1 (SQL) + R2 (Storage) + Workers AI + DNS
+# Deploy in 1 command: npx wrangler deploy
+# ============================================================================
+
+name = "bharat-gst-free-billing"
+main = "cloudflare/worker.js"
+compatibility_date = "2025-04-01"
+
+# Serves the built Vite React PWA (dist/) directly from Cloudflare's global edge ($0/month)
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"
+binding = "ASSETS"
+
+# 1. Cloudflare Workers AI (Free tier: 10,000 Neurons / day — Llama 4 Scout, Llama 3.3 70B, DeepSeek R1, QwQ 32B, Mistral Small 3.1)
+[ai]
+binding = "AI"
+
+# 2. Cloudflare D1 Serverless SQLite Database (Free tier: 5 GB storage, 5M reads/day, 100K writes/day)
+# Setup:
+#   npx wrangler d1 create bharat-gst-db
+#   Paste the returned database_id below, then initialize tables:
+#   npx wrangler d1 execute bharat-gst-db --remote --file=./cloudflare/d1-schema.sql
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "bharat-gst-db"
+# database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+# 3. Cloudflare R2 Object Storage (Free tier: 10 GB/month, $0 egress fees — for .fgsb backups & PDFs)
+# Setup:
+#   npx wrangler r2 bucket create bharat-gst-backups
+# [[r2_buckets]]
+# binding = "BACKUP_BUCKET"
+# bucket_name = "bharat-gst-backups"
+
+[vars]
+APP_ENV = "production"
+DEFAULT_CF_AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+
+# Optional Free-Tier External AI Keys (set securely via CLI — never commit keys to Git):
+#   npx wrangler secret put GROQ_API_KEY
+#   npx wrangler secret put GEMINI_API_KEY
+#   npx wrangler secret put OPENROUTER_API_KEY
+#   npx wrangler secret put SYNC_BEARER_TOKEN

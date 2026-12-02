@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Mic, MicOff, Sparkles, PlusCircle, X, CheckCircle2, Volume2 } from 'lucide-react';
 import { parseVoiceTranscript } from '../utils/voiceBilling';
+import { parseInvoiceWithFreeAi, readFreeAiSettings } from '../utils/freeAiModels';
 import { formatCurrency } from '../utils';
 
 const EXAMPLE_COMMANDS = [
@@ -26,6 +27,8 @@ export default function VoiceBillingModal({
   const [lang, setLang] = useState('en-IN');
   const [speechSupported, setSpeechSupported] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [aiParsedState, setAiParsedState] = useState({ forTranscript: '', result: null });
+  const [aiBusy, setAiBusy] = useState(false);
   const recRef = useRef(null);
 
   useEffect(() => {
@@ -42,10 +45,39 @@ export default function VoiceBillingModal({
     }
   }, [open]);
 
-  const parsed = useMemo(
+  const offlineParsed = useMemo(
     () => parseVoiceTranscript(transcript, { products, clients, defaultGst }),
     [transcript, products, clients, defaultGst]
   );
+  const parsed = aiParsedState.forTranscript === transcript && aiParsedState.result
+    ? aiParsedState.result
+    : offlineParsed;
+
+  const handleAiSmartParse = async () => {
+    if (!transcript.trim()) return;
+    setErrorMsg('');
+    try {
+      setAiBusy(true);
+      const settings = readFreeAiSettings();
+      const res = await parseInvoiceWithFreeAi(transcript, {
+        products,
+        clients,
+        defaultGst,
+        settings,
+      });
+      if (res.source === 'free-ai') {
+        setAiParsedState({ forTranscript: transcript, result: res });
+      } else {
+        setErrorMsg(
+          res.aiError
+            ? `Instant offline parser active (${res.aiError}). Configure a free Groq/Gemini/OpenRouter key or Cloudflare Worker in Connect & Sync → $0 Cloudflare + Free AI.`
+            : 'Parsed with instant offline engine.'
+        );
+      }
+    } finally {
+      setAiBusy(false);
+    }
+  };
 
   if (!open) return null;
 
@@ -161,6 +193,16 @@ export default function VoiceBillingModal({
             <option value="hi-IN">🇮🇳 हिंदी (Hindi Voice)</option>
           </select>
 
+          <button
+            type="button"
+            className="btn btn-secondary"
+            disabled={!transcript.trim() || aiBusy}
+            onClick={handleAiSmartParse}
+            title="Parse complex Hinglish commands with Groq, Gemini, Gemma 4, Cloudflare AI, or OpenRouter Free LLMs"
+          >
+            <Sparkles size={15} /> {aiBusy ? 'AI Parsing…' : 'AI Smart Parse (Free LLM)'}
+          </button>
+
           {listening && (
             <span style={{ fontSize: '0.78rem', fontWeight: 600, color: '#dc2626', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
               <Volume2 size={15} /> Listening… speak items clearly
@@ -210,8 +252,13 @@ export default function VoiceBillingModal({
         {/* Live Parsed Preview */}
         {(parsed.clientName || parsed.items.length > 0) && (
           <div style={{ border: '1px solid var(--border)', borderRadius: 10, padding: '0.75rem 0.9rem', marginBottom: '1rem', background: 'var(--bg-secondary)' }}>
-            <div style={{ fontSize: '0.78rem', fontWeight: 700, marginBottom: '0.5rem', color: 'var(--primary)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+            <div style={{ fontSize: '0.78rem', fontWeight: 700, marginBottom: '0.5rem', color: 'var(--primary)', display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
               <CheckCircle2 size={15} /> Live Parsed Bill Preview ({parsed.items.length} item{parsed.items.length === 1 ? '' : 's'})
+              {parsed.source === 'free-ai' && (
+                <span style={{ fontSize: '0.68rem', padding: '1px 7px', borderRadius: 999, background: 'rgba(124,58,237,0.14)', color: '#7c3aed' }}>
+                  ✨ {String(parsed.provider || '').toUpperCase()} · {parsed.model}
+                </span>
+              )}
             </div>
 
             {parsed.clientName && (
