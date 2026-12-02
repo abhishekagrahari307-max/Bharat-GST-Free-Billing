@@ -19,9 +19,11 @@ import {
   ChevronUp,
   ChevronDown,
   Wifi,
+  Cloud,
 } from 'lucide-react';
 import PageHeader from './PageHeader';
 import EnterpriseAiHub from './EnterpriseAiHub';
+import CloudflareZeroCostHub from './CloudflareZeroCostHub';
 import {
   getAllBills,
   getAllPurchases,
@@ -32,6 +34,15 @@ import {
 } from '../store';
 
 export const NEW_FUNCTIONS_CATALOG = [
+  {
+    id: 'cloud0',
+    category: 'SYNC',
+    badge: '$0/mo Cloud + AI',
+    title: 'Cloudflare $0/mo Full-Stack + 24 Free AI Models',
+    subtitle: 'Cloudflare Pages, Workers, D1 SQL, R2 Storage व Groq / Gemini / Gemma 4 / OpenRouter Free AI',
+    icon: Cloud,
+    accent: '#f97316',
+  },
   {
     id: 'p2p',
     category: 'SYNC',
@@ -233,6 +244,12 @@ export function P2pSyncDedicatedView({
       desc: 'Shareable Offline Catalog + FIFO Settlement',
       Icon: ShoppingBag,
     },
+    {
+      id: 'cloud0',
+      label: '☁️ $0 Cloudflare + 24 Free AI',
+      desc: 'Pages + Workers + D1 SQL + R2 + Groq/Gemini/OpenRouter',
+      Icon: Cloud,
+    },
   ];
 
   return (
@@ -364,18 +381,29 @@ export function P2pSyncDedicatedView({
         </div>
       </div>
 
-      <EnterpriseAiHub
-        bills={bills}
-        purchases={purchases}
-        expenses={expenses}
-        products={products}
-        ownerProfile={ownerProfile}
-        activeSection={syncTab}
-        onSectionChange={setSyncTab}
-        hideTopPills
-        onBillsUpdated={reload}
-        onProductsUpdated={reload}
-      />
+      {syncTab === 'cloud0' ? (
+        <CloudflareZeroCostHub
+          bills={bills}
+          purchases={purchases}
+          expenses={expenses}
+          products={products}
+          ownerProfile={ownerProfile}
+          onDataRestored={reload}
+        />
+      ) : (
+        <EnterpriseAiHub
+          bills={bills}
+          purchases={purchases}
+          expenses={expenses}
+          products={products}
+          ownerProfile={ownerProfile}
+          activeSection={syncTab}
+          onSectionChange={setSyncTab}
+          hideTopPills
+          onBillsUpdated={reload}
+          onProductsUpdated={reload}
+        />
+      )}
     </div>
   );
 }
@@ -645,18 +673,29 @@ export function AllNewFunctionsHubView({
 
       {/* Live Interactive Module Workspace */}
       <div id="new-functions-live-workspace">
-        <EnterpriseAiHub
-          bills={bills}
-          purchases={purchases}
-          expenses={expenses}
-          products={products}
-          ownerProfile={ownerProfile}
-          activeSection={selectedFn}
-          onSectionChange={setSelectedFn}
-          hideTopPills
-          onBillsUpdated={reload}
-          onProductsUpdated={reload}
-        />
+        {selectedFn === 'cloud0' ? (
+          <CloudflareZeroCostHub
+            bills={bills}
+            purchases={purchases}
+            expenses={expenses}
+            products={products}
+            ownerProfile={ownerProfile}
+            onDataRestored={reload}
+          />
+        ) : (
+          <EnterpriseAiHub
+            bills={bills}
+            purchases={purchases}
+            expenses={expenses}
+            products={products}
+            ownerProfile={ownerProfile}
+            activeSection={selectedFn}
+            onSectionChange={setSelectedFn}
+            hideTopPills
+            onBillsUpdated={reload}
+            onProductsUpdated={reload}
+          />
+        )}
       </div>
     </div>
   );

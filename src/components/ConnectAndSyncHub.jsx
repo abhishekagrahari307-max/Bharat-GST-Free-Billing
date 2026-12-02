@@ -13,9 +13,11 @@ import {
   Cpu,
   Sparkles,
   ExternalLink,
+  Cloud,
 } from 'lucide-react';
 import PageHeader from './PageHeader';
 import EnterpriseAiHub from './EnterpriseAiHub';
+import CloudflareZeroCostHub from './CloudflareZeroCostHub';
 import {
   getAllBills,
   getAllPurchases,
@@ -428,6 +430,15 @@ export default function ConnectAndSyncHub({
             className={`segmented-tab${activeTab === 'HARDWARE' ? ' active' : ''}`}
           >
             <Cpu size={15} /> 4. Scale, POS &amp; Tally Import
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'CLOUD0'}
+            onClick={() => setActiveTab('CLOUD0')}
+            className={`segmented-tab${activeTab === 'CLOUD0' ? ' active' : ''}`}
+          >
+            <Cloud size={15} /> 5. $0 Cloudflare + Free AI
           </button>
         </div>
       </div>
@@ -851,6 +862,18 @@ export default function ConnectAndSyncHub({
           initialSection="hardware"
           onBillsUpdated={reloadData}
           onProductsUpdated={reloadData}
+        />
+      )}
+
+      {/* TAB 5: $0/MONTH CLOUDFLARE FULL-STACK + 24 FREE AI MODELS */}
+      {activeTab === 'CLOUD0' && (
+        <CloudflareZeroCostHub
+          bills={bills}
+          purchases={purchases}
+          expenses={expenses}
+          products={products}
+          ownerProfile={ownerProfile}
+          onDataRestored={reloadData}
         />
       )}
     </div>

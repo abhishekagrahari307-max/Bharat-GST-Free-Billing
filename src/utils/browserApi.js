@@ -284,7 +284,14 @@ function extractApiPath(input) {
   }
 }
 
-const BHARAT_CHANGELOG_MD = `## [5.5.5] - 2026-11-21
+const BHARAT_CHANGELOG_MD = `## [5.6.0] - 2026-11-21
+**$0/Month Full-Stack Cloudflare (Pages, Workers, D1 SQL, R2 Storage) + 25 Free-Tier AI Models Router & AI CA Munim.**
+
+### Added & Hardened
+- **$0/Month Cloudflare Full-Stack Edge Infrastructure (\`wrangler.toml\`, \`cloudflare/worker.js\`, \`cloudflare/d1-schema.sql\`, \`functions/api/[[path]].js\`, \`src/utils/cloudflareSyncClient.js\`)**: Ready-to-deploy 6-layer \`$0/mo\` architecture across GitHub + Cloudflare Pages + Workers (\`100k req/day\`) + D1 SQLite (\`5 GB\`, \`5M reads/day\`) + R2 Zero-Egress Backup Vault (\`10 GB\`) + Cloudflare DNS/SSL.
+- **25 Free-Tier AI Models Hub & Voice Billing Smart Parse (\`src/utils/freeAiModels.js\`, \`CloudflareZeroCostHub.jsx\`, \`VoiceBillingModal.jsx\`, \`ConnectAndSyncHub.jsx\`)**: Built-in router across Groq, Google Gemini (\`3.8/3.6/3.5/3.1/2.5 Flash & Flash-Lite\`), Gemma 4 (\`31B\` & \`26B A4B\`), Cloudflare Workers AI, and OpenRouter (\`:free\` — \`DeepSeek R1\`, \`Mistral Small 3.1\`, \`Qwen 3.8/2.5\`, \`NVIDIA Nemotron 3\`, \`GLM 4.7\`, \`GPT-OSS 120B/20B\`, \`QwQ 32B\`) with automatic fallback chaining and instant offline fallback.
+
+## [5.5.5] - 2026-11-21
 **Complete A-to-Z Statutory GST, NIC e-Way Bill, ITR-3/4, Sec 40A(3)/269ST Cash Shield, MSME Sec 43B(h), CA Double-Entry & Mandi License Print Suite.**
 
 ### Added & Hardened
