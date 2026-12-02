@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } from 'react';
 import { Home, FileText, Settings, Plus, Users, Package, BarChart3, Wallet, RefreshCw, Receipt, BookOpen, Moon, Sun, Download, X, ShoppingCart, ChevronDown, Building2, Pencil, HelpCircle, Search, Bell, Calculator, Menu, Heart, Banknote, LifeBuoy } from 'lucide-react';
 import { getAllProfilesWithHidden, saveProfile, getEnabledModules, getMenuOrder, getMenuHidden, getMenuDots, onMenuChanged, getAllBills, getAllProducts, getAllRecurring, getStockAlertSettings, runUpdateNow, getLockStatus, visibleProfiles, hasHiddenProfiles, openHiddenCompanies, hideCompaniesAgain, isOpenedHidden, exportAllData, getBackupsList, DATA_SAVED_EVENT } from './store';
-import { isModuleEnabled, localToday, DOCS_URL } from './utils';
+import { isModuleEnabled, localToday, DOCS_URL, docsLink } from './utils';
 import { APP_VERSION } from './utils/problemLog';
 import NotificationCenter from './components/NotificationCenter';
 import {
@@ -67,6 +67,7 @@ import ServerlessB2BStorefront from './components/ServerlessB2BStorefront';
 import WorkspaceModeToggle, { getSavedWorkspaceMode, SHOP_POS_ALLOWED_IDS } from './components/WorkspaceModeToggle';
 import OperationProgressBar from './components/OperationProgressBar';
 import HelpDeskAndReviewModal from './components/HelpDeskAndReviewModal';
+import InteractiveSpotlightTour from './components/InteractiveSpotlightTour';
 import SosHelpReviewButton from './components/SosHelpReviewButton';
 import { decodeServerlessCatalogLink } from './utils/autonomousMunimAnd43B';
 import { parseP2pParamsFromSearch } from './utils/webrtcP2pSync';
@@ -1967,7 +1968,14 @@ function App() {
           appVersion={`v${APP_VERSION}`}
           initialTab={helpDeskState.tab}
           prefilledErrorJob={helpDeskState.job}
-          onOpenGuide={openDocs}
+          onOpenGuide={(doc) => window.open(doc ? docsLink(doc) : DOCS_URL, '_blank', 'noopener,noreferrer')}
+          onNavigateRag={(hit) => {
+            setHelpDeskState({ open: false, tab: 'HELP', job: null });
+            if (hit.view === 'settings') openSettingsSection(hit.section || 'section-updates');
+            else if (hit.hubFn) { setCurrentView('newfeatures'); openHubModule(hit.hubFn); }
+            else if (hit.tab) openViewTab(hit.view, hit.tab);
+            else if (hit.view) setCurrentView(hit.view);
+          }}
           onOpenShortcuts={() => {
             setHelpDeskState({ open: false, tab: 'HELP', job: null });
             setShowShortcutsHelp(true);
@@ -1978,6 +1986,7 @@ function App() {
           onClose={() => setHelpDeskState({ open: false, tab: 'HELP', job: null })}
         />
       )}
+      <InteractiveSpotlightTour />
       <ToastContainer />
       <ConfirmModalContainer />
       <UpdateOverlay />

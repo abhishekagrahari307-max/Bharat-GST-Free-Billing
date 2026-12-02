@@ -10,7 +10,21 @@
 // NOTE: Keep free of ../store.js and ../components/* imports (Node test isolation).
 // ============================================================================
 
+import { fetchJsonBounded } from './networkAndQuotaGuard.js';
+
 export const CLOUDFLARE_SYNC_CONFIG_KEY = 'bharat_gst_cloudflare_sync_v1';
+
+async function boundedCloudRequest(url, init, fetchImpl, operation) {
+  const { response, data } = await fetchJsonBounded(url, init, {
+    timeoutMs: 25_000,
+    maxBytes: 32 * 1024 * 1024,
+    fetchImpl,
+  });
+  if (!response.ok || !data?.ok) {
+    throw new Error(data?.error || `${operation} failed (HTTP ${response.status})`);
+  }
+  return data;
+}
 
 export const CLOUDFLARE_FREE_STACK_LAYERS = [
   {
@@ -150,89 +164,60 @@ function resolveBase(cfg) {
 
 export async function checkCloudflareStackHealth(cfg = {}, fetchImpl = fetch) {
   const base = resolveBase(cfg);
-  const resp = await fetchImpl(`${base}/api/cloud/health`, {
+  return boundedCloudRequest(`${base}/api/cloud/health`, {
     method: 'GET',
     headers: buildHeaders(cfg),
-  });
-  const data = await resp.json().catch(() => ({}));
-  if (!resp.ok || !data?.ok) {
-    throw new Error(data?.error || `Cloudflare health check failed (HTTP ${resp.status})`);
-  }
-  return data;
+  }, fetchImpl, 'Cloudflare health check');
 }
 
 export async function initCloudflareD1Schema(cfg = {}, fetchImpl = fetch) {
   const base = resolveBase(cfg);
-  const resp = await fetchImpl(`${base}/api/cloud/init-db`, {
+  return boundedCloudRequest(`${base}/api/cloud/init-db`, {
     method: 'POST',
     headers: buildHeaders(cfg, { 'Content-Type': 'application/json' }),
-  });
-  const data = await resp.json().catch(() => ({}));
-  if (!resp.ok || !data?.ok) {
-    throw new Error(data?.error || `D1 table initialization failed (HTTP ${resp.status})`);
-  }
-  return data;
+  }, fetchImpl, 'D1 table initialization');
 }
 
 export async function pushWorkspaceToD1(snapshot, cfg = {}, fetchImpl = fetch) {
   const base = resolveBase(cfg);
-  const resp = await fetchImpl(`${base}/api/cloud/sync`, {
+  return boundedCloudRequest(`${base}/api/cloud/sync`, {
     method: 'POST',
     headers: buildHeaders(cfg, { 'Content-Type': 'application/json' }),
     body: JSON.stringify({
       tenantId: cfg?.tenantId || 'default-firm',
-      schemaVersion: '6.1.0',
+      schemaVersion: '6.2.0',
       snapshot,
     }),
-  });
-  const data = await resp.json().catch(() => ({}));
-  if (!resp.ok || !data?.ok) {
-    throw new Error(data?.error || `D1 sync push failed (HTTP ${resp.status})`);
-  }
-  return data;
+  }, fetchImpl, 'D1 sync push');
 }
 
 export async function pullWorkspaceFromD1(cfg = {}, fetchImpl = fetch) {
   const base = resolveBase(cfg);
   const tenant = encodeURIComponent(cfg?.tenantId || 'default-firm');
-  const resp = await fetchImpl(`${base}/api/cloud/sync?tenantId=${tenant}`, {
+  return boundedCloudRequest(`${base}/api/cloud/sync?tenantId=${tenant}`, {
     method: 'GET',
     headers: buildHeaders(cfg),
-  });
-  const data = await resp.json().catch(() => ({}));
-  if (!resp.ok || !data?.ok) {
-    throw new Error(data?.error || `D1 sync pull failed (HTTP ${resp.status})`);
-  }
-  return data;
+  }, fetchImpl, 'D1 sync pull');
 }
 
 export async function uploadBackupToR2(filename, content, cfg = {}, fetchImpl = fetch) {
   const base = resolveBase(cfg);
   const safeName = encodeURIComponent(String(filename || 'backup.json').replace(/[^a-zA-Z0-9._-]+/g, '_'));
   const body = typeof content === 'string' ? content : JSON.stringify(content);
-  const resp = await fetchImpl(`${base}/api/cloud/r2/${safeName}`, {
+  return boundedCloudRequest(`${base}/api/cloud/r2/${safeName}`, {
     method: 'PUT',
     headers: buildHeaders(cfg, { 'Content-Type': 'application/octet-stream' }),
     body,
-  });
-  const data = await resp.json().catch(() => ({}));
-  if (!resp.ok || !data?.ok) {
-    throw new Error(data?.error || `R2 upload failed (HTTP ${resp.status})`);
-  }
-  return data;
+  }, fetchImpl, 'R2 upload');
 }
 
 export async function listR2Backups(cfg = {}, fetchImpl = fetch) {
   const base = resolveBase(cfg);
   const tenant = encodeURIComponent(cfg?.tenantId || 'default-firm');
-  const resp = await fetchImpl(`${base}/api/cloud/r2-list?tenantId=${tenant}`, {
+  const data = await boundedCloudRequest(`${base}/api/cloud/r2-list?tenantId=${tenant}`, {
     method: 'GET',
     headers: buildHeaders(cfg),
-  });
-  const data = await resp.json().catch(() => ({}));
-  if (!resp.ok || !data?.ok) {
-    throw new Error(data?.error || `R2 list failed (HTTP ${resp.status})`);
-  }
+  }, fetchImpl, 'R2 list');
   return data.objects || [];
 }
 

@@ -105,6 +105,8 @@ export default [
   <li>open an invoice by its number or client;</li>
   <li>find a client by name or GSTIN, or a product by name or HSN, which opens their list;</li>
   <li>ask a question, such as <code>how do I add my logo</code>, <code>credit note</code> or <code>bill kaise banaye</code> (see below);</li>
+  <li>get an instant <b>Offline Munim</b> answer for GST, Income Tax and app-guide questions, with buttons to jump to the relevant screen;</li>
+  <li>start the <b>Interactive Guided Spotlight Tour</b> to learn the Dashboard and key tools;</li>
   <li>find a page of this guide by its title.</li>
 </ul>
 <ol class="steps">
@@ -121,6 +123,9 @@ export default [
   <tr><td>Click ${ui('Guide')} on its right, or press <kbd>Shift</kbd> + <kbd>Enter</kbd></td><td>Opens the part of this guide that explains it, in your browser. It needs the internet.</td></tr>
 </table></div>
 <p>If the screen it needs is switched off in <a href="settings.html#features">Settings, Features</a>, Features opens instead and a message says what to turn on. Results under <b>Help pages</b> are pages and sections of this guide; they open in your browser too.</p>
+<h3>Offline Munim &amp; Guided Tour</h3>
+<p>As you type a question, Quick search can show a grounded <b>Offline Munim</b> answer from the app's built-in GST/Income Tax rules and User Guide index; click a source chip to jump to that screen. No network call or AI API key is used. For a fuller answer with the source snippets, open <b>SOS Help → ASK MUNIM · Offline AI</b>. Its optional <b>Speak answer</b> switch uses your browser's speech voice; the Master Sound switch still applies. Tax answers are guidance, not a substitute for checking the current GST portal or your CA.</p>
+<p>To learn the layout, pick <b>Start Interactive Guided Spotlight Tour</b> in Quick search, or use <b>Guided Tour</b> on the Dashboard or SOS Help window. Move with <kbd>Back</kbd> / <kbd>Next</kbd> or the arrow keys, change English/Hinglish narration, and press <kbd>Esc</kbd> to exit.</p>
 <figure><img src="assets/img/app-palette.png" alt="Quick search finding a client and their invoices." loading="lazy"><figcaption>Quick search finding a client and their invoices.</figcaption></figure>
 </section>
 

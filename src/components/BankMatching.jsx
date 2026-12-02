@@ -21,6 +21,7 @@ import {
 } from '../utils/bankMatch';
 import { toast } from './Toast';
 import { confirmAction } from './ConfirmModal';
+import { checkDuplicateFileImport, recordFileImport, readFileContentSample } from '../utils/fileFingerprintGuard';
 import HelpButton from './HelpButton';
 import PageHeader from './PageHeader';
 import ComboInput from './ComboInput';
@@ -85,6 +86,17 @@ export default function BankMatching({ tabs }) {
 
   const handleFile = async (file) => {
     if (!file || busy) return;
+    const contentSample = await readFileContentSample(file);
+    const duplicate = checkDuplicateFileImport(file, { scope: 'bank-matching-statement', contentSample });
+    if (duplicate.isDuplicate) {
+      const proceed = await confirmAction({
+        title: 'Bank statement file already imported',
+        message: `${file.name} is in the recent import history. Try it again? Existing duplicate transaction lines are still skipped automatically.`,
+        confirmLabel: 'Try again',
+        tone: 'warning',
+      });
+      if (!proceed) return;
+    }
     setBusy(true);
     try {
       const sheets = await fileToSheets(file, 'bank');
@@ -110,6 +122,7 @@ export default function BankMatching({ tabs }) {
         added.push(statement);
       }
       setStatements((prev) => [...added, ...prev]);
+      recordFileImport(file, { scope: 'bank-matching-statement', contentSample, summary: `${fresh.length} transaction lines from ${parsed.bankName}` });
       setFilter('open');
       const skipped = incoming.length - fresh.length;
       toast(`${fresh.length} lines read (${parsed.bankName})${skipped ? `; ${skipped} already here, skipped` : ''}`, 'success', 5000);

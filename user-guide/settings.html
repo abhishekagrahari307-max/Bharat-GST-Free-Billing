@@ -80,7 +80,7 @@
         <p class="nav-heading">Help</p>
         <ul><li><a href="shortcuts.html">Getting around</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="terminal.html">Using the Terminal</a></li><li><a href="limitations.html">What it does not do</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="support.html">About &amp; Support</a></li></ul>
       </div>
-    <p class="sidebar-foot">Guide for version 6.1.0 · Created by Abhishek Agrahari</p>
+    <p class="sidebar-foot">Guide for version 6.2.0 · Created by Abhishek Agrahari</p>
   </nav>
   <div class="scrim" hidden></div>
   <main id="main" class="doc">
@@ -657,6 +657,7 @@
   <tr><th>Control</th><th>What it does</th></tr>
   <tr><td><span class="ui">App Sound (Master Switch)</span></td><td>Turns <b>ALL</b> app audio ON or OFF in one click — startup chime, welcome voice greeting, notification chimes, and voice assistant confirmation tones. When set to <b>OFF</b>, the entire app stays 100% silent.</td></tr>
   <tr><td><span class="ui">Startup Welcome Voice Greeting</span></td><td>Controls the spoken welcome greeting on app launch, with instant language choice between <b>English</b> and <b>Hinglish / हिंदी</b>.</td></tr>
+  <tr><td><span class="ui">Browser voice &amp; speech speed</span></td><td>Choose a live browser SpeechSynthesis voice (Indian / Hindi voices are highlighted when available) and speech speed (<code>0.85x</code>, <code>1.0x</code> or <code>1.15x</code>). Use <b>Preview selected voice</b> to listen. Voices are provided by your browser/device and may differ by platform.</td></tr>
   <tr><td><span class="ui">Notification Alert Chimes</span></td><td>Turns bell alert chimes ON or OFF independently while keeping voice billing active (synced with the 🔔 Notification Center settings tab).</td></tr>
   <tr><td><span class="ui">Test Sound</span></td><td>Plays a gentle preview chime and spoken greeting immediately so you can verify your counter speaker or phone volume.</td></tr>
 </table></div>
@@ -665,6 +666,7 @@
 <section id="updates">
 <h2><a class="anchor" href="#updates" aria-label="Link to this section">#</a>App &amp; updates (Remind Me Later &amp; Smart Automatic Update)</h2>
 <p>The <span class="ui">App & updates</span> tab manages this copy of the app, your <b>Remind Me Later</b> snooze timer, <b>Automatic Idle Updates</b>, and the buttons to restart, stop or remove it.</p>
+<p><b>Repair App Cache — Keeps All Bills &amp; Khata</b> clears browser asset caches and temporary navigation/session keys, then unregisters stale service workers. It does not clear invoices, clients, stock, GST books, IndexedDB, or the active invoice draft. After repair, reload to fetch fresh assets. A diagnostic summary shows what was refreshed.</p>
 <p>When a new version is released on Web/PWA or Desktop, a compact banner appears at the top of the workspace:</p>
 <ul>
   <li><b>Update Now</b>: Applies the update right away (on Desktop it saves a <code>pre-update-<i>date</i>.zip</code> backup first; on Web/PWA it activates the new Service Worker cleanly with zero data loss).</li>

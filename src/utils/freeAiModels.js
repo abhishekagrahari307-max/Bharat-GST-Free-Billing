@@ -9,6 +9,17 @@
 // ============================================================================
 
 import { parseVoiceTranscript } from './voiceBilling.js';
+import { fetchJsonBounded, getAiDailyQuotaStatus, recordAiQuotaUsage } from './networkAndQuotaGuard.js';
+
+async function requestAiJson(url, init, fetchImpl) {
+  const quota = getAiDailyQuotaStatus();
+  if (quota.exhausted) {
+    throw new Error(`Daily free AI allowance reached (${quota.used}/${quota.limit}). Try Ask Munim for an offline answer, or continue tomorrow.`);
+  }
+  const bodyText = typeof init?.body === 'string' ? init.body : '';
+  recordAiQuotaUsage({ estimatedTokens: Math.ceil(bodyText.length / 4) });
+  return fetchJsonBounded(url, init, { timeoutMs: 30_000, maxBytes: 4 * 1024 * 1024, fetchImpl });
+}
 
 export const FREE_AI_SETTINGS_KEY = 'bharat_gst_free_ai_config_v1';
 
@@ -340,12 +351,11 @@ async function callDirectProviderOnce({ provider, model, messages, apiKey, worke
   if (provider === 'cloudflare') {
     const base = String(workerBaseUrl || '').replace(/\/+$/, '');
     const endpoint = `${base}/api/ai/chat`;
-    const resp = await fetchImpl(endpoint, {
+    const { response: resp, data } = await requestAiJson(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ provider: 'cloudflare', model, messages, temperature, maxTokens }),
-    });
-    const data = await resp.json().catch(() => ({}));
+    }, fetchImpl);
     if (!resp.ok || data?.ok === false) {
       throw new Error(data?.error || `Cloudflare Worker AI HTTP ${resp.status}`);
     }
@@ -357,15 +367,14 @@ async function callDirectProviderOnce({ provider, model, messages, apiKey, worke
   }
 
   if (provider === 'groq') {
-    const resp = await fetchImpl('https://api.groq.com/openai/v1/chat/completions', {
+    const { response: resp, data } = await requestAiJson('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({ model, messages, temperature, max_tokens: maxTokens }),
-    });
-    const data = await resp.json().catch(() => ({}));
+    }, fetchImpl);
     if (!resp.ok) throw new Error(data?.error?.message || `Groq HTTP ${resp.status}`);
     return { provider: 'groq', model, text: stripReasoningTags(data?.choices?.[0]?.message?.content || '') };
   }
@@ -379,7 +388,7 @@ async function callDirectProviderOnce({ provider, model, messages, apiKey, worke
         parts: [{ text: String(m.content || '') }],
       }));
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const resp = await fetchImpl(url, {
+    const { response: resp, data } = await requestAiJson(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -387,23 +396,21 @@ async function callDirectProviderOnce({ provider, model, messages, apiKey, worke
         contents: contents.length ? contents : [{ role: 'user', parts: [{ text: 'Hello' }] }],
         generationConfig: { temperature, maxOutputTokens: maxTokens },
       }),
-    });
-    const data = await resp.json().catch(() => ({}));
+    }, fetchImpl);
     if (!resp.ok) throw new Error(data?.error?.message || `Gemini HTTP ${resp.status}`);
     const raw = (data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('');
     return { provider: 'gemini', model, text: stripReasoningTags(raw) };
   }
 
   if (provider === 'openrouter') {
-    const resp = await fetchImpl('https://openrouter.ai/api/v1/chat/completions', {
+    const { response: resp, data } = await requestAiJson('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({ model, messages, temperature, max_tokens: maxTokens }),
-    });
-    const data = await resp.json().catch(() => ({}));
+    }, fetchImpl);
     if (!resp.ok) throw new Error(data?.error?.message || `OpenRouter HTTP ${resp.status}`);
     return { provider: 'openrouter', model, text: stripReasoningTags(data?.choices?.[0]?.message?.content || '') };
   }
@@ -434,7 +441,7 @@ export async function invokeFreeAiChat({
 
   if (cfg.routeViaWorker && provider !== 'cloudflare') {
     const base = String(cfg.workerBaseUrl || '').replace(/\/+$/, '');
-    const resp = await fetchImpl(`${base}/api/ai/chat`, {
+    const { response: resp, data } = await requestAiJson(`${base}/api/ai/chat`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -448,8 +455,7 @@ export async function invokeFreeAiChat({
         temperature,
         maxTokens,
       }),
-    });
-    const data = await resp.json().catch(() => ({}));
+    }, fetchImpl);
     if (!resp.ok || data?.ok === false) {
       throw new Error(data?.error || `Worker AI proxy HTTP ${resp.status}`);
     }

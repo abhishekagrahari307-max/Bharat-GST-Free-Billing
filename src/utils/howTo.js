@@ -34,7 +34,7 @@ export const SECTION_LABELS = {
 };
 
 const ACTION_LABELS = {
-  'new-invoice': 'New Invoice', 'customise-menu': 'Customise menu', 'dark-mode': 'Dark mode', shortcuts: 'Keyboard shortcuts', 'toggle-sound': 'Toggle app sound',
+  'new-invoice': 'New Invoice', 'customise-menu': 'Customise menu', 'dark-mode': 'Dark mode', shortcuts: 'Keyboard shortcuts', 'toggle-sound': 'Toggle app sound', 'ask-munim': 'Ask Munim offline', 'start-tour': 'Interactive Guided Tour',
 };
 
 const S = (section, find, more) => ({ view: 'settings', section, ...(find ? { find } : {}), ...more });
@@ -139,6 +139,8 @@ export const HOW_TO = [
   { q: 'How do I pair my phone?', k: 'phone mobile tablet pair qr wifi android iphone', go: S('section-phone', 'Pair a phone or tablet'), doc: 'phone#pair', pop: true },
   { q: 'How do I keep the app offline?', k: 'offline mode internet privacy no internet', go: S('section-privacy'), doc: 'security#offline-mode' },
   { q: 'How do I turn app sound or voice greeting on or off?', k: 'sound off sound on mute unmute volume audio chime welcome voice awaz band chalu', go: S('section-sound'), doc: 'settings#sound' },
+  { q: 'How do I ask Munim a GST question offline?', k: 'ask munim offline assistant gst tax income tax answer rag help local no internet', go: { action: 'ask-munim' }, doc: 'shortcuts#command-palette' },
+  { q: 'How do I start the guided spotlight tour?', k: 'interactive guided tour onboarding spotlight walkthrough english hinglish', go: { action: 'start-tour' }, doc: 'shortcuts#command-palette' },
   { q: 'How do I snooze an update with Remind Me Later or auto-update?', k: 'remind me later snooze postpone automatic update schedule idle timer', go: S('section-updates'), doc: 'update#remind-later' },
   { q: 'How do I prepare GSTR-9 annual return or CMP-08?', k: 'gstr9 gstr 9 annual return cmp08 cmp 08 yearly notice shield', go: { view: 'filing', tab: 'gstr9' }, doc: 'gst-returns#gstr-9' },
   { q: 'How do I transfer stock between godowns or use FEFO expiry?', k: 'fefo godown warehouse branch stock transfer earliest expiry batch bom', go: { view: 'newfeatures', hubFn: 'supplychain' }, doc: 'new-functions#godown-fefo-bom' },

@@ -9,6 +9,7 @@ export default [
   body: `
 <div class="note tip"><strong>Open any function in 1 second with <kbd>Ctrl</kbd> + <kbd>K</kbd></strong>
 <p>Press <kbd>Ctrl</kbd> + <kbd>K</kbd> (or tap <b>Search</b> on mobile) and type English, Hindi, or Hinglish — for example <code>2b</code>, <code>gstr-9</code>, <code>kanta</code>, <code>godown</code>, <code>43b</code>, <code>rollover</code>, <code>sound</code>, or <code>remind later</code> — to jump straight into that exact module or inner tab.</p></div>
+<div class="note info"><strong>v6.2 tools</strong><p>Ask <b>Munim</b> for grounded offline GST, tax and User Guide answers from SOS Help or Ctrl+K. The <b>Guided Spotlight Tour</b> shows the main work areas in English or Hinglish. In Settings, the live browser voice picker, cache repair and import duplicate warnings are also available. These browser helpers work without another service; cloud AI remains subject to the displayed daily request limit.</p></div>
 
 <section id="overview">
 <h2>How Connect &amp; Sync and All New Functions Hub Work</h2>

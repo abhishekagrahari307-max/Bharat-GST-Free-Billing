@@ -575,6 +575,7 @@ export default [
   <tr><th>Control</th><th>What it does</th></tr>
   <tr><td>${ui('App Sound (Master Switch)')}</td><td>Turns <b>ALL</b> app audio ON or OFF in one click — startup chime, welcome voice greeting, notification chimes, and voice assistant confirmation tones. When set to <b>OFF</b>, the entire app stays 100% silent.</td></tr>
   <tr><td>${ui('Startup Welcome Voice Greeting')}</td><td>Controls the spoken welcome greeting on app launch, with instant language choice between <b>English</b> and <b>Hinglish / हिंदी</b>.</td></tr>
+  <tr><td>${ui('Browser voice &amp; speech speed')}</td><td>Choose a live browser SpeechSynthesis voice (Indian / Hindi voices are highlighted when available) and speech speed (<code>0.85x</code>, <code>1.0x</code> or <code>1.15x</code>). Use <b>Preview selected voice</b> to listen. Voices are provided by your browser/device and may differ by platform.</td></tr>
   <tr><td>${ui('Notification Alert Chimes')}</td><td>Turns bell alert chimes ON or OFF independently while keeping voice billing active (synced with the 🔔 Notification Center settings tab).</td></tr>
   <tr><td>${ui('Test Sound')}</td><td>Plays a gentle preview chime and spoken greeting immediately so you can verify your counter speaker or phone volume.</td></tr>
 </table></div>
@@ -583,6 +584,7 @@ export default [
 <section id="updates">
 <h2>App &amp; updates (Remind Me Later &amp; Smart Automatic Update)</h2>
 <p>The ${ui('App & updates')} tab manages this copy of the app, your <b>Remind Me Later</b> snooze timer, <b>Automatic Idle Updates</b>, and the buttons to restart, stop or remove it.</p>
+<p><b>Repair App Cache — Keeps All Bills &amp; Khata</b> clears browser asset caches and temporary navigation/session keys, then unregisters stale service workers. It does not clear invoices, clients, stock, GST books, IndexedDB, or the active invoice draft. After repair, reload to fetch fresh assets. A diagnostic summary shows what was refreshed.</p>
 <p>When a new version is released on Web/PWA or Desktop, a compact banner appears at the top of the workspace:</p>
 <ul>
   <li><b>Update Now</b>: Applies the update right away (on Desktop it saves a <code>pre-update-<i>date</i>.zip</code> backup first; on Web/PWA it activates the new Service Worker cleanly with zero data loss).</li>

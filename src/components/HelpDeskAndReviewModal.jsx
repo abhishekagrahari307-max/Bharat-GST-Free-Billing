@@ -16,6 +16,8 @@ import {
   Sparkles,
   CheckCircle2,
   Rocket,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import HelpDictionaryPanel from './HelpDictionaryPanel';
 import {
@@ -42,6 +44,10 @@ import {
 import { saveProduct, saveClient, saveBill, savePurchase, triggerBackup } from '../store';
 import { confirmAction } from './ConfirmModal';
 import { toast } from './Toast';
+import HELP_INDEX from '../utils/helpIndex.json';
+import { queryOfflineMunimRag } from '../utils/lexicalRagEngine';
+import { isAppSoundEnabled, speakAppText, stopAllAppAudio } from '../utils/welcomeSound';
+import { startInteractiveGuidedTour } from '../utils/guidedTour';
 
 const REPO_URL = 'https://github.com/abhishekagrahari307-max/Bharat-GST-Free-Billing';
 
@@ -84,7 +90,7 @@ const INPUT_STYLE = {
 };
 
 export default function HelpDeskAndReviewModal({
-  appVersion = 'v6.1.0',
+  appVersion = 'v6.2.0',
   initialTab = 'HELP', // 'HELP' | 'DICTIONARY' | 'ERROR' | 'REVIEW' | 'TOOLS'
   prefilledErrorJob = null,
   recentSafeErrors = [],
@@ -93,6 +99,7 @@ export default function HelpDeskAndReviewModal({
   onStaffLockChanged,
   onOpenGuide,
   onOpenShortcuts,
+  onNavigateRag,
   onClose,
 }) {
   const [activeTab, setActiveTab] = useState(
@@ -127,6 +134,12 @@ export default function HelpDeskAndReviewModal({
   const [pinInput, setPinInput] = useState('');
   const [seedingDemo, setSeedingDemo] = useState(false);
   const [bridgeCfg, setBridgeCfg] = useState(() => getFeedbackBridgeConfig());
+  const [munimQuery, setMunimQuery] = useState('');
+  const [munimSpeak, setMunimSpeak] = useState(false);
+  const munimResult = useMemo(
+    () => queryOfflineMunimRag(munimQuery, { helpIndexEntries: HELP_INDEX, limit: 4 }),
+    [munimQuery]
+  );
 
   const combinedSafeErrors = useMemo(() => {
     if (Array.isArray(recentSafeErrors) && recentSafeErrors.length > 0) {
@@ -467,6 +480,7 @@ export default function HelpDeskAndReviewModal({
         <div style={{ display: 'flex', gap: '0.4rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
           {[
             { id: 'HELP', label: 'त्वरित समाधान (FAQ)', Icon: HelpCircle },
+            { id: 'MUNIM', label: 'ASK MUNIM · Offline AI', Icon: Sparkles },
             { id: 'DICTIONARY', label: 'शब्दकोश (Dictionary)', Icon: BookOpen },
             { id: 'ERROR', label: 'एरर रिपोर्ट करें', Icon: Bug },
             { id: 'REVIEW', label: 'रेटिंग व रिव्यू', Icon: Star },
@@ -500,6 +514,9 @@ export default function HelpDeskAndReviewModal({
               </button>
             );
           })}
+          <button type="button" onClick={startInteractiveGuidedTour} className="btn btn-secondary btn-sm" style={{ fontSize: '0.76rem' }}>
+            <Rocket size={14} /> Guided tour
+          </button>
         </div>
 
         {/* Confirmation Banner after Zero-Login Submit */}
@@ -551,6 +568,67 @@ export default function HelpDeskAndReviewModal({
               </div>
             ))}
           </div>
+        )}
+
+        {/* TAB: ZERO-COST OFFLINE LEXICAL RAG ASSISTANT */}
+        {activeTab === 'MUNIM' && (
+          <section aria-label="Ask Munim offline assistant" style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+            <div style={{ padding: '0.75rem 0.85rem', borderRadius: 10, background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1e3a8a', fontSize: '0.79rem' }}>
+              <strong>Works offline · No API key · No question leaves this device.</strong> Ask in English, Hindi, or Hinglish about GST, Income Tax, app workflows, and the User Guide.
+            </div>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (munimSpeak && isAppSoundEnabled()) speakAppText(munimResult.answer, { langHint: /[\u0900-\u097f]/.test(munimResult.answer) ? 'hinglish' : 'en' });
+              }}
+              style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}
+            >
+              <input
+                value={munimQuery}
+                onChange={(event) => setMunimQuery(event.target.value)}
+                placeholder="Example: GSTR-2B mein ITC kaise claim karun?"
+                aria-label="Ask Munim a GST or app question"
+                style={{ ...INPUT_STYLE, flex: '1 1 260px' }}
+              />
+              <button className="btn btn-primary btn-sm" type="submit" disabled={!munimQuery.trim()}>Ask Munim</button>
+              <label style={{ display: 'inline-flex', gap: '0.35rem', alignItems: 'center', fontSize: '0.75rem', padding: '0 0.25rem' }}>
+                <input type="checkbox" checked={munimSpeak} onChange={(event) => {
+                  setMunimSpeak(event.target.checked);
+                  if (!event.target.checked) stopAllAppAudio();
+                }} />
+                {munimSpeak ? <Volume2 size={14} /> : <VolumeX size={14} />} Speak answer
+              </label>
+            </form>
+            {munimQuery.trim() ? (
+              <>
+                <div style={{ padding: '0.85rem', borderRadius: 10, background: '#f8fafc', border: '1px solid #e2e8f0', color: '#0f172a', lineHeight: 1.55, fontSize: '0.83rem' }}>
+                  <strong style={{ display: 'block', marginBottom: '0.35rem' }}>Munim’s offline answer</strong>
+                  {munimResult.answer}
+                  <div style={{ marginTop: '0.4rem', fontSize: '0.69rem', color: '#64748b' }}>Local lookup · {munimResult.responseTimeMs} ms · Sources shown below</div>
+                </div>
+                {munimResult.sources.map((hit) => (
+                  <article key={hit.id} style={{ padding: '0.7rem 0.8rem', border: '1px solid #e2e8f0', borderRadius: 9, background: '#fff' }}>
+                    <strong style={{ fontSize: '0.82rem', color: '#0f172a' }}>{hit.title}</strong>
+                    <p style={{ margin: '0.25rem 0 0.55rem', fontSize: '0.76rem', lineHeight: 1.45, color: '#334155' }}>{hit.content}</p>
+                    <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                      {(hit.view || hit.hubFn || hit.section) && typeof onNavigateRag === 'function' && (
+                        <button type="button" className="btn btn-secondary btn-sm" onClick={() => { onNavigateRag(hit); onClose?.(); }}>
+                          Open in app →
+                        </button>
+                      )}
+                      {hit.doc && typeof onOpenGuide === 'function' && (
+                        <button type="button" className="btn btn-secondary btn-sm" onClick={() => onOpenGuide(hit.doc)}>
+                          <ExternalLink size={12} /> Read guide
+                        </button>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </>
+            ) : (
+              <p style={{ margin: 0, color: '#64748b', fontSize: '0.78rem' }}>Try “GSTR-1 due date”, “Section 43B(h)”, “stock kaise transfer karein?”, or “sound settings”.</p>
+            )}
+          </section>
         )}
 
         {/* TAB 2: HINGLISH GST & BUSINESS DICTIONARY */}

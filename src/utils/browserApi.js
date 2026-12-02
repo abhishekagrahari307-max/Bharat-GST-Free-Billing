@@ -22,7 +22,7 @@ import {
   checkRoleApiPermission,
 } from './localLock.js';
 
-const APP_VERSION = '6.1.0';
+const APP_VERSION = '6.2.0';
 const DB_NAME = 'bharat_gst_free_billing_db';
 const DB_STORE = 'state';
 const DB_KEY = 'books_v1';

@@ -5,6 +5,25 @@ Bharat GST Free Billing follows a **Daily Continuous Release & Safe Auto-Update*
 
 ---
 
+## [6.2.0] - 2026-11-21
+
+**Offline Munim, Reactive Browser Voices, Protected Cache Repair, Duplicate Import Guard, Interactive Spotlight Tour & Bounded AI/Cloud Networking (`v6.2.0`).**
+
+### Added, Audited & Fixed
+- **Live Browser Voice Picker & Speed (`useBrowserVoices.js`, `welcomeSound.js`, `AppearanceSettings.jsx`)**: Reactively refreshes the browser voice catalog on `voiceschanged`, highlights Indian/Hindi voices, persists a selected voice, offers 0.85x / 1.0x / 1.15x speed and a preview, and retains the studio voice recordings.
+- **Safe App Cache Repair (`safeCacheRepair.js`, `AppSettings.jsx`)**: Adds an explicit repair workflow in Settings → App & updates. It clears browser asset caches and stale service-worker registrations plus temporary keys while preserving IndexedDB, durable GST books and the current `gst_invoiceDraft`; it shows a diagnostic summary.
+- **Duplicate File Fingerprint Guard (`fileFingerprintGuard.js`, GST Returns, Income Tax, Bank Matching, All New Functions)**: Warns before re-importing matching GSTR-2B, AIS/26AS, bank statement, Tally XML or Vyapar/Excel files; file metadata plus a bounded head/tail content digest detects renamed copies. User can deliberately proceed after confirmation.
+- **Offline Lexical RAG Munim (`lexicalRagEngine.js`, Help Desk, QuickSearch)**: Indexes built-in GST/tax rules, `HOW_TO`, and User Guide sections in memory. SOS Help offers source-grounded answers and optional browser speech; Ctrl+K shows instant answers and buttons to jump to relevant app sections without a network request.
+- **Interactive Guided Spotlight Tour (`InteractiveSpotlightTour.jsx`, Dashboard, Help Desk, QuickSearch, App)**: Adds a keyboard-operable five-step guided tour, English/Hinglish narration, live spotlights, progress, and escape-to-close.
+- **Bounded AI & Cloud Networking (`networkAndQuotaGuard.js`, `freeAiModels.js`, `cloudflareSyncClient.js`, `CloudflareZeroCostHub.jsx`)**: Enforces HTTP/HTTPS request protocols, abortable timeouts through response-body reads, a 4 MiB AI response bound, a bounded Cloud sync response size, and a visible local daily AI request allowance with graceful offline Munim fallback guidance.
+- **GSTR-1 GSTIN Validator (`Gstr1ExportAndValidator.jsx`, `GSTReturns.jsx`)**: Adds a reusable offline GSTIN checksum validator and export launcher while continuing to use the application's existing GSTN-compatible GSTR-1 JSON builder.
+- **User Guide (`docs-site/pages/setup.mjs`, `help.mjs`, `new-functions.mjs`, `src/utils/howTo.js`)**: Documents browser voice controls, safe cache repair, Offline Munim, QuickSearch answers, and the Guided Tour.
+
+### How to update
+**Current version:** 6.1.0  →  **New version:** 6.2.0
+
+---
+
 ## [6.1.0] - 2026-11-21
 
 **Master Sound ON/OFF Control, Remind-Me-Later + Timed Idle Auto-Update, Complete User Guide for All 15 Pro Functions & Tabs, and Full v6.0.2 Audit Resolution (`v6.1.0`).**

@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { getAiDailyQuotaStatus } from '../utils/networkAndQuotaGuard';
 import {
   Cloud,
   Sparkles,
@@ -68,6 +69,7 @@ export default function CloudflareZeroCostHub({
   const [question, setQuestion] = useState(SAMPLE_AI_PROMPTS[0]);
   const [aiReply, setAiReply] = useState(null);
   const [aiBusy, setAiBusy] = useState(false);
+  const [aiQuota, setAiQuota] = useState(() => getAiDailyQuotaStatus());
 
   const providerModels = useMemo(
     () => getModelsByProvider(aiCfg.provider),
@@ -215,6 +217,7 @@ export default function CloudflareZeroCostHub({
     } catch (err) {
       toast(err.message || 'Free AI request failed', 'error');
     } finally {
+      setAiQuota(getAiDailyQuotaStatus());
       setAiBusy(false);
     }
   };
@@ -513,6 +516,13 @@ export default function CloudflareZeroCostHub({
 
         {/* Live AI CA Munim Test Chat */}
         <div style={{ padding: '0.85rem', borderRadius: 10, background: 'var(--bg-secondary)', border: '1px solid var(--border)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.4rem', marginBottom: '0.5rem', fontSize: '0.74rem' }}>
+            <span><ShieldCheck size={13} style={{ verticalAlign: '-2px', color: '#059669' }} /> Daily free AI safety limit</span>
+            <strong>{aiQuota.used} / {aiQuota.limit} requests · {aiQuota.remaining} remaining today</strong>
+          </div>
+          <div style={{ height: 5, borderRadius: 99, background: 'var(--border)', overflow: 'hidden', marginBottom: '0.65rem' }}>
+            <div style={{ height: '100%', width: `${Math.min(100, (aiQuota.used / Math.max(1, aiQuota.limit)) * 100)}%`, background: aiQuota.exhausted ? '#dc2626' : '#7c3aed' }} />
+          </div>
           <div style={{ fontSize: '0.8rem', fontWeight: 700, marginBottom: '0.45rem' }}>
             Ask Bharat AI CA Munim (GST, ITR-3/4, Sec 40A(3), Sec 269ST, MSME 43B(h) &amp; HSN)
           </div>
@@ -545,8 +555,8 @@ export default function CloudflareZeroCostHub({
               onChange={(e) => setQuestion(e.target.value)}
               placeholder="Ask any GST, e-Way Bill, ITR or accounting question…"
             />
-            <button type="button" className="btn btn-primary" onClick={handleAskAi} disabled={aiBusy}>
-              <Send size={14} /> {aiBusy ? 'Thinking…' : 'Ask Free AI'}
+            <button type="button" className="btn btn-primary" onClick={handleAskAi} disabled={aiBusy || aiQuota.exhausted} title={aiQuota.exhausted ? 'Daily AI allowance used. Try Ask Munim offline or return tomorrow.' : ''}>
+              <Send size={14} /> {aiBusy ? 'Thinking…' : aiQuota.exhausted ? 'Daily limit reached' : 'Ask Free AI'}
             </button>
           </div>
           {aiReply && (
