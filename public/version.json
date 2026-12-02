@@ -1,6 +1,6 @@
 {
-  "version": "6.0.1",
-  "tag": "v6.0.1",
+  "version": "6.0.2",
+  "tag": "v6.0.2",
   "codename": "Professional Business OS",
   "channel": "daily",
   "autoUpdate": true,
@@ -8,5 +8,5 @@
   "releasedAt": "2026-11-21",
   "mirrorUrl": "https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/",
   "minSupportedSchema": 1,
-  "buildTime": "2026-12-02T08:04:12.722Z"
+  "buildTime": "2026-12-02T08:29:24.589Z"
 }

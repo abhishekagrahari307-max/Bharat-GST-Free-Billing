@@ -1,11 +1,11 @@
-# Bharat GST Free Billing (v6.0.1 — Professional Business OS)
+# Bharat GST Free Billing (v6.0.2 — Professional Business OS)
 
 > 100% Free, Open-Source (MIT), Serverless Browser-Native Commercial SaaS & POS Business OS: Express POS Counter (Walk-in Cash, Indian Note Change Calculator & Live Dynamic UPI QR) + Khata & Stock Valuation Command Strips + Glass Sticky Command Bar + Dedicated Connect & Sync Hub (5G Mobile ↔ Laptop Sync + WhatsApp B2B Storefront + PC Folder Mirror) + All New Functions Hub + 4-Pillar Segmented Reports + Year-End 31-March FY Rollover + CA Multi-Client `.bharatca` Hub + GSTR-2B ITC Action Sheet + SOS Zero-Login Direct Support. Created & maintained by Abhishek Agrahari.
 
 - Live Application (Instant Offline PWA & Web): https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/
 - Complete Self-Hosted Documentation (35 Pages): https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/
 - Public Open-Source Repository & Multi-OS Releases (MIT License): https://github.com/abhishekagrahari307-max/Bharat-GST-Free-Billing
-- Latest Release: v6.0.1 (2026-11-21) — Professional Business OS: Single-Source Version Sync, Verified GST/UTGST/GSTR-1/2B/3B Engine, Double-Entry Reversals, External SHA-256 Audit Anchor, Hinglish Voice Billing & $0/Month Cloud Sync
+- Latest Release: v6.0.2 (2026-11-21) — Professional Business OS: Single-Source Version Sync, Verified GST/UTGST/GSTR-1/2B/3B Engine, Double-Entry Reversals, External SHA-256 Audit Anchor, Hinglish Voice Billing & $0/Month Cloud Sync
 
 ---
 
@@ -22,7 +22,7 @@
 
 ---
 
-## 0. Full Double-Entry Accounting, SHA-256 Audit Trail & CA Desk (`v6.0.1`)
+## 0. Full Double-Entry Accounting, SHA-256 Audit Trail & CA Desk (`v6.0.2`)
 
 - **Automatic Double-Entry Ledger Engine (`src/utils/doubleEntry.js` + `src/components/AccountingDesk.jsx`)**: Every Sales Invoice, Credit Note, Purchase Bill, Debit Note, and Expense automatically generates mathematically balanced Debit & Credit postings (`Debit === Credit` to ₹0.00).
 - **Tally-Style `F4–F7` Vouchers**: Keyboard-driven **`F4 Contra`** (Cash ↔ Bank), **`F5 Payment`**, **`F6 Receipt`** (Owner Capital, Loans, Misc), and **`F7 Journal Vouchers (JV)`** (Depreciation, Opening Balances, Provisions, GST Set-off).
@@ -35,7 +35,7 @@
 
 ## 1. Hybrid Tri-Mode Architecture & Hard-Drive Data Safety
 
-Unlike ordinary browser-only SPAs or desktop-only localhost apps, **Bharat GST Free Billing v6.0.1** combines BOTH worlds in one unified codebase:
+Unlike ordinary browser-only SPAs or desktop-only localhost apps, **Bharat GST Free Billing v6.0.2** combines BOTH worlds in one unified codebase:
 
 1. **Mode 1 — Zero-Install Cross-Platform Offline PWA (`browserApi.js` + Workbox Service Worker)**:
    - Runs directly on Android, iOS, Windows, macOS, Linux, and Chromebook with zero `.exe` or Node.js installation required.

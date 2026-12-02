@@ -339,13 +339,23 @@ export default function CloudflareZeroCostHub({
             />
           </div>
           <div>
-            <label className="form-label">Tenant / Firm Slug (D1 Partition)</label>
+            <label className="form-label">Tenant / Firm Slug (Protected Partition)</label>
             <input
               type="text"
               className="form-input"
-              placeholder="abhinav-grain-store"
+              placeholder="firm-9a4e1c82b07f"
               value={cfCfg.tenantId}
               onChange={(e) => updateCfCfg({ tenantId: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className="form-label">Tenant Ownership Secret (`X-Tenant-Secret`)</label>
+            <input
+              type="password"
+              className="form-input"
+              placeholder="Auto-generated 256-bit firm lock"
+              value={cfCfg.tenantSecret || ''}
+              onChange={(e) => updateCfCfg({ tenantSecret: e.target.value })}
             />
           </div>
           <div>
@@ -353,7 +363,7 @@ export default function CloudflareZeroCostHub({
             <input
               type="password"
               className="form-input"
-              placeholder="Optional secret token"
+              placeholder="Optional master token"
               value={cfCfg.bearerToken}
               onChange={(e) => updateCfCfg({ bearerToken: e.target.value })}
             />

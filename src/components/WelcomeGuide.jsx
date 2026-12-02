@@ -188,14 +188,26 @@ export default function WelcomeGuide({ onComplete }) {
               second window after this one); the feature cards made way for it. */}
           {step === 0 && (
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', marginBottom: '0.6rem' }}>
-                <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'linear-gradient(135deg, #1e40af, #2563eb)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: '#fff', fontWeight: 800, fontSize: '1.4rem' }}>
-                  B
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.85rem', marginBottom: '0.6rem', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+                  <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'linear-gradient(135deg, #1e40af, #2563eb)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: '#fff', fontWeight: 800, fontSize: '1.4rem' }}>
+                    B
+                  </div>
+                  <div>
+                    <h1 style={{ fontSize: 'clamp(1.25rem, 4vw, 1.6rem)', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>Welcome to Bharat GST Free Billing <HelpButton title="Welcome" doc="first-run#welcome" size={16} /></h1>
+                    <div style={{ fontSize: '0.74rem', fontWeight: 600, color: 'var(--primary)', marginTop: '0.15rem' }}>Created by Abhishek Agrahari</div>
+                  </div>
                 </div>
-                <div>
-                  <h1 style={{ fontSize: 'clamp(1.25rem, 4vw, 1.6rem)', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>Welcome to Bharat GST Free Billing <HelpButton title="Welcome" doc="first-run#welcome" size={16} /></h1>
-                  <div style={{ fontSize: '0.74rem', fontWeight: 600, color: 'var(--primary)', marginTop: '0.15rem' }}>Created by Abhishek Agrahari</div>
-                </div>
+                <a
+                  href="./user-guide/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-secondary"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.4rem 0.8rem', fontSize: '0.8rem', fontWeight: 600, textDecoration: 'none' }}
+                  title="Open Complete Step-by-Step User Guide & Documentation"
+                >
+                  📖 User Guide
+                </a>
               </div>
               <p style={{ color: 'var(--text-secondary)', margin: '0 0 1rem', lineHeight: 1.5, fontSize: '0.9rem' }}>
                 100% Free GST billing &amp; invoicing for Indian businesses. Two minutes of setup and you can create your first GST bill.
