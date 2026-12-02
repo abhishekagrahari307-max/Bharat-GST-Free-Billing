@@ -13,6 +13,7 @@ import {
 import {
   CLOUDFLARE_FREE_STACK_LAYERS,
   checkCloudflareStackHealth,
+  initCloudflareD1Schema,
   pushWorkspaceToD1,
   pullWorkspaceFromD1,
   uploadBackupToR2,
@@ -24,6 +25,8 @@ console.log('=== Running Cloudflare $0/Month Full-Stack & 24+ Free AI Models Tes
 
 // 1. Infrastructure & Guide Files Verification
 assert.ok(existsSync('wrangler.toml'), 'wrangler.toml must exist');
+assert.ok(existsSync('.node-version'), '.node-version must exist so Cloudflare builds run Node 22 LTS');
+assert.ok(readFileSync('wrangler.toml', 'utf8').includes('run_worker_first'), 'wrangler.toml must route /api/* to Worker first');
 assert.ok(existsSync('cloudflare/d1-schema.sql'), 'cloudflare/d1-schema.sql must exist');
 assert.ok(existsSync('cloudflare/worker.js'), 'cloudflare/worker.js must exist');
 assert.ok(existsSync('functions/api/[[path]].js'), 'Cloudflare Pages Function adapter must exist');
@@ -257,6 +260,11 @@ for (const p of FREE_AI_PROVIDERS) {
     mockEnv
   );
   assert.equal(unauthRes.status, 401);
+
+  // 6b-2. 1-Click browser D1 table initialization
+  const initRes = await initCloudflareD1Schema(cfg, workerFetch);
+  assert.equal(initRes.ok, true);
+  assert.equal(initRes.tables.length, 5);
 
   // 6c. Push & Pull workspace snapshot via D1
   const sampleWorkspace = {

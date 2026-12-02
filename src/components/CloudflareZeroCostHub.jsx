@@ -28,6 +28,7 @@ import {
   readCloudflareSyncConfig,
   saveCloudflareSyncConfig,
   checkCloudflareStackHealth,
+  initCloudflareD1Schema,
   pushWorkspaceToD1,
   pullWorkspaceFromD1,
   uploadBackupToR2,
@@ -127,6 +128,18 @@ export default function CloudflareZeroCostHub({
     } catch (err) {
       setHealth({ ok: false, error: err.message });
       toast(err.message || 'Could not reach Cloudflare Worker', 'warning');
+    } finally {
+      setBusyAction('');
+    }
+  };
+
+  const handleInitD1 = async () => {
+    try {
+      setBusyAction('init-d1');
+      const res = await initCloudflareD1Schema(cfCfg);
+      toast(`D1 tables initialized (${res.tables?.length || 5} tables ready)!`, 'success');
+    } catch (err) {
+      toast(err.message || 'Could not initialize D1 tables', 'error');
     } finally {
       setBusyAction('');
     }
@@ -350,6 +363,9 @@ export default function CloudflareZeroCostHub({
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.55rem', alignItems: 'center' }}>
           <button type="button" className="btn btn-secondary" onClick={handleCheckHealth} disabled={!!busyAction}>
             <RefreshCw size={14} /> {busyAction === 'health' ? 'Checking…' : 'Check Edge Health'}
+          </button>
+          <button type="button" className="btn btn-secondary" onClick={handleInitD1} disabled={!!busyAction}>
+            <Database size={14} /> {busyAction === 'init-d1' ? 'Creating Tables…' : '1-Click Init D1 Tables'}
           </button>
           <button type="button" className="btn btn-primary" onClick={handlePushD1} disabled={!!busyAction}>
             <Upload size={14} /> {busyAction === 'push-d1' ? 'Syncing…' : 'Push Books → Cloudflare D1'}
