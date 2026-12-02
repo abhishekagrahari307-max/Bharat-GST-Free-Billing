@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import workerDefault, { handleApiRequest } from '../cloudflare/worker.js';
 import { onRequest as pagesFunctionHandler } from '../functions/api/[[path]].js';
+import { handleVercelApi } from '../api/index.js';
 import {
   FREE_AI_PROVIDERS,
   FREE_AI_MODELS,
@@ -308,6 +309,57 @@ for (const p of FREE_AI_PROVIDERS) {
   });
   assert.equal(aiChatViaPages.provider, 'cloudflare');
   assert.ok(aiChatViaPages.text.includes('Workers AI edge response'));
+
+  // 6f. Vercel + Supabase Serverless Gateway Health & Sync Test
+  const sbMem = new Map();
+  const mockVercelRes = () => {
+    const out = { statusCode: 200, headers: {}, body: '' };
+    return {
+      out,
+      setHeader(k, v) { out.headers[k] = v; },
+      get statusCode() { return out.statusCode; },
+      set statusCode(v) { out.statusCode = v; },
+      end(chunk = '') { out.body = Buffer.isBuffer(chunk) ? chunk.toString('utf8') : String(chunk); },
+    };
+  };
+  const mockSupabaseFetch = async (url, init = {}) => {
+    if (url.includes('/rest/v1/sync_snapshots') && (!init.method || init.method === 'GET')) {
+      const val = sbMem.get('snap');
+      return new Response(JSON.stringify(val ? [val] : []), { status: 200 });
+    }
+    if (url.includes('/rest/v1/sync_snapshots') && init.method === 'POST') {
+      const arr = JSON.parse(init.body);
+      sbMem.set('snap', arr[0]);
+      return new Response('', { status: 201 });
+    }
+    return new Response('[]', { status: 200 });
+  };
+  const vEnv = { SUPABASE_URL: 'https://test.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'srv-key' };
+
+  const hRes = mockVercelRes();
+  await handleVercelApi({ method: 'GET', url: '/api/index.js?__path=/api/cloud/health', headers: {} }, hRes, { env: vEnv, fetchImpl: mockSupabaseFetch });
+  assert.equal(JSON.parse(hRes.out.body).bindings.d1Database, true);
+
+  const pRes = mockVercelRes();
+  await handleVercelApi(
+    {
+      method: 'POST',
+      url: '/api/index.js?__path=/api/cloud/sync',
+      headers: { 'x-tenant-id': 'lucknow-firm' },
+      body: JSON.stringify({ tenantId: 'lucknow-firm', snapshot: sampleWorkspace }),
+    },
+    pRes,
+    { env: vEnv, fetchImpl: mockSupabaseFetch }
+  );
+  assert.equal(JSON.parse(pRes.out.body).invoiceCount, 1);
+
+  const gRes = mockVercelRes();
+  await handleVercelApi(
+    { method: 'GET', url: '/api/index.js?__path=/api/cloud/sync&tenantId=lucknow-firm', headers: {} },
+    gRes,
+    { env: vEnv, fetchImpl: mockSupabaseFetch }
+  );
+  assert.equal(JSON.parse(gRes.out.body).snapshot.bills[0].invoiceNumber, 'INV-001');
 }
 
 console.log('✅ All Cloudflare $0/Month Full-Stack & 24+ Free AI Model assertions PASSED!');
