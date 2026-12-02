@@ -14,6 +14,8 @@ import { computeInventoryValuation } from '../utils/doubleEntry';
 import { getPrintSettings } from '../utils/printSettings';
 import HelpButton from './HelpButton';
 import PageHeader from './PageHeader';
+import { confirmAction } from './ConfirmModal';
+import { checkDuplicateFileImport, recordFileImport, readFileContentSample } from '../utils/fileFingerprintGuard';
 
 // v1.10.31 — Parse the user's chosen PDF accent (hex like "#1e40af") into
 // a [r, g, b] tuple for jsPDF's setFillColor / setDrawColor. Falls back to
@@ -871,6 +873,17 @@ function BankImportTab({ bankImport, setBankImport, onCommit }) {
 
   const handleFile = async (file) => {
     if (!file) return;
+    const contentSample = await readFileContentSample(file);
+    const duplicate = checkDuplicateFileImport(file, { scope: 'income-tax-bank-csv', contentSample });
+    if (duplicate.isDuplicate) {
+      const proceed = await confirmAction({
+        title: 'This bank CSV was already selected',
+        message: `${file.name} is in the recent import history. Parse it again? Existing transactions are not saved until you confirm the import.`,
+        confirmLabel: 'Parse again',
+        tone: 'warning',
+      });
+      if (!proceed) return;
+    }
     try {
       const text = await file.text();
       const parsed = parseBankStatement(text);
@@ -879,6 +892,7 @@ function BankImportTab({ bankImport, setBankImport, onCommit }) {
         return;
       }
       setBankImport(parsed);
+      recordFileImport(file, { scope: 'income-tax-bank-csv', contentSample, summary: `${parsed.transactions.length} bank transactions` });
       toast(`Parsed ${parsed.transactions.length} transactions from ${parsed.bankName}`, 'success');
     } catch {
       toast('Could not parse this CSV. Supported banks: SBI, HDFC, ICICI, Axis, Kotak, PNB, Yes Bank.', 'error');
@@ -928,7 +942,7 @@ function BankImportTab({ bankImport, setBankImport, onCommit }) {
             Auto-detects: SBI · HDFC · ICICI · Axis · Kotak · PNB · Yes Bank
           </p>
           <input id="bank-csv-input" type="file" accept=".csv,text/csv" style={{ display: 'none' }}
-            onChange={e => handleFile(e.target.files?.[0])} />
+            onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; handleFile(file); }} />
         </div>
 
         <div style={{ marginTop: '1.5rem' }}>
@@ -1356,21 +1370,31 @@ function CaAuditAndTieOutTab({
     [bills, itrSummary.grossTurnover, aisSummary, booksTds, inputs.otherSources, fy, ownerGstin]
   );
 
-  const handleAisUpload = (e) => {
+  const handleAisUpload = async (e) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const parsed = parseAISJson(String(reader.result || ''));
-        setAisSummary(parsed);
-        setAisError('');
-        toast('AIS / TIS / Form 26AS JSON verified & reconciled', 'success');
-      } catch (err) {
-        setAisError(err.message || 'Invalid AIS/26AS JSON');
-      }
-    };
-    reader.readAsText(file);
+    const contentSample = await readFileContentSample(file);
+    const duplicate = checkDuplicateFileImport(file, { scope: 'income-tax-ais', contentSample });
+    if (duplicate.isDuplicate) {
+      const proceed = await confirmAction({
+        title: 'AIS / Form 26AS file already imported',
+        message: `${file.name} is in the recent import history. Verify and load it again?`,
+        confirmLabel: 'Load again',
+        tone: 'warning',
+      });
+      if (!proceed) return;
+    }
+    try {
+      const text = await file.text();
+      const parsed = parseAISJson(text);
+      setAisSummary(parsed);
+      setAisError('');
+      recordFileImport(file, { scope: 'income-tax-ais', contentSample, summary: 'AIS / TIS / Form 26AS JSON' });
+      toast('AIS / TIS / Form 26AS JSON verified & reconciled', 'success');
+    } catch (err) {
+      setAisError(err.message || 'Invalid AIS/26AS JSON');
+    }
   };
 
   const lineRow = (label, val, opts = {}) => (

@@ -43,6 +43,7 @@ import FilterPopover from './FilterPopover';
 import SortTh from './SortTh';
 import DashboardCustomise from './DashboardCustomise';
 import { promptAction } from './ConfirmModal';
+import { startInteractiveGuidedTour } from '../utils/guidedTour';
 
 // v1.10.85 (#135) - the dispatch status badge of a sales order.
 const SO_STATUS_COLORS = {
@@ -1600,6 +1601,8 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
         )}
         secondary={<>
           <LockButton />
+          <BarButton icon={Sparkles} label="Guided Tour" onClick={startInteractiveGuidedTour}
+            title="Take the interactive Bharat GST guided spotlight tour" />
           {/* v1.10.86 - which blocks show, in what order; the screen the app opens on. */}
           <BarButton icon={SlidersHorizontal} label="Customise Dashboard" onClick={() => setShowCustomise(true)}
             title="Customise Dashboard: show, hide and move the blocks of this page" />

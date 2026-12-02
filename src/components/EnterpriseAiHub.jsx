@@ -50,6 +50,8 @@ import {
 import { triggerTrackedBrowserDownload } from '../utils/trackedDownload';
 import { startOperation, updateOperation, finishOperation } from '../utils/operationRegistry';
 import { toast } from './Toast';
+import { confirmAction } from './ConfirmModal';
+import { checkDuplicateFileImport, recordFileImport, readFileContentSample } from '../utils/fileFingerprintGuard';
 
 export default function EnterpriseAiHub({
   bills = [],
@@ -252,6 +254,17 @@ export default function EnterpriseAiHub({
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    const contentSample = await readFileContentSample(file);
+    const duplicate = checkDuplicateFileImport(file, { scope: 'hub-gstr-2b', contentSample });
+    if (duplicate.isDuplicate) {
+      const proceed = await confirmAction({
+        title: 'GSTR-2B file already imported',
+        message: `${file.name} appears in the recent import history. Re-run reconciliation with this file?`,
+        confirmLabel: 'Reconcile again',
+        tone: 'warning',
+      });
+      if (!proceed) return;
+    }
     const opId = startOperation({
       category: 'gstr2b',
       label: `GSTR-2B Reconciliation (${file.name})`,
@@ -259,10 +272,12 @@ export default function EnterpriseAiHub({
       destination: 'Local Workspace',
     });
     try {
-      const json = JSON.parse(await file.text());
+      const text = await file.text();
+      const json = JSON.parse(text);
       updateOperation(opId, { phase: `Matching against ${purchases.length} purchase records…` });
       const res = reconcileGstr2bFuzzy(json, purchases);
       setReconResult(res);
+      recordFileImport(file, { scope: 'hub-gstr-2b', contentSample, summary: `2B reconciliation: ${res.summary.autoReconciledCount} matched` });
       finishOperation(opId, {
         status: res.summary.mismatchCount > 0 || res.missingIn2b.length > 0 ? 'partial' : 'success',
         phase: `Reconciled ${res.summary.autoReconciledCount} bills (${res.summary.fuzzyRecoveredCount} fuzzy recovered, ${res.missingIn2b.length} missing in 2B)`,
@@ -497,6 +512,17 @@ export default function EnterpriseAiHub({
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    const contentSample = await readFileContentSample(file);
+    const duplicate = checkDuplicateFileImport(file, { scope: 'tally-vyapar-migration', contentSample });
+    if (duplicate.isDuplicate) {
+      const proceed = await confirmAction({
+        title: 'Migration file already parsed',
+        message: `${file.name} appears in the recent import history. Parse it again for a new migration preview? No records are saved until you confirm the later import step.`,
+        confirmLabel: 'Parse again',
+        tone: 'warning',
+      });
+      if (!proceed) return;
+    }
     try {
       const lower = file.name.toLowerCase();
       const buf = new Uint8Array(await file.arrayBuffer());
@@ -504,6 +530,7 @@ export default function EnterpriseAiHub({
         ? parseTallyXmlMigration(buf)
         : parseSpreadsheetMigration({ bytes: buf, fileName: file.name });
       setMigrationPreview({ fileName: file.name, ...parsed });
+      recordFileImport(file, { scope: 'tally-vyapar-migration', contentSample, summary: `${parsed.clients.length} parties, ${parsed.products.length} products, ${parsed.vouchers.length} vouchers` });
       toast(
         `Parsed ${file.name}: ${parsed.clients.length} Parties, ${parsed.products.length} Stock Items, ${parsed.vouchers.length} Vouchers!`,
         'success'

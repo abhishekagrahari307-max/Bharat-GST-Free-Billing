@@ -1,4 +1,4 @@
-# Bharat GST Free Billing: complete documentation (version 6.1.0)
+# Bharat GST Free Billing: complete documentation (version 6.2.0)
 
 Source: https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/
 
@@ -18,9 +18,9 @@ Your invoices never leave your computer, there is no account to make, and nothin
 - [15 Pro Functions & All Tabs 5G Sync, Cloud Sync, GSTR-9, Weighing Scale, B2B Storefront, Godown FEFO & every tab explained.](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/new-functions.html)
 - [Something isn't working The common problems, what causes each one, and the fix.](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/troubleshooting.html)
 
-## Complete Feature Suite (v6.1.0 — Autonomous Cloud + Offline Edition)
+## Complete Feature Suite (v6.2.0 — Autonomous Cloud + Offline Edition)
 
-**Bharat GST Free Billing (v6.1.0)** — Created by **Abhishek Agrahari** — is a complete offline-first, AES-256-GCM encrypted GST invoicing, AI voice billing, multi-godown inventory, double-entry CA accounting, and tax return platform for Indian businesses and international exporters (23 countries, 22 currencies).
+**Bharat GST Free Billing (v6.2.0)** — Created by **Abhishek Agrahari** — is a complete offline-first, AES-256-GCM encrypted GST invoicing, AI voice billing, multi-godown inventory, double-entry CA accounting, and tax return platform for Indian businesses and international exporters (23 countries, 22 currencies).
 
 - **🎙️ Bharat AI Voice, Sound ON/OFF & Fast Command Billing**: Speak or type naturally in Hinglish, Hindi (हिंदी), or English inside New Invoice to auto-match saved Clients, Products, HSN/SAC codes, Rates, Units, and GST slabs 100% offline — with full **Sound ON / OFF** & startup voice greeting control in [Settings → Appearance & Sound](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/settings.html#sound).
 - **✨ 15 Pro Business & CA Functions**: Dedicated [Connect & Sync + All New Functions Hub](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/new-functions.html) featuring $0/mo Mumbai Cloud Sync, 5G WebRTC Mobile &harr; PC Sync, WebSerial Weighing Scale, Silent USB Thermal POS, 1-Click Tally XML & Vyapar Excel Import, WhatsApp B2B Storefront & FIFO Settlement, 31 March FY Rollover, Multi-Client CA Hub, GSTR-2B Action Sheet, AI GST Notice Shield & GSTR-9, Sec 43B(h) MSME Shield, ITR-3/4 + Form 26Q, and Multi-Godown FEFO + Manufacturing BOM.
@@ -68,6 +68,8 @@ Step-by-step guide to every advanced module inside Connect & Sync and All New Fu
 
 Open any function in 1 second with Ctrl + K
 Press Ctrl + K (or tap **Search** on mobile) and type English, Hindi, or Hinglish — for example 2b, gstr-9, kanta, godown, 43b, rollover, sound, or remind later — to jump straight into that exact module or inner tab.
+
+**v6.2 tools**Ask **Munim** for grounded offline GST, tax and User Guide answers from SOS Help or Ctrl+K. The **Guided Spotlight Tour** shows the main work areas in English or Hinglish. In Settings, the live browser voice picker, cache repair and import duplicate warnings are also available. These browser helpers work without another service; cloud AI remains subject to the displayed daily request limit.
 
 ## How Connect & Sync and All New Functions Hub Work
 
@@ -7518,6 +7520,8 @@ Open Settings → Appearance & Sound (or press Ctrl + K and type sound) to contr
 
 | Startup Welcome Voice Greeting | Controls the spoken welcome greeting on app launch, with instant language choice between **English** and **Hinglish / हिंदी**. |
 
+| Browser voice & speech speed | Choose a live browser SpeechSynthesis voice (Indian / Hindi voices are highlighted when available) and speech speed ( 0.85x , 1.0x or 1.15x ). Use **Preview selected voice** to listen. Voices are provided by your browser/device and may differ by platform. |
+
 | Notification Alert Chimes | Turns bell alert chimes ON or OFF independently while keeping voice billing active (synced with the 🔔 Notification Center settings tab). |
 
 | Test Sound | Plays a gentle preview chime and spoken greeting immediately so you can verify your counter speaker or phone volume. |
@@ -7525,6 +7529,8 @@ Open Settings → Appearance & Sound (or press Ctrl + K and type sound) to contr
 ## App & updates (Remind Me Later & Smart Automatic Update)
 
 The App & updates tab manages this copy of the app, your **Remind Me Later** snooze timer, **Automatic Idle Updates**, and the buttons to restart, stop or remove it.
+
+**Repair App Cache — Keeps All Bills & Khata** clears browser asset caches and temporary navigation/session keys, then unregisters stale service workers. It does not clear invoices, clients, stock, GST books, IndexedDB, or the active invoice draft. After repair, reload to fetch fresh assets. A diagnostic summary shows what was refreshed.
 
 When a new version is released on Web/PWA or Desktop, a compact banner appears at the top of the workspace:
 
@@ -8421,6 +8427,8 @@ Click the **Search…** box at the top of every screen, tap **Search** in the mo
 - open an invoice by its number or client;
 - find a client by name or GSTIN, or a product by name or HSN, which opens their list;
 - ask a question, such as how do I add my logo, credit note or bill kaise banaye (see below);
+- get an instant **Offline Munim** answer for GST, Income Tax and app-guide questions, with buttons to jump to the relevant screen;
+- start the **Interactive Guided Spotlight Tour** to learn the Dashboard and key tools;
 - find a page of this guide by its title.
 - **Open it**Click **Search…** at the top, or press Ctrl + K (Mac: ⌘ + K). A box opens with **Search, or ask: how do I…**
 - **Type a few letters or words**For example gst, an invoice number such as 0012, part of a client's name, or a question. The list narrows as you type, in groups: **Screens**, **How do I…**, **Settings**, your **Invoices**, **Clients** and **Products**, and **Help pages**. When what you type looks like an invoice number or a name, your invoices, clients and products come first.
@@ -8439,6 +8447,12 @@ With the box empty, a few common questions are listed under **How do I…**; typ
 | Click Guide on its right, or press Shift + Enter | Opens the part of this guide that explains it, in your browser. It needs the internet. |
 
 If the screen it needs is switched off in [Settings, Features](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/settings.html#features), Features opens instead and a message says what to turn on. Results under **Help pages** are pages and sections of this guide; they open in your browser too.
+
+### Offline Munim & Guided Tour
+
+As you type a question, Quick search can show a grounded **Offline Munim** answer from the app's built-in GST/Income Tax rules and User Guide index; click a source chip to jump to that screen. No network call or AI API key is used. For a fuller answer with the source snippets, open **SOS Help → ASK MUNIM · Offline AI**. Its optional **Speak answer** switch uses your browser's speech voice; the Master Sound switch still applies. Tax answers are guidance, not a substitute for checking the current GST portal or your CA.
+
+To learn the layout, pick **Start Interactive Guided Spotlight Tour** in Quick search, or use **Guided Tour** on the Dashboard or SOS Help window. Move with Back / Next or the arrow keys, change English/Hinglish narration, and press Esc to exit.
 
 ## Keyboard shortcuts
 

@@ -22,9 +22,12 @@ import {
 } from '../utils/gstExport';
 import { formatCurrency, INVOICE_TYPES, getStateCode, formatDateGST, getFilingPeriod, getFYOptions, belongsToProfile, toCsvLine, isCancelledBill, b2clThreshold, GST_PORTAL_RATES, setOffITC, placeOfSupplyLabel, countsAsSales, parseLocalDate, isModuleEnabled, gstinChecksumOk } from '../utils';
 import { toast } from './Toast';
+import { confirmAction } from './ConfirmModal';
+import { checkDuplicateFileImport, recordFileImport, readFileContentSample } from '../utils/fileFingerprintGuard';
 import HelpButton from './HelpButton';
 import PageHeader, { BarButton } from './PageHeader';
 import GstHealthAuditor from './GstHealthAuditor';
+import Gstr1ExportAndValidator from './Gstr1ExportAndValidator';
 import { billInInr } from '../utils/fx';
 import { zeroRatedTotals, withoutZeroRated } from '../utils/lut';
 // v1.10.86 - (#175) a "2B only" row opens a purchase bill filled in from 2B.
@@ -596,6 +599,17 @@ export default function GSTReturns({ onOpenPurchases, onOpenHubModule } = {}) {
   const handleImport2B = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    const contentSample = await readFileContentSample(file);
+    const duplicate = checkDuplicateFileImport(file, { scope: 'gstr-2b', contentSample });
+    if (duplicate.isDuplicate) {
+      const proceed = await confirmAction({
+        title: 'GSTR-2B file already imported',
+        message: `${file.name} appears in the import history. Import it again anyway? The same JSON can replace the currently loaded reconciliation file.`,
+        confirmLabel: 'Import again',
+        tone: 'warning',
+      });
+      if (!proceed) { if (gstr2bInputRef.current) gstr2bInputRef.current.value = ''; return; }
+    }
     try {
       const text = await file.text();
       const json = JSON.parse(text);
@@ -607,13 +621,15 @@ export default function GSTReturns({ onOpenPurchases, onOpenHubModule } = {}) {
       }
       setGstr2bData(root);
       keepTwoBFile(root);
+      recordFileImport(file, { scope: 'gstr-2b', contentSample, summary: 'GSTR-2B statement imported' });
       const supplierCount = (root.docdata?.b2b || root.b2b || []).length;
       toast(`Imported GSTR-2B for ${root.gstin || '?'} — ${supplierCount} suppliers`, 'success');
     } catch (err) {
       console.error(err);
       toast('Failed to parse GSTR-2B JSON', 'error');
+    } finally {
+      if (gstr2bInputRef.current) gstr2bInputRef.current.value = '';
     }
-    if (gstr2bInputRef.current) gstr2bInputRef.current.value = '';
   };
   const [guideTab, setGuideTab] = useState('regular');
   // v1.10.74 - filed marks are kept per business GSTIN: each GSTIN files its
@@ -1831,9 +1847,14 @@ export default function GSTReturns({ onOpenPurchases, onOpenHubModule } = {}) {
       {/* ===================== GSTR-1 TAB ===================== */}
       {activeTab === 'gstr1' && (
         <>
+          <Gstr1ExportAndValidator
+            supplierGstin={profile.gstin || ''}
+            filingPeriod={getReturnPeriod()}
+            invoiceCount={filteredBills.length}
+            onExportJson={exportGSTR1JSON}
+          />
           {/* Actions bar */}
           <div style={{ display: 'flex', gap: '0.4rem', marginBottom: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
-            <button className="btn btn-primary" onClick={exportGSTR1JSON} style={{ fontSize: '0.78rem', padding: '0.3rem 0.6rem' }}><Upload size={13} /> JSON Export</button>
             <button className="btn btn-secondary" onClick={exportAllGovtCsvs} style={{ fontSize: '0.78rem', padding: '0.3rem 0.6rem', fontWeight: 600 }} title="Download all populated GSTR-1 CSVs formatted 100% for Govt GST Offline Tool V3.2.4"><Download size={13} /> All CSVs (V3.2.4)</button>
             <button className="btn btn-secondary" onClick={exportB2B} style={{ fontSize: '0.78rem', padding: '0.3rem 0.6rem' }}><Download size={13} /> B2B</button>
             <button className="btn btn-secondary" onClick={exportB2C} style={{ fontSize: '0.78rem', padding: '0.3rem 0.6rem' }}><Download size={13} /> B2C</button>

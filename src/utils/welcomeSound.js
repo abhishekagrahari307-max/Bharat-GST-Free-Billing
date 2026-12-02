@@ -7,7 +7,15 @@
 const APP_SOUND_KEY = 'bharatgst_app_sound_enabled';
 const SOUND_ENABLED_KEY = 'bharatgst_welcome_sound';
 const VOICE_STYLE_KEY = 'bharatgst_welcome_style';
+const PREFERRED_VOICE_KEY = 'bharatgst_preferred_voice_uri';
+const VOICE_RATE_KEY = 'bharatgst_voice_rate';
 export const APP_SOUND_EVENT = 'fgsb:sound-changed';
+
+export const VOICE_SPEED_OPTIONS = [
+  { rate: 0.85, label: '0.85x (Calm & Clear)' },
+  { rate: 1.0, label: '1.0x (Normal)' },
+  { rate: 1.15, label: '1.15x (Fast Counter)' },
+];
 
 const STUDIO_AUDIO_PATHS = {
   en: './audio/welcome-en.mp3',
@@ -38,6 +46,8 @@ function dispatchSoundChanged() {
           appSound: isAppSoundEnabled(),
           welcomeSound: isWelcomeSoundEnabled(),
           voiceStyle: getWelcomeVoiceStyle(),
+          preferredVoiceURI: getPreferredVoiceURI(),
+          voiceRate: getVoiceSpeechRate(),
         },
       }));
     } catch { /* ignore */ }
@@ -107,6 +117,167 @@ export function setWelcomeVoiceStyle(style = 'en') {
   } catch { /* ignore */ }
   dispatchSoundChanged();
   return chosen;
+}
+
+export function getPreferredVoiceURI() {
+  try {
+    const raw = globalThis.localStorage?.getItem(PREFERRED_VOICE_KEY);
+    return raw ? String(raw) : 'studio';
+  } catch {
+    return 'studio';
+  }
+}
+
+export function setPreferredVoiceURI(voiceURI = 'studio') {
+  const clean = String(voiceURI || 'studio').trim().slice(0, 256) || 'studio';
+  try {
+    globalThis.localStorage?.setItem(PREFERRED_VOICE_KEY, clean);
+  } catch { /* ignore */ }
+  dispatchSoundChanged();
+  return clean;
+}
+
+export function getVoiceSpeechRate() {
+  try {
+    const num = Number(globalThis.localStorage?.getItem(VOICE_RATE_KEY));
+    if (Number.isFinite(num) && num >= 0.7 && num <= 1.35) {
+      return Number(num.toFixed(2));
+    }
+  } catch { /* ignore */ }
+  return 1.0;
+}
+
+export function setVoiceSpeechRate(rate = 1.0) {
+  const num = Number(rate);
+  const clamped = Number.isFinite(num) ? Math.min(1.35, Math.max(0.7, Number(num.toFixed(2)))) : 1.0;
+  try {
+    globalThis.localStorage?.setItem(VOICE_RATE_KEY, String(clamped));
+  } catch { /* ignore */ }
+  dispatchSoundChanged();
+  return clamped;
+}
+
+// Live Browser SpeechSynthesis Voice Catalog (inspired by OpenMAIC use-browser-voices)
+const EMPTY_VOICES = Object.freeze([]);
+let cachedVoiceSnapshot = EMPTY_VOICES;
+let cachedSignature = '';
+
+export function scoreIndianVoice(voice) {
+  const lang = String(voice?.lang || '').toLowerCase();
+  const name = String(voice?.name || '').toLowerCase();
+  let score = 0;
+  if (lang === 'hi-in') score += 100;
+  else if (lang === 'en-in') score += 95;
+  else if (lang.endsWith('-in')) score += 80;
+  else if (lang.startsWith('hi')) score += 75;
+  else if (lang.startsWith('en')) score += 40;
+  if (/swara|madhur|prabhat|neerja|ravi|lekha|rishi|हिन्दी|hindi|india|indian/i.test(name)) score += 35;
+  if (/natural|neural|google|microsoft/i.test(name)) score += 10;
+  return score;
+}
+
+export function formatBrowserVoiceOption(voice) {
+  const lang = String(voice?.lang || 'en');
+  const isIndian = /(-in$|^hi)/i.test(lang) || /india|hindi|swara|madhur|prabhat|neerja|lekha|rishi/i.test(String(voice?.name || ''));
+  return {
+    voiceURI: String(voice?.voiceURI || voice?.name || ''),
+    name: String(voice?.name || 'System Voice'),
+    lang,
+    localService: Boolean(voice?.localService),
+    isIndian,
+    badge: isIndian ? '🇮🇳 Indian / Hindi' : lang,
+    score: scoreIndianVoice(voice),
+  };
+}
+
+function refreshVoiceCatalogSnapshot() {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window) || typeof window.speechSynthesis?.getVoices !== 'function') {
+    return EMPTY_VOICES;
+  }
+  try {
+    const raw = window.speechSynthesis.getVoices() || [];
+    const sig = raw.map((v) => `${v.voiceURI}|${v.lang}`).join(';;');
+    if (sig === cachedSignature) return cachedVoiceSnapshot;
+    cachedSignature = sig;
+    const formatted = raw
+      .filter((v) => v && (v.voiceURI || v.name))
+      .map(formatBrowserVoiceOption)
+      .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+    cachedVoiceSnapshot = Object.freeze(formatted);
+    return cachedVoiceSnapshot;
+  } catch {
+    return EMPTY_VOICES;
+  }
+}
+
+export const browserVoiceCatalog = {
+  subscribe(listener) {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      return () => {};
+    }
+    const synth = window.speechSynthesis;
+    const handleVoicesChanged = () => {
+      refreshVoiceCatalogSnapshot();
+      listener();
+    };
+    refreshVoiceCatalogSnapshot();
+    if (typeof synth.addEventListener === 'function') {
+      synth.addEventListener('voiceschanged', handleVoicesChanged);
+      return () => synth.removeEventListener('voiceschanged', handleVoicesChanged);
+    }
+    const prev = synth.onvoiceschanged;
+    synth.onvoiceschanged = handleVoicesChanged;
+    return () => {
+      if (synth.onvoiceschanged === handleVoicesChanged) synth.onvoiceschanged = prev || null;
+    };
+  },
+  getSnapshot() {
+    return refreshVoiceCatalogSnapshot();
+  },
+  getServerSnapshot() {
+    return EMPTY_VOICES;
+  },
+};
+
+export function speakAppText(text, { force = false, langHint = '', voiceURI = '', rate } = {}) {
+  const cleanText = String(text || '').trim();
+  if (!cleanText) return false;
+  if (!force && !isAppSoundEnabled()) return false;
+  if (typeof window === 'undefined' || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+    return false;
+  }
+  try {
+    stopActiveStudioAudio();
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(cleanText);
+    const voices = window.speechSynthesis.getVoices?.() || [];
+    const targetURI = voiceURI || getPreferredVoiceURI();
+    let picked = null;
+    if (targetURI && targetURI !== 'studio') {
+      picked = voices.find((v) => v.voiceURI === targetURI || v.name === targetURI) || null;
+    }
+    if (!picked && voices.length > 0) {
+      const wantHindi = langHint === 'hinglish' || langHint === 'hi-IN' || (!langHint && getWelcomeVoiceStyle() === 'hinglish');
+      const ranked = [...voices].sort((a, b) => {
+        const bonusA = wantHindi && /^hi/i.test(a.lang) ? 30 : (!wantHindi && /en-in/i.test(a.lang) ? 30 : 0);
+        const bonusB = wantHindi && /^hi/i.test(b.lang) ? 30 : (!wantHindi && /en-in/i.test(b.lang) ? 30 : 0);
+        return (scoreIndianVoice(b) + bonusB) - (scoreIndianVoice(a) + bonusA);
+      });
+      picked = ranked[0] || null;
+    }
+    if (picked) {
+      utter.voice = picked;
+      utter.lang = picked.lang || (langHint === 'hinglish' ? 'hi-IN' : 'en-IN');
+    } else {
+      utter.lang = langHint === 'hinglish' ? 'hi-IN' : 'en-IN';
+    }
+    utter.rate = typeof rate === 'number' ? rate : getVoiceSpeechRate();
+    utter.pitch = 1.0;
+    window.speechSynthesis.speak(utter);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function stopAllAppAudio() {
@@ -180,12 +351,23 @@ function playFallbackChime() {
  * Sounds 100% like a natural human across every Android, iPhone, iPad, Mac, Windows & Linux device.
  */
 export function playSafeWelcome(businessName = '', options = {}) {
-  void businessName;
-  const { force = false, style } = options || {};
+  const { force = false, style, voiceURI } = options || {};
   if (!force && !isWelcomeSoundEnabled()) return false;
   if (typeof window === 'undefined') return false;
 
   const chosenStyle = style || getWelcomeVoiceStyle();
+  const chosenVoice = voiceURI || getPreferredVoiceURI();
+
+  // If user selected a custom browser voice (e.g. Swara / Google Hindi / Prabhat), speak personalized business greeting!
+  if (chosenVoice && chosenVoice !== 'studio') {
+    const spoken = speakAppText(buildWelcomeVoiceText(businessName, chosenStyle), {
+      force,
+      langHint: chosenStyle,
+      voiceURI: chosenVoice,
+    });
+    if (spoken) return true;
+  }
+
   const audio = getStudioAudio(chosenStyle);
   if (!audio) return false;
 
@@ -194,6 +376,7 @@ export function playSafeWelcome(businessName = '', options = {}) {
     if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
       window.speechSynthesis.cancel();
     }
+    audio.playbackRate = getVoiceSpeechRate();
     audio.volume = 1.0;
     const playPromise = audio.play();
     if (playPromise && typeof playPromise.catch === 'function') {
@@ -241,6 +424,15 @@ export function armSessionWelcomeGreeting(getBusinessName = () => '', onAwaiting
       onAwaitingGesture?.(false);
       return;
     }
+    if (getPreferredVoiceURI() !== 'studio') {
+      if (playSafeWelcome(getBusinessName(), { force: true, style: getWelcomeVoiceStyle() })) {
+        playedThisPageLoad = true;
+        removeGestureListeners();
+        onAwaitingGesture?.(false);
+      }
+      return;
+    }
+
     const audio = getStudioAudio(getWelcomeVoiceStyle());
     if (!audio) return;
 
@@ -264,6 +456,19 @@ export function armSessionWelcomeGreeting(getBusinessName = () => '', onAwaiting
 
   const attemptAutoOpenPlay = () => {
     if (cleanedUp || playedThisPageLoad || !isWelcomeSoundEnabled()) return;
+    if (getPreferredVoiceURI() !== 'studio') {
+      if (playSafeWelcome(getBusinessName(), { force: true, style: getWelcomeVoiceStyle() })) {
+        playedThisPageLoad = true;
+        removeGestureListeners();
+        onAwaitingGesture?.(false);
+      } else {
+        onAwaitingGesture?.(true);
+        window.addEventListener('click', handleFirstGesture, true);
+        window.addEventListener('touchend', handleFirstGesture, true);
+        window.addEventListener('keydown', handleFirstGesture, true);
+      }
+      return;
+    }
     const audio = getStudioAudio(getWelcomeVoiceStyle());
     if (!audio) return;
 

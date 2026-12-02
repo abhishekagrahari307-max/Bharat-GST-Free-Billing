@@ -4,6 +4,7 @@
 // row density. Each choice applies and is remembered at once (no Save).
 import { useState, useEffect } from 'react';
 import { Check, RotateCcw, Moon, Volume2, VolumeX, Play } from 'lucide-react';
+import { useBrowserVoices } from '../utils/useBrowserVoices';
 import HelpButton from './HelpButton';
 import {
   APP_COLOURS, DEFAULT_COLOUR, getAppColour, setAppColour,
@@ -17,6 +18,12 @@ import {
   setWelcomeSoundEnabled,
   getWelcomeVoiceStyle,
   setWelcomeVoiceStyle,
+  getPreferredVoiceURI,
+  setPreferredVoiceURI,
+  getVoiceSpeechRate,
+  setVoiceSpeechRate,
+  VOICE_SPEED_OPTIONS,
+  speakAppText,
   playWelcomeVoice,
 } from '../utils/welcomeSound';
 import {
@@ -32,6 +39,9 @@ export function SoundSettingsCard() {
   const [masterSound, setMasterSound] = useState(isAppSoundEnabled);
   const [welcomeSound, setWelcomeSound] = useState(isWelcomeSoundEnabled);
   const [voiceStyle, setVoiceStyle] = useState(getWelcomeVoiceStyle);
+  const [preferredVoice, setPreferredVoice] = useState(getPreferredVoiceURI);
+  const [voiceRate, setVoiceRate] = useState(getVoiceSpeechRate);
+  const browserVoices = useBrowserVoices();
   const [alertChime, setAlertChime] = useState(() => !!readNotifPrefs()?.soundEnabled);
 
   useEffect(() => {
@@ -39,6 +49,8 @@ export function SoundSettingsCard() {
       setMasterSound(isAppSoundEnabled());
       setWelcomeSound(isWelcomeSoundEnabled());
       setVoiceStyle(getWelcomeVoiceStyle());
+      setPreferredVoice(getPreferredVoiceURI());
+      setVoiceRate(getVoiceSpeechRate());
     };
     const syncNotif = () => {
       setAlertChime(!!readNotifPrefs()?.soundEnabled);
@@ -157,6 +169,56 @@ export function SoundSettingsCard() {
             }}
           >
             <Play size={13} /> Test Voice
+          </button>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.55rem', marginTop: '0.7rem', maxWidth: 720 }}>
+          <label className="form-group" style={{ margin: 0 }}>
+            <span className="form-label">Browser voice (updates live)</span>
+            <select
+              className="form-input"
+              value={preferredVoice}
+              onChange={(e) => {
+                const next = setPreferredVoiceURI(e.target.value);
+                setPreferredVoice(next);
+              }}
+              aria-label="Preferred browser speech voice"
+            >
+              <option value="studio">Studio voice recording</option>
+              {browserVoices.map((voice) => (
+                <option key={voice.voiceURI} value={voice.voiceURI}>
+                  {voice.isIndian ? '🇮🇳 Indian / Hindi · ' : ''}{voice.name} ({voice.lang}){voice.localService ? ' · on-device' : ''}
+                </option>
+              ))}
+            </select>
+            <span className="field-hint">Voice availability depends on the browser and device. Indian / Hindi voices are listed first when available.</span>
+          </label>
+          <label className="form-group" style={{ margin: 0 }}>
+            <span className="form-label">Speech speed</span>
+            <select
+              className="form-input"
+              value={voiceRate}
+              onChange={(e) => setVoiceRate(setVoiceSpeechRate(Number(e.target.value)))}
+              aria-label="Speech speed"
+            >
+              {VOICE_SPEED_OPTIONS.map((option) => (
+                <option key={option.rate} value={option.rate}>{option.label}</option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            disabled={!browserVoices.length && preferredVoice !== 'studio'}
+            onClick={() => {
+              const text = voiceStyle === 'hinglish'
+                ? 'Namaste! Bharat GST Free Billing mein aapka swagat hai. Aapki billing aur GST ki madad ke liye hum taiyaar hain.'
+                : 'Welcome to Bharat GST Free Billing. Your billing and GST tools are ready.';
+              if (preferredVoice === 'studio') playWelcomeVoice('', { force: true, style: voiceStyle });
+              else speakAppText(text, { force: true, langHint: voiceStyle, voiceURI: preferredVoice, rate: voiceRate });
+            }}
+            style={{ alignSelf: 'end', justifySelf: 'start' }}
+          >
+            <Play size={13} /> Preview selected voice
           </button>
         </div>
       </div>

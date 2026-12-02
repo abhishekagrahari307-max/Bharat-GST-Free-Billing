@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { Download, RefreshCw, Package, FolderOpen, StopCircle, Upload, AlertCircle, CheckCircle, Trash2, RotateCcw, Clock, Volume2, VolumeX } from 'lucide-react';
 import { toast } from './Toast';
 import HelpButton from './HelpButton';
+import { confirmAction } from './ConfirmModal';
+import { runSafeAppCacheRepair } from '../utils/safeCacheRepair';
 import { docsLink } from '../utils';
 import { runUpdateNow } from '../store';
 import {
@@ -165,6 +167,7 @@ export function AppAndUpdates({ status }) {
         <UpdateRow act={act} status={status} />
         {act.lastResult?.action === 'update' && <ResultPanel result={act.lastResult} />}
         {status && !status.error && <TechDetails status={status} />}
+        <CacheRepairCard />
       </div>
         {!status?.webMode && (
           <div id="section-app" className="glass-panel p-6 mb-6" style={{ order: 11 }}>
@@ -173,6 +176,62 @@ export function AppAndUpdates({ status }) {
           </div>
         )}
     </>
+  );
+}
+
+function CacheRepairCard() {
+  const [repairing, setRepairing] = useState(false);
+  const [report, setReport] = useState(null);
+
+  const repair = async () => {
+    const ok = await confirmAction({
+      title: 'Repair App Cache? Bills & Khata are protected',
+      message: 'This clears only browser asset caches and temporary navigation/session keys, then unregisters stale service workers so the app can download a fresh copy. It does NOT clear invoices, clients, stock, GST books, IndexedDB, or your active invoice draft. The app may need a reload.',
+      confirmLabel: 'Repair temporary cache',
+      tone: 'warning',
+    });
+    if (!ok) return;
+    setRepairing(true);
+    try {
+      const result = await runSafeAppCacheRepair();
+      setReport(result);
+      toast('Temporary app cache repaired. Your bills and IndexedDB records were left untouched.', 'success');
+    } catch (error) {
+      toast(error?.message || 'Could not complete cache repair.', 'error');
+    } finally {
+      setRepairing(false);
+    }
+  };
+
+  return (
+    <div style={{ marginTop: '1rem', padding: '0.85rem 0.95rem', border: '1px solid rgba(14, 165, 233, 0.32)', borderRadius: 10, background: 'rgba(14, 165, 233, 0.05)' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.8rem', flexWrap: 'wrap' }}>
+        <div>
+          <strong style={{ fontSize: '0.86rem' }}>Repair App Cache — Keeps All Bills &amp; Khata</strong>
+          <p className="field-hint" style={{ margin: '0.2rem 0 0' }}>
+            Refreshes stale web assets and service-worker state only. Saved GST books, IndexedDB, and an active invoice draft are protected.
+          </p>
+        </div>
+        <button type="button" className="btn btn-secondary btn-sm" disabled={repairing} onClick={repair}>
+          <RotateCcw size={14} className={repairing ? 'spin' : ''} /> {repairing ? 'Repairing…' : 'Repair temporary cache'}
+        </button>
+      </div>
+      {report && (
+        <details style={{ marginTop: '0.55rem' }}>
+          <summary style={{ cursor: 'pointer', fontSize: '0.76rem', color: 'var(--text-muted)' }}>Repair diagnostic summary</summary>
+          <div style={{ display: 'flex', gap: '0.8rem', flexWrap: 'wrap', marginTop: '0.4rem', fontSize: '0.74rem' }}>
+            <span>Asset caches removed: <strong>{report.swCachesCleared}</strong></span>
+            <span>Service workers refreshed: <strong>{report.serviceWorkersRefreshed}</strong></span>
+            <span>Temporary settings cleared: <strong>{report.ephemeralLocalKeysCleared}</strong></span>
+            <span>Session keys cleared: <strong>{report.sessionKeysCleared}</strong></span>
+            <strong style={{ color: '#059669' }}>Bills / IndexedDB: protected</strong>
+          </div>
+          <button type="button" className="btn btn-secondary btn-sm" style={{ marginTop: '0.5rem' }} onClick={() => window.location.reload()}>
+            Reload app with fresh assets
+          </button>
+        </details>
+      )}
+    </div>
   );
 }
 
@@ -321,7 +380,7 @@ function UpdateRow({ act, status }) {
               Smart Auto-Update &amp; &ldquo;Remind Me Later&rdquo; Schedule
             </span>
             <span style={{ fontSize: '0.72rem', fontWeight: 700, padding: '0.14rem 0.55rem', borderRadius: 999, background: '#16a34a', color: '#fff' }}>
-              ACTIVE · v{status?.version || info?.current || '6.1.0'}
+              ACTIVE · v{status?.version || info?.current || '6.2.0'}
             </span>
           </div>
           <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer' }}>

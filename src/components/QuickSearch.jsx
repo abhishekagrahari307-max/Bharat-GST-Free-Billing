@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { Search, Command, ExternalLink, HelpCircle, BookOpen } from 'lucide-react';
+import { Search, Command, ExternalLink, HelpCircle, BookOpen, Sparkles } from 'lucide-react';
 import { getAllBills, getAllClients, getAllProducts } from '../store';
 import { docsLink, trackedStock, filledOrderDetails } from '../utils';
 import { allBillSpecSearchValues } from '../utils/industryFields';
@@ -8,6 +8,8 @@ import HELP_INDEX from '../utils/helpIndex.json';
 import { openCustomiseMenu } from './MenuCustomise';
 import { isAppSoundEnabled, setAppSoundEnabled } from '../utils/welcomeSound';
 import { toast } from './Toast';
+import { queryOfflineMunimRag } from '../utils/lexicalRagEngine';
+import { startInteractiveGuidedTour } from '../utils/guidedTour';
 import HelpButton from './HelpButton';
 
 /*
@@ -161,6 +163,10 @@ export default function QuickSearch({
     });
     return () => { live = false; };
   }, []);
+  const munimRag = useMemo(
+    () => queryOfflineMunimRag(query, { helpIndexEntries: HELP_INDEX, limit: 4 }),
+    [query]
+  );
 
   // A screen switched off in Settings -> Features is not opened (App would
   // send it back to the Dashboard): Features opens instead, with a word why.
@@ -175,6 +181,8 @@ export default function QuickSearch({
     if (action === 'customise-menu') openCustomiseMenu();
     else if (action === 'dark-mode') onDarkMode();
     else if (action === 'shortcuts') onShortcuts();
+    else if (action === 'ask-munim') onOpenHelpDesk?.('MUNIM');
+    else if (action === 'start-tour') startInteractiveGuidedTour();
     else if (action === 'toggle-sound') {
       const next = !isAppSoundEnabled();
       setAppSoundEnabled(next);
@@ -197,6 +205,7 @@ export default function QuickSearch({
 
   const actions = useMemo(() => {
     const acts = [{ label: 'New Invoice / Express POS Bill', hint: 'F2 · Ctrl+N', searchText: 'new invoice bill pos counter walkin', run: onNewInvoice }];
+    acts.push({ label: '✨ Start Interactive Guided Spotlight Tour', searchText: 'tour guide onboarding spotlight walkthrough', run: startInteractiveGuidedTour });
     navItems.forEach((item) => {
       if (item.id !== 'new') acts.push({ label: `Go to ${item.label}`, run: item.onClick || (() => onView(item.id)) });
     });
@@ -356,6 +365,31 @@ export default function QuickSearch({
           <button type="button" className="qs-esc" onClick={onClose} aria-label="Close">Esc</button>
         </div>
         <div className="qs-list" ref={listRef}>
+          {query.trim() && munimRag.sources.length > 0 && (
+            <section aria-label="Offline Munim answer" style={{ margin: '0.55rem', padding: '0.75rem', borderRadius: 10, border: '1px solid rgba(14,165,233,0.35)', background: 'rgba(14,165,233,0.07)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.74rem', fontWeight: 800, color: 'var(--primary)' }}>
+                <Sparkles size={14} /> Offline Munim answer · no API / internet
+              </div>
+              <p style={{ margin: '0.35rem 0 0.55rem', fontSize: '0.78rem', lineHeight: 1.45, color: 'var(--text)' }}>{munimRag.answer}</p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
+                {munimRag.sources.slice(0, 3).map((hit) => (
+                  <button key={hit.id} type="button" className="btn btn-secondary btn-sm" style={{ fontSize: '0.7rem', padding: '0.25rem 0.45rem' }}
+                    onClick={() => {
+                      onClose();
+                      if (hit.view === 'settings') onSettings(hit.section || 'section-updates');
+                      else if (hit.hubFn && onOpenHubModule) onOpenHubModule(hit.hubFn);
+                      else if (hit.tab && onViewTab) onViewTab(hit.view, hit.tab);
+                      else if (hit.view) onView(hit.view);
+                      else if (hit.doc) openGuide(hit.doc);
+                    }}
+                    title={hit.content}
+                  >
+                    {hit.title}
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
           {flat.length === 0 && (
             <p className="qs-empty">
               Nothing matches "{query}". Try fewer words, or <button type="button" className="qs-link" onClick={() => { onClose(); onOpenDocs(); }}>search the user guide</button>.
