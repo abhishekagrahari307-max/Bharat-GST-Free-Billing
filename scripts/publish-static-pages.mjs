@@ -44,13 +44,22 @@ for (const entry of fs.readdirSync(DIST, { withFileTypes: true })) {
   }
 }
 
-// Generate fresh version.json (in both public/ and published root)
+// Generate fresh version.json (in both public/ and published root), preserving codename/mirrorUrl
+let existingVersionMeta = {};
+try {
+  existingVersionMeta = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
+} catch { /* ignore */ }
 const versionPayload = JSON.stringify({
+  ...existingVersionMeta,
   version: pkg.version,
+  tag: `v${pkg.version}`,
+  codename: existingVersionMeta.codename || 'Professional Business OS',
   channel: 'daily',
   autoUpdate: true,
   releaseDate: TODAY,
+  releasedAt: existingVersionMeta.releasedAt || TODAY,
   buildTime: new Date().toISOString(),
+  mirrorUrl: existingVersionMeta.mirrorUrl || 'https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/',
   minSupportedSchema: 1,
 }, null, 2) + '\n';
 fs.writeFileSync(path.join(ROOT, 'public', 'version.json'), versionPayload);
