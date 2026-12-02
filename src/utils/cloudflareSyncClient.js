@@ -132,6 +132,19 @@ export async function checkCloudflareStackHealth(cfg = {}, fetchImpl = fetch) {
   return data;
 }
 
+export async function initCloudflareD1Schema(cfg = {}, fetchImpl = fetch) {
+  const base = resolveBase(cfg);
+  const resp = await fetchImpl(`${base}/api/cloud/init-db`, {
+    method: 'POST',
+    headers: buildHeaders(cfg, { 'Content-Type': 'application/json' }),
+  });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok || !data?.ok) {
+    throw new Error(data?.error || `D1 table initialization failed (HTTP ${resp.status})`);
+  }
+  return data;
+}
+
 export async function pushWorkspaceToD1(snapshot, cfg = {}, fetchImpl = fetch) {
   const base = resolveBase(cfg);
   const resp = await fetchImpl(`${base}/api/cloud/sync`, {

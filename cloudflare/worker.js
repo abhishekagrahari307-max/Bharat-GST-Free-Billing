@@ -53,6 +53,69 @@ function verifyBearerIfConfigured(request, env) {
   return { ok: true };
 }
 
+const D1_SCHEMA_STATEMENTS = [
+  `CREATE TABLE IF NOT EXISTS tenants (
+    tenant_id TEXT PRIMARY KEY,
+    business_name TEXT NOT NULL DEFAULT '',
+    gstin TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`,
+  `CREATE TABLE IF NOT EXISTS sync_snapshots (
+    tenant_id TEXT PRIMARY KEY,
+    schema_version TEXT NOT NULL DEFAULT '5.6.1',
+    sha256 TEXT NOT NULL DEFAULT '',
+    invoice_count INTEGER NOT NULL DEFAULT 0,
+    client_count INTEGER NOT NULL DEFAULT 0,
+    product_count INTEGER NOT NULL DEFAULT 0,
+    payload_json TEXT NOT NULL,
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`,
+  `CREATE TABLE IF NOT EXISTS invoices (
+    id TEXT NOT NULL,
+    tenant_id TEXT NOT NULL,
+    invoice_number TEXT NOT NULL,
+    invoice_date TEXT NOT NULL DEFAULT '',
+    invoice_type TEXT NOT NULL DEFAULT 'tax-invoice',
+    client_name TEXT NOT NULL DEFAULT '',
+    client_gstin TEXT NOT NULL DEFAULT '',
+    total_amount REAL NOT NULL DEFAULT 0,
+    tax_amount REAL NOT NULL DEFAULT 0,
+    payment_status TEXT NOT NULL DEFAULT 'unpaid',
+    data_json TEXT NOT NULL,
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (tenant_id, id)
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_invoices_tenant_date ON invoices (tenant_id, invoice_date DESC)`,
+  `CREATE INDEX IF NOT EXISTS idx_invoices_tenant_number ON invoices (tenant_id, invoice_number)`,
+  `CREATE TABLE IF NOT EXISTS r2_backup_index (
+    object_key TEXT PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    filename TEXT NOT NULL,
+    size_bytes INTEGER NOT NULL DEFAULT 0,
+    sha256 TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_r2_tenant_created ON r2_backup_index (tenant_id, created_at DESC)`,
+  `CREATE TABLE IF NOT EXISTS ai_usage_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    tenant_id TEXT NOT NULL DEFAULT 'anonymous',
+    provider TEXT NOT NULL,
+    model TEXT NOT NULL,
+    task TEXT NOT NULL DEFAULT 'chat',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`,
+];
+
+async function ensureD1Schema(db) {
+  if (!db || typeof db.prepare !== 'function') return;
+  for (const sql of D1_SCHEMA_STATEMENTS) {
+    const stmt = db.prepare(sql);
+    const runnable = typeof stmt.run === 'function' ? stmt : stmt.bind();
+    await runnable.run();
+  }
+}
+
 async function callProviderFromWorker({ provider, model, messages, temperature = 0.2, maxTokens = 1024, apiKeyHeader = '', env = {} }) {
   const prov = String(provider || 'cloudflare').toLowerCase();
 
@@ -172,6 +235,24 @@ export async function handleApiRequest(request, env = {}) {
     });
   }
 
+  // 1b. Browser-driven 1-Click D1 Schema Initialization (Zero CLI Needed!)
+  if (path === '/api/cloud/init-db' && request.method === 'POST') {
+    const auth = verifyBearerIfConfigured(request, env);
+    if (!auth.ok) return jsonResponse({ ok: false, error: auth.error }, 401);
+    if (!env?.DB) {
+      return jsonResponse({
+        ok: false,
+        error: 'Cloudflare D1 binding (DB) is not attached yet. In dash.cloudflare.com -> Workers & Pages -> Settings -> Bindings, add a D1 Database binding named DB.',
+      }, 503);
+    }
+    await ensureD1Schema(env.DB);
+    return jsonResponse({
+      ok: true,
+      tables: ['tenants', 'sync_snapshots', 'invoices', 'r2_backup_index', 'ai_usage_logs'],
+      initializedAt: new Date().toISOString(),
+    });
+  }
+
   // 2. D1 SQL Workspace Pull / Push
   if (path === '/api/cloud/sync') {
     const auth = verifyBearerIfConfigured(request, env);
@@ -179,10 +260,11 @@ export async function handleApiRequest(request, env = {}) {
     if (!env?.DB) {
       return jsonResponse({
         ok: false,
-        error: 'Cloudflare D1 binding (DB) is not configured yet. Run `npx wrangler d1 create bharat-gst-db` and uncomment [[d1_databases]] in wrangler.toml.',
+        error: 'Cloudflare D1 binding (DB) is not configured yet. Bind DB in dash.cloudflare.com -> Settings -> Bindings or uncomment [[d1_databases]] in wrangler.toml.',
       }, 503);
     }
 
+    await ensureD1Schema(env.DB);
     const tenantId = sanitizeTenantId(url.searchParams.get('tenantId') || request.headers.get('X-Tenant-Id'));
 
     if (request.method === 'GET') {
