@@ -29,3 +29,16 @@ if (missing.length) {
   process.exit(1);
 }
 console.log('css-classes-test: every spacing / grid / button class is defined');
+
+// Fixed mobile chrome must never sit above an open modal: on phones it can
+// cover client forms and hide the save action when the form is tall.
+const maxZIndex = (selector) => Math.max(0, ...[...css.matchAll(new RegExp(`${selector}\\s*\\{([^}]+)\\}`, 'g'))]
+  .map((match) => Number(match[1].match(/z-index:\s*(\d+)/)?.[1] || 0)));
+const modalLayer = maxZIndex('\\.modal-overlay');
+for (const [selector, label] of [['\\.mobile-bottom-nav', 'mobile navigation'], ['\\.pwa-install-float', 'install prompt'], ['\\.sidebar', 'mobile sidebar']]) {
+  if (modalLayer <= maxZIndex(selector)) {
+    console.error(`Mobile dialogs must cover the ${label}; modal z-index ${modalLayer} is not above ${maxZIndex(selector)}.`);
+    process.exit(1);
+  }
+}
+console.log('css-classes-test: mobile dialogs cover fixed navigation and app overlays');

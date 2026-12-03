@@ -1788,7 +1788,8 @@ th[aria-sort="descending"] .th-sort::after { content: "\25BC"; opacity: 1; font-
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  /* Must cover fixed mobile navigation (1050), install prompt (1080), and sidebar (1200). */
+  z-index: 1300;
   backdrop-filter: blur(4px);
 }
 
