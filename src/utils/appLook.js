@@ -6,17 +6,18 @@
 // App colour: the app's own accent (buttons, the open menu item, links, focus
 // rings, progress bars). Printed invoices and PDFs keep their own accent (Print
 // & PDF settings); index.css puts the default back inside the invoice sheet.
-// The default blue puts nothing on the page: the CSS as it always was.
+// The default emerald is the product accent; a saved user choice still wins.
 // A choice is stored even when it is the default, so a browser that picked
 // the default is not given another's choice back from the data folder.
 // Any colour is shifted lighter or darker until white text on it stays
 // readable: 4.5:1 in light mode; in dark mode between 3.6:1 against white and
-// 4.3:1 against the dark page, which is where the default blue sits.
+// 4.3:1 against the dark page, while dark-mode accent text stays legible.
 
 export const APP_COLOUR_KEY = 'freegstbill_appColour';
-export const DEFAULT_COLOUR = '#2563eb';
+export const DEFAULT_COLOUR = '#047857';
 export const APP_COLOURS = [
-  { name: 'Blue', hex: DEFAULT_COLOUR },
+  { name: 'Emerald', hex: DEFAULT_COLOUR },
+  { name: 'Blue', hex: '#2563eb' },
   { name: 'Indigo', hex: '#4f46e5' },
   { name: 'Purple', hex: '#7c3aed' },
   { name: 'Teal', hex: '#0f766e' },

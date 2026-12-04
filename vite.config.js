@@ -71,7 +71,7 @@ export default defineConfig({
         name: 'Bharat GST Free Billing',
         short_name: 'Bharat GST',
         description: 'Free GST invoicing & billing web software for India and 21 other countries. Tax invoices, GSTR-1 / GSTR-3B / GSTR-2B, TDS / TCS, UPI QR, multi-currency, inventory, recurring billing. Free forever.',
-        theme_color: '#1e40af',
+        theme_color: '#047857',
         background_color: '#f8fafc',
         display: 'standalone',
         // display_override gives Edge / Chrome the option to render in a

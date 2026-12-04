@@ -1122,7 +1122,7 @@ function App() {
     }} />,
     darkMode: (
       <button key={id} type="button" className="topbar-btn header-icon-btn" onClick={() => setDarkMode(d => !d)}
-        title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'} aria-label={darkMode ? 'Light mode' : 'Dark mode'}>
+        title={darkMode ? 'Switch to Professional Light theme' : 'Switch to Premium Dark theme'} aria-label={darkMode ? 'Switch to Professional Light theme' : 'Switch to Premium Dark theme'}>
         {darkMode ? <Sun size={17} /> : <Moon size={17} />}
       </button>
     ),

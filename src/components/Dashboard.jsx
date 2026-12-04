@@ -2,6 +2,8 @@ import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { FileText, Trash2, Plus, IndianRupee, Receipt, Edit3, Search, Copy, X, CheckCircle, Clock, AlertTriangle, MessageCircle, Mail, StickyNote, Send, Package, Download, Printer, Ban, Undo2, Eye, QrCode, Upload, ClipboardList, Truck, Smartphone, Sparkles, LifeBuoy } from 'lucide-react';
 import HelpButton from './HelpButton';
 import ExecutiveKpiGrid from './ExecutiveKpiGrid';
+import DashboardPulse from './DashboardPulse';
+import { buildDashboardTrend } from '../utils/dashboardTrend.js';
 import { getAllBills, saveBill, getAllProducts, applyStockChanges, getProfile, getAllClients, getStockAlertSettings, saveReceipt, deleteReceipt, getAllReceipts, reserveReceiptNo, markSavedPdfCancelled, getEnabledModules, trashBill, getTrashedBills, restoreBillFromTrash, purgeTrashedBill, syncTakenChallans } from '../store';
 import { formatCurrency, parseLocalDate, INVOICE_TYPES, getFYOptions, numberToWords, belongsToProfile, salesSign, isCancelledBill, markPaidPatch, markUnpaidPatch, stockEffect, appliedStock, stockDelta, SALES_INVOICE_TYPES, localToday, amountDue, paymentStatusFor, isModuleEnabled, TDS_SECTIONS, tdsSectionsFor, findLowStock, trackedStock, billMatchesSearch, clientKey } from '../utils';
 import { billInInr, billCurrency as fxBillCurrency, baseCurrencyOf } from '../utils/fx';
@@ -280,6 +282,7 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
   // Outstanding and the invoice count added up EVERY company's invoices while
   // the table underneath showed only one.
   const baseCur = baseCurrencyOf(profile);
+  const pulseMonths = useMemo(() => buildDashboardTrend(bills, baseCur), [bills, baseCur]);
   // v1.10.85 - the cards for a chosen period (by invoice date); remembered.
   const [cardPeriod, setCardPeriodState] = useState(() => readPref(CARD_PERIOD_KEY, 'all'));
   const [cardMonth, setCardMonthState] = useState(() => readPref(CARD_MONTH_KEY, ''));
@@ -1617,6 +1620,16 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
         </>}
         primary={<button className="btn btn-primary" onClick={onNew}><Plus size={18} /> New Invoice</button>}
       />
+
+      {billsLoaded && (
+        <DashboardPulse
+          months={pulseMonths}
+          currency={baseCur}
+          businessName={profile?.businessName}
+          onNew={onNew}
+          onOpenProducts={onOpenProducts}
+        />
+      )}
 
       {/* v1.10.69 - a new user used to land here on "No invoices yet." and
           nothing else. The welcome wizard does end with a list of what to do,

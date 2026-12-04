@@ -8,7 +8,7 @@ Only the **latest release** receives security fixes — please update to the lat
 
 | Version | Supported |
 | ------- | --------- |
-| Latest release (`v5.2.0` — [see Releases](https://github.com/abhishekagrahari307-max/Bharat-GST-Free-Billing/releases/latest)) | ✅ |
+| Latest release (`v6.2.0` — [see Releases](https://github.com/abhishekagrahari307-max/Bharat-GST-Free-Billing/releases/latest)) | ✅ |
 | Older versions | ❌ — please update first |
 
 ## Reporting a Vulnerability
