@@ -6,6 +6,7 @@ import HelpButton from './HelpButton';
 import PageHeader, { BarButton } from './PageHeader';
 import { getAllClients, getAllBills, deleteClient, saveClient, saveBill, getProfile, deleteReceipt, trashBill, getAllReceipts } from '../store';
 import { formatCurrency, INVOICE_TYPES, markPaidPatch, markUnpaidPatch, salesSign, countsAsSales, isCancelledBill, amountDue, localToday, parseLocalDate, belongsToProfile, businessKeyOf } from '../utils';
+import { triggerTrackedBrowserDownload } from '../utils/trackedDownload';
 import { getPrintSettings } from '../utils/printSettings';
 import { sendPdfOnWhatsApp, invoiceShareMessage, openWhatsAppShare } from '../utils/share';
 import { billPdfBlob, billPdfName } from '../utils/billPdf';
@@ -38,7 +39,7 @@ function getAccentRGB() {
 }
 import ClientModal from './ClientModal';
 import CsvListImport from './CsvListImport';
-import { clientsCsvToList, CLIENTS_SAMPLE } from '../utils/listCsv';
+import { clientsCsvToList, clientsToCsv, CLIENTS_SAMPLE } from '../utils/listCsv';
 // v1.10.86 - the client cards' "Sort by", remembered in this browser.
 import { useListSort, sortRows } from '../utils/listPrefs';
 
@@ -808,8 +809,10 @@ export default function ClientsView({ onEdit, onDuplicate, onNew, onPrint, onNew
     try {
       const data = { ...formData };
       if (editingClientId) data.id = editingClientId;
-      await saveClient(data);
-      toast(editingClientId ? 'Client updated' : 'Client added', 'success');
+      const saved = await saveClient(data);
+      toast(saved?.localOnly
+        ? `${data.name} saved on this device only. It will not sync across devices from this hosted app.`
+        : editingClientId ? 'Client updated' : 'Client added', saved?.localOnly ? 'warning' : 'success');
       closeForm();
       loadData();
     } catch {
@@ -863,6 +866,16 @@ export default function ClientsView({ onEdit, onDuplicate, onNew, onPrint, onNew
     window.open(`mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`, '_blank');
   };
 
+  const exportClientsCsv = () => {
+    if (!clients.length) { toast('No clients to export', 'warning'); return; }
+    triggerTrackedBrowserDownload({
+      blob: new Blob([clientsToCsv(clients)], { type: 'text/csv;charset=utf-8;' }),
+      filename: `Clients-${localToday()}.csv`,
+      label: `Export ${clients.length} clients`,
+    });
+    toast(`${clients.length} client records exported. Import this CSV on another device to transfer them.`, 'success');
+  };
+
   return (
     <div className="dashboard-container">
       {/* v1.10.86 - in the top bar: Import CSV and Add Client as icons. */}
@@ -873,6 +886,8 @@ export default function ClientsView({ onEdit, onDuplicate, onNew, onPrint, onNew
         secondary={<>
           <BarButton icon={Upload} label="Import CSV" onClick={() => setShowImport(true)}
             title="Import CSV: add clients from a CSV, an Excel file (.xlsx, such as Vyapar's) or Tally's masters export (.xml)" />
+          <BarButton icon={Download} label="Export CSV" onClick={exportClientsCsv}
+            title="Export all client details to a CSV backup or transfer file" />
           <BarButton icon={FileText} label="New Invoice" onClick={onNew} />
         </>}
         primary={<button className="btn btn-primary" onClick={() => openAddClient()}><UserPlus size={18} /> Add Client</button>}

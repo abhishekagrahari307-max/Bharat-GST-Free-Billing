@@ -37,10 +37,22 @@ const CLIENT_FIELDS = {
   phone: ['phone', 'mobile', 'phone number', 'phone no', 'mobile no', 'contact no', 'party phone no'],
   email: ['email', 'email id'],
   address: ['address', 'billing address'],
-  state: ['state'],
+  city: ['city', 'town'],
+  pin: ['pin', 'pincode', 'postal code', 'zip'],
+  state: ['state', 'province'],
+  country: ['country'],
+  isSEZ: ['sez', 'sez unit', 'is sez'],
+  isDeemedExport: ['deemed export', 'is deemed export'],
+  creditLimit: ['credit limit', 'credit-limit'],
+  priceLevel: ['price level', 'customer price level'],
+  preferredPaperSize: ['preferred paper size', 'paper size'],
+  preferredCurrency: ['preferred currency', 'currency'],
+  autoPrint: ['auto print', 'auto-print'],
   // v1.10.86 (#214) - optional: what they owed you when you started (a
   // minus amount: their advance), as on 1 April of this financial year.
   openingBalance: ['opening balance', 'opening bal', 'opening balance amount'],
+  openingBalanceDate: ['opening balance date', 'opening as on', 'as on'],
+  openingBalanceType: ['opening balance type', 'balance type'],
 };
 
 // Already in the list (trimmed name, any case), or a repeat inside the file.
@@ -191,10 +203,28 @@ export function clientsCsvToList(text, existing = [], today = '') {
     if (!name) continue;
     const opening = toNum(r.openingBalance);
     if (!Number.isFinite(opening)) { out.errors.push(`Row ${r._line} (${name}): Opening Balance must be a number`); continue; }
+    const creditLimit = toNum(r.creditLimit);
+    if (!Number.isFinite(creditLimit) || creditLimit < 0) { out.errors.push(`Row ${r._line} (${name}): Credit Limit must be 0 or more`); continue; }
+    if (r.openingBalanceDate && !/^\d{4}-\d{2}-\d{2}$/.test(r.openingBalanceDate)) {
+      out.errors.push(`Row ${r._line} (${name}): Opening Balance Date must use YYYY-MM-DD`); continue;
+    }
     if (seen(name)) { out.skipped++; continue; }
+    const autoPrint = /^(?:1|true|yes|y)$/i.test(String(r.autoPrint || '').trim());
+    const openingType = String(r.openingBalanceType || '').toLowerCase() === 'advance' || opening < 0 ? 'advance' : 'receivable';
     out.clients.push({
       name, address: r.address || '', state: r.state || '', gstin: (r.gstin || '').toUpperCase(), email: r.email || '', phone: r.phone || '',
-      ...(Math.abs(opening) > 0.005 ? openingFields({ openingBalance: Math.abs(opening), openingBalanceType: opening < 0 ? 'advance' : 'receivable' }, '', today || localToday()) : {}),
+      ...(r.city ? { city: r.city } : {}), ...(r.pin ? { pin: r.pin } : {}), ...(r.country ? { country: r.country } : {}),
+      ...( /^(?:1|true|yes|y)$/i.test(String(r.isSEZ || '').trim()) ? { isSEZ: true } : {}),
+      ...( /^(?:1|true|yes|y)$/i.test(String(r.isDeemedExport || '').trim()) ? { isDeemedExport: true } : {}),
+      ...(creditLimit > 0 ? { creditLimit } : {}),
+      ...(r.priceLevel ? { priceLevel: r.priceLevel } : {}),
+      ...(r.preferredPaperSize ? { preferredPaperSize: r.preferredPaperSize } : {}),
+      ...(r.preferredCurrency ? { preferredCurrency: r.preferredCurrency } : {}),
+      ...(autoPrint ? { autoPrint: true } : {}),
+      ...(Math.abs(opening) > 0.005 ? openingFields({
+        openingBalance: Math.abs(opening), openingBalanceType: openingType,
+        openingBalanceDate: r.openingBalanceDate,
+      }, '', today || localToday()) : {}),
     });
   }
   return out;
@@ -206,6 +236,23 @@ export const PRODUCTS_SAMPLE = [
   toCsvLine(['Demo A4 Paper Ream 75 GSM', 'Goods', '4802', 'Nos', 220, 280, 340, 18, 50, 'Sample goods row - replace with your own', '']),
   toCsvLine(['Demo Printing service', 'Service', '998912', 'Page', '', 5, '', 18, '', 'Sample service row - a service has no stock', '']),
 ].join('\n');
+
+export const CLIENTS_EXPORT_HEADERS = [
+  'Name', 'GSTIN', 'Phone', 'Email', 'Address', 'City', 'PIN', 'State', 'Country', 'SEZ', 'Deemed Export',
+  'Credit Limit', 'Price Level', 'Preferred Paper Size', 'Preferred Currency', 'Auto Print',
+  'Opening Balance', 'Opening Balance Date', 'Opening Balance Type',
+];
+
+export function clientsToCsv(clients = []) {
+  const rows = (clients || []).map((client) => [
+    client.name, client.gstin, client.phone, client.email, client.address, client.city, client.pin, client.state, client.country,
+    client.isSEZ ? 'yes' : 'no', client.isDeemedExport ? 'yes' : 'no', client.creditLimit, client.priceLevel,
+    client.preferredPaperSize, client.preferredCurrency, client.autoPrint ? 'yes' : 'no',
+    client.openingBalance ? (client.openingBalanceType === 'advance' ? -Number(client.openingBalance) : Number(client.openingBalance)) : '',
+    client.openingBalanceDate, client.openingBalanceType,
+  ]);
+  return [toCsvLine(CLIENTS_EXPORT_HEADERS), ...rows.map(toCsvLine)].join('\n');
+}
 
 export const CLIENTS_SAMPLE = [
   toCsvLine(['Name', 'GSTIN', 'Phone', 'Email', 'Address', 'State']),

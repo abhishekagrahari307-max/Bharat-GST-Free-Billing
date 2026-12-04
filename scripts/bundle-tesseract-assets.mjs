@@ -1,5 +1,5 @@
 // v1.10.33 — Bundle tesseract.js worker, core (WASM + JS glue), and the
-// English traineddata into public/tesseract/ so the OCR feature runs
+// English + Hindi traineddata into public/tesseract/ so OCR runs
 // fully offline. Runs at `npm install` time (postinstall) and again
 // before every build so a fresh clone or a bumped tesseract version
 // picks up the new files automatically.
@@ -88,6 +88,25 @@ async function downloadTraineddata(target) {
   console.log(`  ✓ eng.traineddata written (${(buf.length / 1024 / 1024).toFixed(1)}MB, sha256:${sha}…)`);
 }
 
+async function downloadHindiTraineddata(target) {
+  const minBytes = 500_000;
+  try {
+    const current = await stat(target);
+    if (current.size >= minBytes) {
+      console.log(`  ✓ hin.traineddata already present (${target})`);
+      return;
+    }
+  } catch { /* extract the installed package below */ }
+  const localGz = join(NODE_MODULES, '@tesseract.js-data', 'hin', '4.0.0_best_int', 'hin.traineddata.gz');
+  const gzBuf = await readFile(localGz);
+  const buf = gunzipSync(gzBuf);
+  if (buf.length < minBytes) throw new Error(`Hindi traineddata suspiciously small (${buf.length} bytes)`);
+  await ensureDir(dirname(target));
+  await writeFile(target, buf);
+  const sha = createHash('sha256').update(buf).digest('hex').slice(0, 12);
+  console.log(`  ✓ hin.traineddata extracted from @tesseract.js-data/hin (${(buf.length / 1024 / 1024).toFixed(1)}MB, sha256:${sha}…)`);
+}
+
 async function main() {
   // Skip if tesseract.js hasn't been installed yet — postinstall can fire
   // before all deps are on disk in some npm topologies.
@@ -149,6 +168,7 @@ async function main() {
   // 3. English traineddata — network fetch, but ONE time at install.
   const langTarget = join(LANG_OUT, 'eng.traineddata');
   await downloadTraineddata(langTarget);
+  await downloadHindiTraineddata(join(LANG_OUT, 'hin.traineddata'));
 
   console.log('Done. Restart dev server / rebuild for changes to take effect.');
 }

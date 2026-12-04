@@ -12,7 +12,7 @@
 
 import { toCsvCell, toCsvLine } from '../src/utils.js';
 import { dateOrderNote, parseCsv, toIsoDate, toNum, salesCsvToBills, billsToSalesCsv, purchaseCsvToRecords, purchasesToCsv, SALES_TEMPLATE, PURCHASE_TEMPLATE, receivedByInvoice, newProductsFromBills, marketplaceOrdersTable } from '../src/utils/bulkCsv.js';
-import { productsCsvToList, clientsCsvToList } from '../src/utils/listCsv.js';
+import { productsCsvToList, clientsCsvToList, clientsToCsv } from '../src/utils/listCsv.js';
 import { readFileSync } from 'fs';
 
 let passed = 0, failed = 0;
@@ -245,6 +245,15 @@ console.log('\n[#130] Files exported from Vyapar (layouts seen in real exports)'
     ['Riya Sharma', '', '9876543210', 'riya@example.com', '4 Mall Road, Ludhiana', 'Punjab'],
   ]);
   eq(parties.clients.map((c) => `${c.name}|${c.phone}|${c.address}`).join(), 'Riya Sharma|9876543210|4 Mall Road, Ludhiana', 'Vyapar party columns map onto clients');
+  const transfer = clientsCsvToList([
+    ['Name', 'Phone', 'Email', 'Address', 'City', 'PIN', 'State', 'Country', 'SEZ', 'Deemed Export', 'Credit Limit', 'Price Level', 'Preferred Paper Size', 'Preferred Currency', 'Auto Print', 'Opening Balance', 'Opening Balance Date', 'Opening Balance Type'],
+    ['Riya Sharma', '9876543210', 'riya@example.com', '4 Mall Road', 'Ludhiana', '141001', 'Punjab', 'India', 'yes', 'no', '50000', 'wholesale', 'a5', 'INR', 'yes', '-1500', '2026-04-01', 'advance'],
+  ]).clients[0];
+  eq(`${transfer.city}|${transfer.pin}|${transfer.country}|${!!transfer.isSEZ}|${!!transfer.isDeemedExport}|${transfer.creditLimit}|${transfer.priceLevel}|${transfer.preferredPaperSize}|${!!transfer.autoPrint}`, 'Ludhiana|141001|India|true|false|50000|wholesale|a5|true', 'full client data export can be imported on another device');
+  eq(`${transfer.openingBalance}|${transfer.openingBalanceType}|${transfer.openingBalanceDate}`, '1500|advance|2026-04-01', 'client opening balance date and advance direction survive CSV transfer');
+  const exported = clientsToCsv([{ name: 'Riya Sharma', city: 'Ludhiana', pin: '141001', country: 'India', gstin: '03ABCDE1234F1Z5', isSEZ: true, creditLimit: 50000, preferredPaperSize: 'a5', autoPrint: true, openingBalance: 1500, openingBalanceDate: '2026-04-01', openingBalanceType: 'advance' }]);
+  const roundTrip = clientsCsvToList(exported).clients[0];
+  eq(`${roundTrip.name}|${roundTrip.city}|${roundTrip.gstin}|${roundTrip.isSEZ}|${roundTrip.creditLimit}|${roundTrip.autoPrint}|${roundTrip.openingBalanceType}`, 'Riya Sharma|Ludhiana|03ABCDE1234F1Z5|true|50000|true|advance', 'the actual client export/import preserves profile fields for cross-device transfer');
   eq(toIsoDate('45383'), '2024-04-01', 'a date number in a CSV too');
   eq(toIsoDate('2026'), '', 'a plain year is not a date');
 }

@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
-import { X } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { X, Mic, ContactRound, ScanLine, ClipboardPaste, LoaderCircle } from 'lucide-react';
+import { parseClientContactText, parseVCardContact } from '../utils/clientDataCapture';
 import { getCountryConfig, getStatesForCountry, detectCountryFromBrowser, getCountriesForRegion, PAPER_SIZES, decodeGstin, COUNTRIES, localToday } from '../utils';
 import { validateClientDetails, validateGstinForCountry } from '../utils/profileValidation';
 import { fyStartDate, openingFields } from '../utils/clientLedger';
@@ -35,6 +36,13 @@ export default function ClientModal({ show, onClose, onSave, client, isEditing, 
   const [form, setForm] = useState({ ...emptyForm });
   const [taxIdWarning, setTaxIdWarning] = useState('');
   const [errors, setErrors] = useState({});
+  const [captureStatus, setCaptureStatus] = useState('');
+  const [captureBusy, setCaptureBusy] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [pasteOpen, setPasteOpen] = useState(false);
+  const [pastedDetails, setPastedDetails] = useState('');
+  const captureFileRef = useRef(null);
+  const vcardFileRef = useRef(null);
 
   useEffect(() => {
     if (show && client) {
@@ -57,6 +65,11 @@ export default function ClientModal({ show, onClose, onSave, client, isEditing, 
     } else if (show) {
       setForm({ ...emptyForm });
     }
+    if (show) {
+      setCaptureStatus('');
+      setPasteOpen(false);
+      setPastedDetails('');
+    }
     setTaxIdWarning('');
     setErrors({});
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -69,6 +82,128 @@ export default function ClientModal({ show, onClose, onSave, client, isEditing, 
   // v1.10.83 - a client in another country than the business.
   const abroad = !!form.country && form.country !== (defaultCountry || 'India');
   const currencyCodes = [...new Set(COUNTRIES.map(c => c.currency))];
+
+  const applyCapturedDetails = (details, source) => {
+    const fields = ['name', 'address', 'city', 'pin', 'state', 'gstin', 'email', 'phone', 'country'];
+    const patch = Object.fromEntries(fields
+      .filter((key) => details?.[key] !== undefined && details[key] !== null && String(details[key]).trim())
+      .map((key) => [key, String(details[key]).trim()]));
+    if (!Object.keys(patch).length) {
+      setCaptureStatus(`No client details were detected from ${source}. You can type or paste the details instead.`);
+      return false;
+    }
+    setForm((previous) => {
+      const next = { ...previous, ...patch };
+      if (next.country === 'India' && next.gstin && !next.state) {
+        const decoded = decodeGstin(next.gstin);
+        if (decoded?.checksumOk && decoded.state) next.state = decoded.state;
+      }
+      return next;
+    });
+    setErrors((previous) => Object.fromEntries(Object.entries(previous).filter(([key]) => !patch[key])));
+    setTaxIdWarning('');
+    setCaptureStatus(`${Object.keys(patch).length} field${Object.keys(patch).length === 1 ? '' : 's'} filled from ${source}. Review and correct them before saving.`);
+    return true;
+  };
+
+  const chooseDeviceContact = async () => {
+    try {
+      if (typeof navigator === 'undefined' || !navigator.contacts?.select) {
+        setCaptureStatus('This browser does not provide the Contacts picker. Import a .vcf contact file or paste contact details.');
+        vcardFileRef.current?.click();
+        return;
+      }
+      const contacts = await navigator.contacts.select(['name', 'tel', 'email', 'address'], { multiple: false });
+      const contact = contacts?.[0];
+      if (!contact) return;
+      const first = (value) => Array.isArray(value) ? value[0] : value;
+      const address = first(contact.address);
+      applyCapturedDetails({
+        name: first(contact.name), phone: first(contact.tel), email: first(contact.email),
+        address: address && typeof address === 'object'
+          ? [address.addressLine?.join?.(' '), address.city, address.region, address.postalCode].filter(Boolean).join(', ')
+          : address,
+        city: address?.city, state: address?.region, pin: address?.postalCode,
+        country: address?.country,
+      }, 'device contacts');
+    } catch (error) {
+      if (error?.name !== 'AbortError') setCaptureStatus('Could not read that contact. You can import a .vcf file or type the details.');
+    }
+  };
+
+  const startVoiceCapture = () => {
+    const Recognition = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
+    if (!Recognition) {
+      setCaptureStatus('Voice entry needs a browser with speech recognition (for example Chrome). Use contact import, scan, or paste instead.');
+      return;
+    }
+    try {
+      const recognition = new Recognition();
+      recognition.lang = 'hi-IN';
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      setCaptureBusy(true);
+      setCaptureStatus('Listening… say the client name, phone, email, GSTIN, address, city and PIN.');
+      recognition.onresult = (event) => {
+        const transcript = [...(event.results || [])].map((result) => result?.[0]?.transcript || '').join(' ');
+        applyCapturedDetails(parseClientContactText(transcript), 'voice input');
+      };
+      recognition.onerror = (event) => setCaptureStatus(event?.error === 'not-allowed'
+        ? 'Microphone access was blocked. Allow it in browser settings, then try again.'
+        : `Voice entry stopped (${event?.error || 'no speech detected'}). You can try again or use another input method.`);
+      recognition.onend = () => setCaptureBusy(false);
+      recognition.start();
+    } catch {
+      setCaptureBusy(false);
+      setCaptureStatus('Could not start voice entry. Check microphone permission and try again.');
+    }
+  };
+
+  const handleCaptureFile = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setCaptureBusy(true);
+    try {
+      if (/\.vcf$/i.test(file.name) || /vcard/i.test(file.type)) {
+        applyCapturedDetails(parseVCardContact(await file.text()), 'VCF contact file');
+        return;
+      }
+      if (!file.type.startsWith('image/')) {
+        setCaptureStatus('Choose an image of a visiting card/GST document or a .vcf contact file.');
+        return;
+      }
+      setCaptureStatus('Scanning image on this device…');
+      const Tesseract = await import('tesseract.js');
+      const [localAssets, hasHindiData] = await Promise.all([
+        fetch('./tesseract/worker.min.js', { method: 'HEAD' })
+          .then((response) => response.ok && !String(response.headers.get('content-type') || '').includes('text/html'))
+          .catch(() => false),
+        fetch('./tesseract/lang/hin.traineddata', { method: 'HEAD' })
+          .then((response) => response.ok && !String(response.headers.get('content-type') || '').includes('text/html'))
+          .catch(() => false),
+      ]);
+      // Vercel/Desktop use bundled, offline traineddata. GitHub Pages omits
+      // multi-megabyte OCR binaries from its repo root, so fetch the Hindi +
+      // English models from the CSP-allowed jsDelivr mirror on first scan.
+      const language = !localAssets || hasHindiData ? 'eng+hin' : 'eng';
+      const worker = await Tesseract.createWorker(language, 1, localAssets ? {
+        workerPath: './tesseract/worker.min.js', corePath: './tesseract/core', langPath: './tesseract/lang', gzip: false,
+      } : {
+        langPath: 'https://cdn.jsdelivr.net/gh/tesseract-ocr/tessdata_fast@main', gzip: false,
+      });
+      try {
+        const { data } = await worker.recognize(file);
+        applyCapturedDetails(parseClientContactText(data?.text || ''), 'scanned image');
+      } finally {
+        await worker.terminate();
+      }
+    } catch (error) {
+      setCaptureStatus(`Could not read those details (${error?.message || 'scan failed'}). You can type or paste them instead.`);
+    } finally {
+      setCaptureBusy(false);
+    }
+  };
 
   // v1.10.68 (#68, idea from @deppen12) — a GSTIN already says which state the
   // client is registered in and carries a checksum, so fill the state in and
@@ -86,7 +221,8 @@ export default function ClientModal({ show, onClose, onSave, client, isEditing, 
     }
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    if (saving) return;
     const check = validateClientDetails(form);
     if (!check.ok) {
       setErrors(check.errors);
@@ -95,22 +231,62 @@ export default function ClientModal({ show, onClose, onSave, client, isEditing, 
     }
     setErrors({});
     const limit = Number(form.creditLimit);
-    onSave({
+    const payload = {
       ...form,
+      name: String(form.name || '').trim(),
       gstin: (form.gstin || '').trim().toUpperCase(),
       creditLimit: Number.isFinite(limit) && limit > 0 ? Math.round(limit * 100) / 100 : '',
       ...openingFields(form, businessKey, localToday()),
-    });
+    };
+    setSaving(true);
+    try {
+      await onSave(payload);
+    } catch (error) {
+      toast(error?.message || 'Could not save this client. Please check the connection and try again.', 'error');
+    } finally {
+      setSaving(false);
+    }
   };
   const levels = activePriceLevels();
 
   return (
     <div className="modal-overlay">
-      <div className="modal-content" style={{ maxWidth: '520px' }}>
+      <div className="modal-content client-modal-content" style={{ maxWidth: '520px' }}>
         <div className="flex justify-between items-center mb-4">
           <h3 className="section-title" style={{ margin: 0 }}>{isEditing ? 'Edit Client' : 'Add New Client'} <HelpButton title="Adding and editing a client" doc="clients#client-form" size={16} /></h3>
           <button type="button" className="icon-btn" onClick={onClose} title="Close"><X size={18} /></button>
         </div>
+        <section className="client-capture-tools" aria-label="Auto-fill client details">
+          <div className="client-capture-title">Fill details faster <span>Check everything before saving</span></div>
+          <div className="client-capture-actions">
+            <button type="button" className="btn btn-secondary" disabled={captureBusy || saving} onClick={startVoiceCapture}>
+              {captureBusy ? <LoaderCircle size={15} className="spin" /> : <Mic size={15} />} Voice
+            </button>
+            <button type="button" className="btn btn-secondary" disabled={captureBusy || saving} onClick={() => captureFileRef.current?.click()}>
+              <ScanLine size={15} /> Scan photo
+            </button>
+            <button type="button" className="btn btn-secondary" disabled={captureBusy || saving} onClick={chooseDeviceContact}>
+              <ContactRound size={15} /> Phone contact
+            </button>
+            <button type="button" className="btn btn-secondary" disabled={captureBusy || saving} onClick={() => vcardFileRef.current?.click()}>
+              <ContactRound size={15} /> Import .vcf
+            </button>
+            <button type="button" className="btn btn-secondary client-capture-paste-toggle" disabled={captureBusy || saving} onClick={() => setPasteOpen((open) => !open)}>
+              <ClipboardPaste size={15} /> Paste details
+            </button>
+          </div>
+          <input ref={captureFileRef} type="file" accept="image/*" capture="environment" hidden onChange={handleCaptureFile} aria-label="Take or choose a client document photo" />
+          <input ref={vcardFileRef} type="file" accept=".vcf,text/vcard" hidden onChange={handleCaptureFile} aria-label="Import a VCF contact file" />
+          {pasteOpen && (
+            <div className="client-capture-paste">
+              <textarea className="form-input" rows={3} value={pastedDetails} onChange={(event) => setPastedDetails(event.target.value)}
+                placeholder={'Paste text such as:\nClient: Sharma Traders\nPhone: 9876543210\nGSTIN: 09ABCDE1234F1Z5'} />
+              <button type="button" className="btn btn-primary" onClick={() => applyCapturedDetails(parseClientContactText(pastedDetails), 'pasted text')}>Fill form</button>
+            </div>
+          )}
+          <p className="client-capture-hint">Photo text is processed on this device; the first scan may download OCR language files. Voice recognition/privacy depends on your browser. Auto-filled values stay editable; review before saving.</p>
+          {captureStatus && <div className="client-capture-status" role="status" aria-live="polite">{captureStatus}</div>}
+        </section>
         <div className="grid grid-cols-2 gap-4">
           <div className="form-group" style={{ gridColumn: 'span 2' }}>
             <label className="form-label">Client / Business Name *</label>
@@ -333,9 +509,11 @@ export default function ClientModal({ show, onClose, onSave, client, isEditing, 
             </div>
           </div>
         </div>
-        <div className="flex gap-2 justify-end mt-4">
-          <button type="button" className="btn btn-secondary" onClick={onClose}>Cancel</button>
-          <button type="button" className="btn btn-primary" onClick={handleSave}>{isEditing ? 'Update Client' : 'Save Client'}</button>
+        <div className="flex gap-2 justify-end mt-4 client-modal-actions">
+          <button type="button" className="btn btn-secondary" onClick={onClose} disabled={saving}>Cancel</button>
+          <button type="button" className="btn btn-primary" onClick={handleSave} disabled={saving} aria-busy={saving}>
+            {saving ? <><LoaderCircle size={15} className="spin" /> Saving…</> : isEditing ? 'Update Client' : 'Save Client'}
+          </button>
         </div>
       </div>
     </div>

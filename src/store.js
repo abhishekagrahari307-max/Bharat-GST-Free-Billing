@@ -10,6 +10,7 @@ import { DEFAULT_LEVEL_NAMES, normaliseLevelNames, priceLevelList } from './util
 import { logProblem } from './utils/problemLog';
 import { setUpdateProgress } from './utils/updateNotice';
 import { defaultTermsFor } from './utils/termsDefaults';
+import { createClientPersistence } from './utils/clientPersistence';
 
 const API = '/api';
 
@@ -478,19 +479,16 @@ export const getProfile = async () => {
 };
 
 // ---- Saved Clients ----
-export const saveClient = async (client) => {
-  const res = await apiFetch(`${API}/clients`, { method: 'POST', body: JSON.stringify(client) });
-  if (res.id) client.id = res.id;
-  return client;
+// Desktop persists through /api/clients; static hosting and the Vercel
+// cloud-only API currently lack this CRUD endpoint. Keep client entry usable
+// in those hosted builds with a durable, clearly disclosed browser-local store.
+const browserStorage = () => {
+  try { return globalThis.localStorage || null; } catch { return null; }
 };
-
-export const getAllClients = async () => {
-  return apiFetch(`${API}/clients`);
-};
-
-export const deleteClient = async (id) => {
-  return apiFetch(`${API}/clients/${encodeURIComponent(id)}`, { method: 'DELETE' });
-};
+const clientPersistence = createClientPersistence({ apiFetch, storage: browserStorage() });
+export const saveClient = (client) => clientPersistence.saveClient(client);
+export const getAllClients = () => clientPersistence.getAllClients();
+export const deleteClient = (id) => clientPersistence.deleteClient(id);
 
 // ---- Terms Templates ----
 export const getTermsTemplates = async () => {
