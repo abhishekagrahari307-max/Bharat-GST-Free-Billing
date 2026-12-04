@@ -9,6 +9,9 @@ import { queryOfflineMunimRag } from '../src/utils/lexicalRagEngine.js';
 import { FREE_AI_MODELS, invokeFreeAiChat } from '../src/utils/freeAiModels.js';
 import { playWelcomeVoice } from '../src/utils/welcomeSound.js';
 import { TOUR_STEPS } from '../src/utils/guidedTour.js';
+import { createBrowserClientStore, isClientApiUnavailable, mergeBrowserAndServerClients } from '../src/utils/browserClientStore.js';
+import { parseClientContactText, parseVCardContact } from '../src/utils/clientDataCapture.js';
+import { createClientPersistence } from '../src/utils/clientPersistence.js';
 import {
   DownloadSizeLimitError,
   fetchJsonBounded,
@@ -95,6 +98,63 @@ await test('guided tour has five narrated English/Hinglish steps and app targets
     assert.ok(step.title);
     assert.ok(step.bodyEn && step.bodyHi);
   }
+});
+
+await test('hosted client records save locally and remain available after reload', () => {
+  const values = new Map();
+  const browserStore = createBrowserClientStore({
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, String(value)),
+  }, { now: () => '2026-12-03T00:00:00.000Z', makeId: () => 'cli-local-1' });
+  const saved = browserStore.save({ name: 'Ravi Store', phone: '9876543210' });
+  assert.equal(saved.localOnly, true);
+  assert.equal(createBrowserClientStore({ getItem: (key) => values.get(key) }).list()[0].phone, '9876543210');
+  assert.equal(isClientApiUnavailable(Object.assign(new Error('Unknown API endpoint'), { status: 404 })), true);
+  assert.equal(isClientApiUnavailable(Object.assign(new Error('server failed'), { status: 500 })), false);
+  assert.deepEqual(mergeBrowserAndServerClients([{ id: 'server', name: 'Ravi Store' }], [{ name: ' ravi  store ', city: 'Lucknow' }])[0].city, 'Lucknow');
+  browserStore.remove('cli-local-1');
+  assert.equal(browserStore.list().length, 0);
+});
+
+await test('client details autofill parses voice, contact-card text, and VCF records', () => {
+  const spoken = parseClientContactText('Client name Ravi Sharma phone 9876543210 email ravi@example.in GSTIN 09ABCDE1234F1Z5 address 12 Hazratganj city Lucknow state Uttar Pradesh pin 226001');
+  assert.equal(spoken.name, 'Ravi Sharma');
+  assert.equal(spoken.phone, '9876543210');
+  assert.equal(spoken.email, 'ravi@example.in');
+  assert.equal(spoken.gstin, '09ABCDE1234F1Z5');
+  assert.equal(spoken.pin, '226001');
+  const scanned = parseClientContactText('Sharma Traders\nPhone: 9876543210\nEmail: info@sharma.in\nGSTIN: 09ABCDE1234F1Z5');
+  assert.equal(scanned.name, 'Sharma Traders');
+  assert.equal(scanned.email, 'info@sharma.in');
+  const vcard = parseVCardContact('BEGIN:VCARD\nFN:Ravi Sharma\nTEL;TYPE=CELL:+919876543210\nEMAIL:ravi@example.in\nEND:VCARD');
+  assert.equal(vcard.name, 'Ravi Sharma');
+  assert.equal(vcard.phone, '+919876543210');
+  const hindi = parseClientContactText('ग्राहक का नाम: रवि शर्मा\nफोन: ९८७६५४३२१०\nपिन कोड: २२६००१');
+  assert.equal(hindi.name, 'रवि शर्मा');
+  assert.equal(hindi.phone, '9876543210');
+  assert.equal(hindi.pin, '226001');
+});
+
+await test('client CRUD falls back on unsupported hosted API and surfaces server errors', async () => {
+  const values = new Map();
+  let unavailable = true;
+  const persistence = createClientPersistence({
+    storage: {
+      getItem: (key) => values.get(key) ?? null,
+      setItem: (key, value) => values.set(key, String(value)),
+    },
+    apiFetch: async (_url, options = {}) => {
+      if (unavailable) throw Object.assign(new Error('Unknown API endpoint'), { status: 404 });
+      throw Object.assign(new Error('temporary backend failure'), { status: 500 });
+    },
+  });
+  const saved = await persistence.saveClient({ name: 'Hosted Shop', phone: '9876543210' });
+  assert.equal(saved.localOnly, true);
+  assert.equal((await persistence.getAllClients())[0].name, 'Hosted Shop');
+  await persistence.deleteClient(saved.id);
+  assert.equal((await persistence.getAllClients()).length, 0);
+  unavailable = false;
+  await assert.rejects(persistence.saveClient({ name: 'Must not be hidden' }), /temporary backend failure/);
 });
 
 await test('external URL protocol allowlist rejects script and protocol-relative URLs', () => {

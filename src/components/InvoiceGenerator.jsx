@@ -2478,7 +2478,7 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
   const handleClientModalSave = async (formData) => {
     const data = { ...formData };
     if (isEditingClient && modalClient?.id) data.id = modalClient.id;
-    await saveClient(data);
+    const saved = await saveClient(data);
     const updated = await getAllClients();
     setSavedClients(updated);
     // Sync the invoice form with the FULL saved record — dropping
@@ -2500,11 +2500,15 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
     if (!editingSaved) setCurrency(currencyForClient(data, profile, { preferred: data.preferredCurrency, lastForeign: invoiceOptions.lastForeignCurrency }));
     if (isEditingClient && modalClient?.id) {
       setSelectedClientId(modalClient.id);
-      toast(`Client "${data.name}" updated!`, 'success');
+      toast(saved?.localOnly
+        ? `Client "${data.name}" saved on this device only. This hosted app does not sync client records across devices.`
+        : `Client "${data.name}" updated!`, saved?.localOnly ? 'warning' : 'success');
     } else {
       const found = updated.find(c => clientKey(c.name) === clientKey(data.name) && !savedClients.some(old => old.id === c.id));
       if (found) setSelectedClientId(found.id);
-      toast(`Client "${data.name}" saved!`, 'success');
+      toast(saved?.localOnly
+        ? `Client "${data.name}" saved on this device only. This hosted app does not sync client records across devices.`
+        : `Client "${data.name}" saved!`, saved?.localOnly ? 'warning' : 'success');
     }
     setShowClientModal(false);
   };
