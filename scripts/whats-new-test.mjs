@@ -45,7 +45,7 @@ for (const hex of [...APP_COLOURS.map((c) => c.hex), ...odd]) {
   eq(contrast(l, '#ffffff') >= 4.5, true, `${hex} light: white text ${contrast(l, '#ffffff').toFixed(2)}:1 on ${l}`);
   eq(contrast(d, '#ffffff') >= 3.6 && contrast(d, '#0f172a') >= 4.2, true, `${hex} dark: ${d} white ${contrast(d, '#ffffff').toFixed(2)}, page ${contrast(d, '#0f172a').toFixed(2)}`);
 }
-eq(palette(DEFAULT_COLOUR).light['--primary'], DEFAULT_COLOUR, 'The default blue is kept as it is in light mode');
+eq(palette(DEFAULT_COLOUR).light['--primary'], DEFAULT_COLOUR, 'The default emerald is kept as it is in light mode');
 eq(palette('nonsense').light['--primary'], DEFAULT_COLOUR, 'A bad value falls back to the default');
 
 // v1.10.87 - the Update window: the release page's What's new bullets as plain text.

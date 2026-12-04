@@ -16,24 +16,23 @@
   /* v1.10.83 - the browser's own pop-ups (suggestion lists, date pickers)
      follow the app's theme, not Windows dark mode. */
   color-scheme: light;
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
-  --primary-light: rgba(37, 99, 235, 0.08);
+  --primary: #047857;
+  --primary-hover: #03553e;
+  --primary-light: rgba(4, 120, 87, 0.08);
   /* v1.10.40 — RGB channels of --primary for rgba() composition.
      html2canvas (which rasterizes the invoice for the PDF) does NOT
      support color-mix(in oklab, …) — reported as "Attempting to parse
      an unsupported color function oklab" on Save & Download. So all
      dynamic tints that used to be color-mix now use rgba(var(--primary-rgb), α). */
-  --primary-rgb: 37, 99, 235;
-  --primary-darker: #1e3a8a;
-  /* v1.10.86 - lighter shades of the accent, for text on dark surfaces; the
-     App colour (utils/appColour.js) sets all of these for its own colour. */
-  --primary-soft: #60a5fa;
-  --primary-pale: #93c5fd;
+  --primary-rgb: 4, 120, 87;
+  --primary-darker: #024834;
+  /* Lighter shades for accent text on dark surfaces. */
+  --primary-soft: #68ae9a;
+  --primary-pale: #a7d0c4;
   --bg: #f4f6fa;
   --bg-app: #f4f6fa;
   --bg-primary: #f4f6fa;
-  --bg-sidebar: #0f172a;
+  --bg-sidebar: #0b1728;
   --bg-sidebar-hover: rgba(255, 255, 255, 0.08);
   --bg-secondary: #f8fafc;       /* card / inset surface — light grey on light, dark slate on dark */
   --bg-subtle: #f8fafc;
@@ -48,17 +47,19 @@
   --text-secondary: #475569;
   --text-muted: #94a3b8;
   --text-on-dark: #f8fafc;
-  --brand-primary: #2563eb;
-  --brand-primary-hover: #1d4ed8;
-  --brand-accent: #0ea5e9;
-  --brand-gradient: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+  --brand-primary: #047857;
+  --brand-primary-hover: #065f46;
+  --brand-accent: #d99a16;
+  --brand-gradient: linear-gradient(135deg, #047857 0%, #0f766e 100%);
+  --accent-gold: #d99a16;
+  --accent-gold-soft: rgba(217, 154, 22, 0.14);
   --status-success: #10b981;
   --status-warning: #f59e0b;
   --status-danger: #ef4444;
   --border: rgba(226, 232, 240, 0.9);
   --border-color: #e2e8f0;       /* solid border alias for inline styles */
   --border-subtle: #e2e8f0;
-  --border-focus: #3b82f6;
+  --border-focus: #047857;
   --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
   --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.06);
   --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.12);
@@ -89,17 +90,17 @@
 /* Dark Mode */
 [data-theme="dark"] {
   color-scheme: dark;
-  --primary: #3b82f6;
-  --primary-hover: #2563eb;
-  --primary-light: rgba(59, 130, 246, 0.12);
-  --primary-rgb: 59, 130, 246;
-  --primary-darker: #1e3a8a;
-  --primary-soft: #60a5fa;
-  --primary-pale: #93c5fd;
+  --primary: #04916b;
+  --primary-hover: #03694e;
+  --primary-light: rgba(4, 145, 107, 0.12);
+  --primary-rgb: 4, 145, 107;
+  --primary-darker: #025740;
+  --primary-soft: #4fb297;
+  --primary-pale: #9bd3c4;
   --bg: #090d16;
   --bg-app: #090d16;
   --bg-primary: #090d16;
-  --bg-sidebar: #060911;
+  --bg-sidebar: #060b13;
   --bg-sidebar-hover: rgba(255, 255, 255, 0.08);
   --bg-secondary: #1e293b;       /* card / inset surface in dark mode */
   --bg-subtle: #1e293b;
@@ -114,14 +115,16 @@
   --text-secondary: #94a3b8;
   --text-muted: #64748b;
   --text-on-dark: #f8fafc;
-  --brand-primary: #3b82f6;
-  --brand-primary-hover: #2563eb;
-  --brand-accent: #38bdf8;
-  --brand-gradient: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+  --brand-primary: #04916b;
+  --brand-primary-hover: #03694e;
+  --brand-accent: #f6c453;
+  --brand-gradient: linear-gradient(135deg, #047857 0%, #0f766e 100%);
+  --accent-gold: #f6c453;
+  --accent-gold-soft: rgba(246, 196, 83, 0.16);
   --border: rgba(31, 41, 55, 0.95);
   --border-color: #1f2937;
   --border-subtle: #1f2937;
-  --border-focus: #60a5fa;
+  --border-focus: #4fb297;
   --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.28);
   --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.35);
   --shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.5);
@@ -390,7 +393,7 @@ body {
 
 .sidebar {
   width: 260px;
-  background: #0f172a;
+  background: var(--bg-sidebar);
   color: white;
   padding: 1.75rem 1.25rem;
   display: flex;
@@ -717,7 +720,7 @@ html:not([data-theme="dark"]) .mobile-topbar .topbar-search { background: rgba(1
     align-items: center;
     gap: 0.6rem;
     padding: 0 0.75rem;
-    background: #0f172a;
+    background: var(--bg-sidebar);
     color: #fff;
     box-shadow: 0 2px 8px rgba(0,0,0,0.2);
   }
@@ -800,7 +803,7 @@ html:not([data-theme="dark"]) .mobile-topbar .topbar-search { background: rgba(1
   width: 38px;
   height: 38px;
   border-radius: 10px;
-  background: linear-gradient(135deg, var(--primary), #7c3aed);
+  background: var(--brand-gradient);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -5660,7 +5663,7 @@ textarea:focus-visible,
 .pro-card:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-sm, 0 4px 12px rgba(15, 23, 42, 0.06));
-  border-color: rgba(37, 99, 235, 0.28);
+  border-color: rgba(var(--primary-rgb), 0.28);
 }
 
 .btn-gradient {
@@ -5996,7 +5999,7 @@ html, body, #root {
     align-items: center;
     gap: 0.55rem;
     padding: 0 0.75rem;
-    background: #0f172a;
+    background: var(--bg-sidebar);
     color: #fff;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
   }
@@ -6066,3 +6069,94 @@ html, body, #root {
 
 
 
+
+/* Premium finance overview: app-native hero, isolated from invoice/PDF styles. */
+.dashboard-pulse {
+  --pulse-ink: #f8fafc;
+  --pulse-muted: #b8c7d7;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.92fr);
+  gap: clamp(1.25rem, 3vw, 2.6rem);
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  margin: 0 0 1.15rem;
+  padding: clamp(1.35rem, 3vw, 2.15rem);
+  color: var(--pulse-ink);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 4% 5%, rgba(16, 185, 129, 0.22), transparent 36%), radial-gradient(ellipse at 100% 100%, rgba(245, 158, 11, 0.11), transparent 35%), linear-gradient(125deg, #0b1728 0%, #10283a 58%, #113a36 100%);
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.16);
+}
+.dashboard-pulse::after {
+  content: '';
+  position: absolute;
+  width: 260px;
+  height: 260px;
+  right: -135px;
+  top: -180px;
+  border: 1px solid rgba(52, 211, 153, 0.2);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.dashboard-pulse-copy, .dashboard-pulse-chart-card { position: relative; z-index: 1; min-width: 0; }
+.dashboard-pulse-eyebrow { display: inline-flex; align-items: center; gap: 8px; color: #9ee9c8; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.14em; }
+.dashboard-pulse-mark { width: 8px; height: 8px; border-radius: 50%; background: #f6c453; box-shadow: 0 0 0 4px rgba(246, 196, 83, 0.12); }
+.dashboard-pulse-copy h2 { margin: 0.75rem 0 0.42rem; max-width: 620px; color: #fff; font-size: clamp(1.45rem, 2.5vw, 2.15rem); line-height: 1.15; letter-spacing: -0.04em; overflow-wrap: anywhere; }
+.dashboard-pulse-copy > p { margin: 0; color: var(--pulse-muted); font-size: 0.9rem; }
+.dashboard-pulse-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1.3rem; }
+.dashboard-pulse-actions button { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 0.48rem; padding: 0.62rem 0.85rem; border-radius: 11px; font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: transform 160ms ease, background 160ms ease, border-color 160ms ease; }
+.dashboard-pulse-actions button:hover { transform: translateY(-2px); }
+.dashboard-pulse-actions button:focus-visible { outline: 3px solid #f6c453; outline-offset: 3px; }
+.dashboard-pulse-primary { color: #08251c; background: #6ee7b7; border: 1px solid #6ee7b7; }
+.dashboard-pulse-primary:hover { background: #a7f3d0; border-color: #a7f3d0; }
+.dashboard-pulse-secondary { color: #e5edf5; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(203, 213, 225, 0.24); }
+.dashboard-pulse-secondary:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(203, 213, 225, 0.48); }
+.dashboard-pulse-footnote { display: flex; align-items: center; gap: 0.45rem; margin-top: 1.15rem; color: #c5d2de; font-size: 0.75rem; }
+.dashboard-pulse-footnote svg { color: #f6c453; }
+.dashboard-pulse-chart-card { padding: 1rem 1rem 0.75rem; border: 1px solid rgba(226, 232, 240, 0.12); border-radius: 17px; background: rgba(4, 14, 25, 0.32); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04); }
+.dashboard-pulse-chart-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
+.dashboard-pulse-chart-head > div { min-width: 0; display: grid; gap: 0.25rem; }
+.dashboard-pulse-chart-label { color: #9eafbf; font-size: 0.63rem; font-weight: 800; letter-spacing: 0.12em; }
+.dashboard-pulse-chart-head strong { color: #fff; font-size: clamp(1.25rem, 2.2vw, 1.8rem); line-height: 1.15; letter-spacing: -0.04em; overflow-wrap: anywhere; }
+.dashboard-pulse-period { flex: 0 0 auto; padding: 0.25rem 0.55rem; color: #cfdae5; border: 1px solid rgba(203, 213, 225, 0.15); border-radius: 99px; font-size: 0.66rem; }
+.dashboard-pulse-chart { display: block; width: 100%; height: auto; margin-top: 0.75rem; overflow: visible; }
+.pulse-gridline { stroke: rgba(203, 213, 225, 0.12); stroke-width: 1; stroke-dasharray: 3 6; }
+.pulse-trend-line { fill: none; stroke: #6ee7b7; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.pulse-trend-dot { fill: #f6c453; stroke: #0e2a30; stroke-width: 3; vector-effect: non-scaling-stroke; }
+.dashboard-pulse-months { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: -0.1rem 0 0; color: #a5b4c3; text-align: center; font-size: 0.65rem; }
+.dashboard-pulse-chart-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.45rem; margin-top: 0.6rem; color: #a5b4c3; font-size: 0.66rem; }
+.dashboard-pulse-chart-foot > span:first-child { display: inline-flex; align-items: center; gap: 0.4rem; }
+.pulse-legend-dot { width: 7px; height: 7px; border-radius: 50%; background: #6ee7b7; }
+.pulse-missing-rate { color: #f8d589; }
+.dashboard-pulse-empty { display: flex; min-height: 120px; align-items: center; gap: 0.8rem; color: #c5d2de; font-size: 0.8rem; line-height: 1.5; }
+.dashboard-pulse-empty-icon { display: grid; width: 38px; height: 38px; flex: 0 0 auto; place-items: center; color: #6ee7b7; border-radius: 12px; background: rgba(110, 231, 183, 0.1); }
+@media (max-width: 820px) { .dashboard-pulse { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; } .dashboard-pulse-copy h2 { max-width: 35ch; } }
+@media (max-width: 520px) { .dashboard-pulse { margin-bottom: 0.9rem; padding: 1.15rem; border-radius: 17px; } .dashboard-pulse-actions { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 1rem; } .dashboard-pulse-actions button { width: 100%; min-height: 46px; } .dashboard-pulse-chart-card { padding: 0.85rem 0.72rem 0.7rem; } .dashboard-pulse-months { font-size: 0.59rem; } }
+@media (prefers-reduced-motion: reduce) { .dashboard-pulse-actions button { transition: none; } .dashboard-pulse-actions button:hover { transform: none; } }
+
+/* Refined invoice workspace treatment (presentation only; GST and document
+   calculations continue to use the existing invoice engine unchanged). */
+.generator-toolbar {
+  border-bottom-color: rgba(var(--primary-rgb), 0.16);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.045);
+}
+.inv-card {
+  border-radius: 17px;
+  border-color: var(--border-subtle);
+  box-shadow: var(--shadow-xs);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.inv-card-open { border-color: rgba(var(--primary-rgb), 0.24); }
+.inv-card-head { min-height: 3.75rem; }
+.inv-card-open > .inv-card-head { background: linear-gradient(90deg, rgba(var(--primary-rgb), 0.055), transparent 68%); }
+.inv-card-title { color: var(--text-primary); }
+.inv-card-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: 4px; }
+.inv-card-body { padding-top: 0.65rem; }
+@media (max-width: 900px) {
+  .inv-card { border-radius: 15px; }
+  .inv-card-body { padding-top: 0.4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .inv-card { transition: none; }
+}
