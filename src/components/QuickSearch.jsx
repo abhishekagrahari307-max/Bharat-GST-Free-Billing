@@ -129,7 +129,8 @@ const INNER_TAB_JUMPS = [
   { view: 'reports', tab: 'stock', label: 'Reports → Stock Valuation', searchText: 'stock valuation inventory closing value स्टॉक वैल्यू' },
   { view: 'reports', tab: 'tds', label: 'Reports → TDS & TCS Register', searchText: 'tds tcs register 26as certificate' },
   { view: 'reports', tab: 'cadesk', label: 'Reports → SHA-256 Audit Chain & .bharatca Export', searchText: 'sha256 audit chain bharatca ca desk tamper proof' },
-  // Income Tax tabs
+  // GST calculator page + Income Tax tabs
+  { view: 'gst-calculator', label: 'GST Calculator → GST Inclusive / Exclusive & CGST / SGST / IGST', searchText: 'gst calculator tax rate inclusive exclusive cgst sgst igst amount tax split' },
   { view: 'incometax', tab: 'calculator', label: 'Income Tax → Old vs New Regime Calculator (115BAC)', searchText: 'income tax regime calculator old vs new 115bac 80c 80d slab' },
   { view: 'incometax', tab: 'presumptive', label: 'Income Tax → Presumptive Taxation (§44AD / §44ADA)', searchText: 'presumptive 44ad 44ada 6% 8% 50% turnover' },
   { view: 'incometax', tab: 'advance', label: 'Income Tax → Advance Tax & §234B/234C Interest', searchText: 'advance tax installment june september december march 234b 234c' },

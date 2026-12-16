@@ -877,7 +877,7 @@ export default function ClientsView({ onEdit, onDuplicate, onNew, onPrint, onNew
   };
 
   return (
-    <div className="dashboard-container">
+    <div className="dashboard-container clients-view">
       {/* v1.10.86 - in the top bar: Import CSV and Add Client as icons. */}
       <PageHeader
         title="Clients"
@@ -890,8 +890,12 @@ export default function ClientsView({ onEdit, onDuplicate, onNew, onPrint, onNew
             title="Export all client details to a CSV backup or transfer file" />
           <BarButton icon={FileText} label="New Invoice" onClick={onNew} />
         </>}
-        primary={<button className="btn btn-primary" onClick={() => openAddClient()}><UserPlus size={18} /> Add Client</button>}
+        primary={<button className="btn btn-primary clients-add-topbar" onClick={() => openAddClient()}><UserPlus size={18} /> Add Client</button>}
       />
+      {/* Keep the primary action in the content flow on phones. The shared top bar can wrap or clip its action area on narrow screens. */}
+      <button type="button" className="btn btn-primary clients-mobile-add" onClick={() => openAddClient()}>
+        <UserPlus size={18} /> Add Client
+      </button>
 
       {showImport && (
         <CsvListImport what="clients" sample={CLIENTS_SAMPLE} sampleName="Clients-sample.csv" doc="clients#import-csv"

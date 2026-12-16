@@ -1,11 +1,12 @@
 const MODE_KEY = 'bharatgst_ui_mode'; // 'SHOP' | 'PRO'
 
-export const SHOP_POS_ALLOWED_IDS = ['dashboard', 'new', 'inventory', 'clients', 'connect-sync', 'p2psync', 'newfeatures'];
+export const SHOP_POS_ALLOWED_IDS = ['dashboard', 'new', 'inventory', 'clients', 'gst-calculator', 'connect-sync', 'p2psync', 'newfeatures'];
 
 export function getSavedWorkspaceMode() {
   try {
     const v = globalThis.localStorage?.getItem(MODE_KEY);
-    return v === 'SHOP' ? 'SHOP' : 'PRO';
+    // A first-time owner lands in the focused workspace; existing PRO choices stay respected.
+    return v === 'PRO' ? 'PRO' : 'SHOP';
   } catch {
     return 'PRO';
   }
@@ -31,7 +32,9 @@ export default function WorkspaceModeToggle({ mode, onChange }) {
         background: 'rgba(15, 23, 42, 0.35)',
         border: '1px solid rgba(148, 163, 184, 0.2)',
       }}
-      title="Switch between Simple 5-Tab Shop POS Mode and Full CA / Enterprise ERP"
+      role="group"
+      aria-label="Choose your workspace"
+      title="Choose a simple owner workspace or the full professional workspace"
     >
       <button
         type="button"
@@ -47,7 +50,7 @@ export default function WorkspaceModeToggle({ mode, onChange }) {
           color: mode === 'SHOP' ? '#ffffff' : '#cbd5e1',
         }}
       >
-        🏪 Shop POS
+        Simple owner
       </button>
       <button
         type="button"
@@ -63,7 +66,7 @@ export default function WorkspaceModeToggle({ mode, onChange }) {
           color: mode === 'PRO' ? '#ffffff' : '#cbd5e1',
         }}
       >
-        📊 CA &amp; Pro ERP
+        Professional
       </button>
     </div>
   );

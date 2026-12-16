@@ -46,6 +46,7 @@ import { notifyUpdate, canAskToNotify, askToNotify } from './utils/updateNotice'
 // Result: smaller initial JS payload; each heavy view chunk-caches
 // once fetched.
 import Dashboard from './components/Dashboard';
+import OwnerHome from './components/OwnerHome';
 import ToastContainer, { toast } from './components/Toast';
 import UpdateOverlay from './components/UpdateOverlay';
 import FailoverStatusBanner from './components/FailoverStatusBanner';
@@ -89,6 +90,7 @@ const ReceiptVoucher = lazy(() => import('./components/ReceiptVoucher'));
 const CashBook = lazy(() => import('./components/CashBook'));
 const GSTReturns = lazy(() => import('./components/GSTReturns'));
 const IncomeTax = lazy(() => import('./components/IncomeTax'));
+const GstCalculator = lazy(() => import('./components/GstCalculator'));
 const PurchaseBills = lazy(() => import('./components/PurchaseBills'));
 const SupportView = lazy(() => import('./components/SupportView'));
 import StarBanner from './components/StarBanner';
@@ -151,7 +153,7 @@ function App() {
       }
       const v = params.get('view');
       // v1.10.74 - 'controlpanel' added so ?view=controlpanel deep links work too.
-      const valid = ['dashboard', 'new', 'clients', 'inventory', 'expenses', 'purchases', 'recurring', 'receipts', 'cashbook', 'reports', 'filing', 'incometax', 'connect-sync', 'p2psync', 'newfeatures', 'settings', 'controlpanel', 'support'];
+      const valid = ['dashboard', 'new', 'clients', 'inventory', 'expenses', 'purchases', 'recurring', 'receipts', 'cashbook', 'reports', 'filing', 'incometax', 'gst-calculator', 'connect-sync', 'p2psync', 'newfeatures', 'settings', 'controlpanel', 'support'];
       if (v && valid.includes(v)) {
         // Strip the query string so a refresh doesn't keep snapping back to
         // the shortcut target — only the *first* navigation honours it.
@@ -923,7 +925,7 @@ function App() {
   // If the user just disabled the module backing the current view, kick them to dashboard
   // so they don't land on an empty page after toggling.
   useEffect(() => {
-    const map = { new: 'invoicing', clients: 'clients', inventory: 'inventory', expenses: 'expenses', purchases: 'purchases', recurring: 'recurring', receipts: 'receipts', cashbook: 'cashBook', reports: 'reports', filing: 'gstReturns', incometax: 'incomeTax' };
+    const map = { new: 'invoicing', clients: 'clients', inventory: 'inventory', expenses: 'expenses', purchases: 'purchases', recurring: 'recurring', receipts: 'receipts', cashbook: 'cashBook', reports: 'reports', filing: 'gstReturns', incometax: 'incomeTax', 'gst-calculator': 'gstCalculator' };
     const moduleForView = map[currentView];
     if (moduleForView && !isModuleEnabled(moduleForView, enabledModules)) {
       setCurrentView('dashboard');
@@ -946,6 +948,7 @@ function App() {
     reports: { icon: BarChart3, label: 'Reports' },
     filing: { icon: BookOpen, label: 'GST Returns' },
     incometax: { icon: Calculator, label: 'Income Tax' },
+    'gst-calculator': { icon: Calculator, label: 'GST Calculator' },
     // v1.10.75 - opens the online documentation, which covers every screen
     // and stays current; the old built-in guide had fallen far behind.
     guide: { icon: HelpCircle, label: 'User Guide', onClick: openDocs },
@@ -1676,7 +1679,19 @@ function App() {
             and opening another screen starts clean. */}
         <ErrorBoundary key={currentView} onHome={() => setCurrentView('dashboard')}>
         {currentView !== 'new' && <StarBanner />}
-        {currentView === 'dashboard' && (
+        {currentView === 'dashboard' && workspaceMode === 'SHOP' && (
+          <OwnerHome
+            activeProfile={profile}
+            onNew={handleNewInvoice}
+            onEdit={handleEditInvoice}
+            onNavigate={setCurrentView}
+            onOpenInvoiceList={() => {
+              try { localStorage.setItem('bharatgst_ui_mode', 'PRO'); } catch { /* storage unavailable */ }
+              setWorkspaceMode('PRO');
+            }}
+          />
+        )}
+        {currentView === 'dashboard' && workspaceMode !== 'SHOP' && (
           <Dashboard
             onNew={handleNewInvoice}
             onEdit={handleEditInvoice}
@@ -1749,6 +1764,9 @@ function App() {
         {currentView === 'incometax' && (
           <IncomeTax key={businessKey} />
         )}
+        {currentView === 'gst-calculator' && (
+          <GstCalculator key={businessKey} onBack={() => setCurrentView('dashboard')} />
+        )}
         {(currentView === 'connect-sync' || currentView === 'p2psync') && (
           <ConnectAndSyncHub
             key={businessKey}
@@ -1756,6 +1774,15 @@ function App() {
             onOpenSettingsData={() => openSettingsSection('section-data')}
             onOpenAllNewFunctions={() => setCurrentView('newfeatures')}
             onP2pConnectionChange={setIsP2pSynced}
+            onUseScaleWeight={(reading) => {
+              let stored = false;
+              try {
+                sessionStorage.setItem('gst_pendingScaleWeight', JSON.stringify({ weightKg: Number(reading?.weightKg), raw: String(reading?.raw || '') }));
+                stored = true;
+              } catch { /* still open invoice entry if storage is blocked */ }
+              if (!stored) toast('Could not pass the scale reading because browser session storage is unavailable. Opening a blank invoice instead.', 'error');
+              handleNewInvoice();
+            }}
           />
         )}
         {currentView === 'newfeatures' && (

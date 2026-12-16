@@ -1044,10 +1044,21 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
   useEffect(() => {
     const tb = toolbarRef.current;
     const actions = tb?.querySelector('.generator-actions');
-    if (!tb || !actions || typeof ResizeObserver === 'undefined') return undefined;
-    const ro = new ResizeObserver(() => tb.style.setProperty('--tb-first-row', `${Math.max(0, actions.offsetTop - 8)}px`));
-    ro.observe(tb);
-    return () => ro.disconnect();
+    if (!tb || !actions) return undefined;
+    // On phones this row scrolls horizontally. Browsers can restore its old
+    // scroll offset when the invoice screen remounts, leaving the first
+    // actions (Voice / Save) clipped as in the mobile screenshot.
+    const resetActionsStart = () => { actions.scrollLeft = 0; };
+    resetActionsStart();
+    window.addEventListener('orientationchange', resetActionsStart);
+    const ro = typeof ResizeObserver === 'undefined'
+      ? null
+      : new ResizeObserver(() => tb.style.setProperty('--tb-first-row', `${Math.max(0, actions.offsetTop - 8)}px`));
+    ro?.observe(tb);
+    return () => {
+      window.removeEventListener('orientationchange', resetActionsStart);
+      ro?.disconnect();
+    };
   }, []);
   const zoomBy = (step) => { setPreviewFit(false); setPreviewZoom(z => Math.max(30, Math.min(200, z + step))); };
   // v1.10.22 — reported: "sidebar menu toggle option so customer will get
@@ -1087,9 +1098,17 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
   // costCentreName so drafts, edits and duplicates carry it. Not printed.
   const { on: ccOn, centres } = useCostCentres(profile);
 
-  const [items, setItems] = useState(draft?.items || [
-    { id: Date.now().toString(), name: '', hsn: '', quantity: 1, unit: 'Nos', rate: 0, discount: 0, taxPercent: 18, cessPercent: 0 }
-  ]);
+  const [pendingScaleWeight] = useState(() => {
+    if (draft || editingBill) return null;
+    try { return JSON.parse(sessionStorage.getItem('gst_pendingScaleWeight') || 'null'); }
+    catch { return null; }
+  });
+  const [items, setItems] = useState(() => {
+    if (draft?.items) return draft.items;
+    const firstLine = { id: Date.now().toString(), name: '', hsn: '', quantity: 1, unit: 'Nos', rate: 0, discount: 0, taxPercent: 18, cessPercent: 0 };
+    const weightKg = Number(pendingScaleWeight?.weightKg);
+    return [Number.isFinite(weightKg) && weightKg > 0 ? { ...firstLine, quantity: weightKg, unit: 'kg' } : firstLine];
+  });
   // v1.10.24 — Client credit balance state. Loaded once on mount + refreshed
   // when the client name changes. `creditToApply` is what the user chose to
   // apply on THIS bill; it becomes a `credit-applied` payment at save time,
@@ -1224,6 +1243,12 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
   // loaded, so opening a SAVED invoice replaced its terms (and auto-save then
   // stored the wrong terms on it), and a restored draft lost its terms too.
   const blankNewInvoice = useRef(!editingBill && !draft);
+  useEffect(() => {
+    const weightKg = Number(pendingScaleWeight?.weightKg);
+    if (!blankNewInvoice.current || !Number.isFinite(weightKg) || weightKg <= 0) return;
+    try { sessionStorage.removeItem('gst_pendingScaleWeight'); } catch { /* keep invoice editing available */ }
+    toast(`Scale reading ${weightKg} kg added to the first blank invoice line. Set the item and price before saving.`, 'success');
+  }, [pendingScaleWeight]);
   const draftOptions = useRef(draft?.invoiceOptions || {});
   // v1.10.77 (#86) - a cancelled document, or one already converted into an
   // invoice, opens read-only: nothing is saved (no auto-save, Save explains

@@ -41,11 +41,11 @@ export default function ServerlessB2BStorefront({ catalogData, onExitStorefront 
       const key = itemKey(it, idx);
       const qty = cart[key] || 0;
       if (qty > 0) {
-        const taxable = qty * Number(it.r || 0);
-        const gstAmt = (taxable * Number(it.g || 0)) / 100;
-        subTotal += taxable;
-        totalGst += gstAmt;
-        lines.push({ ...it, qty, taxable, gstAmt, lineTotal: taxable + gstAmt });
+        const taxable = Math.round((qty * Number(it.r || 0) + Number.EPSILON) * 100) / 100;
+        const gstAmt = Math.round((taxable * Number(it.g || 0) / 100 + Number.EPSILON) * 100) / 100;
+        subTotal = Math.round((subTotal + taxable + Number.EPSILON) * 100) / 100;
+        totalGst = Math.round((totalGst + gstAmt + Number.EPSILON) * 100) / 100;
+        lines.push({ ...it, qty, taxable, gstAmt, lineTotal: Math.round((taxable + gstAmt + Number.EPSILON) * 100) / 100 });
       }
     });
 

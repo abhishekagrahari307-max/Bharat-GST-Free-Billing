@@ -44,16 +44,29 @@ for (const url of urls) {
   ok(url.startsWith(`${SITE}/`), `sitemap URL uses canonical origin: ${url}`);
   const pathname = new URL(url).pathname.replace('/Bharat-GST-Free-Billing/', '');
   const localPath = pathname.endsWith('/') ? `${pathname}index.html` : pathname;
-  ok(fs.existsSync(path.join(ROOT, localPath)), `sitemap URL resolves to a published file: ${url}`);
+  const existsInRoot = fs.existsSync(path.join(ROOT, localPath));
+  const existsInPublic = fs.existsSync(path.join(ROOT, 'public', localPath));
+  ok(existsInRoot || existsInPublic, `sitemap URL resolves to a published file: ${url}`);
 }
+
+const seoLanding = read('public/gst-billing-software.html');
+ok(seoLanding.includes('<title>Free GST Billing Software for India | Bharat GST Free Billing</title>'), 'dedicated GST software landing page has a search-focused title');
+ok(seoLanding.includes('rel="canonical" href="https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/gst-billing-software.html"'), 'dedicated GST software page has a canonical URL');
+ok(seoLanding.includes('Create your first invoice') && seoLanding.includes('./?view=new'), 'landing page CTA opens the real billing app');
+ok(seoLanding.includes('Not a screenshot-only product demo') || seoLanding.includes('not a sales demo'), 'page distinguishes the real app from a mock product demo');
+const seoSchemas = [...seoLanding.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g)].map((match) => JSON.parse(match[1]));
+assert.ok(seoSchemas.some((schema) => schema['@type'] === 'SoftwareApplication'), 'landing page has SoftwareApplication structured data');
+assert.ok(seoSchemas.some((schema) => schema['@type'] === 'FAQPage'), 'landing page has FAQ structured data');
+ok(urls.includes(`${SITE}/gst-billing-software.html`), 'dedicated GST landing page is included in sitemap');
 
 const llms = read('llms.txt');
 assert.equal(llms, read('public/llms.txt'), 'root and public llms.txt stay in sync');
-for (const url of [`${SITE}/`, `${SITE}/user-guide/`, 'https://github.com/abhishekagrahari307-max/Bharat-GST-Free-Billing']) {
+for (const url of [`${SITE}/`, `${SITE}/gst-billing-software.html`, `${SITE}/user-guide/`, 'https://github.com/abhishekagrahari307-max/Bharat-GST-Free-Billing']) {
   ok(llms.includes(url), `llms.txt links to ${url}`);
 }
 
 const publisher = read('scripts/publish-static-pages.mjs');
+ok(publisher.includes("const marketingPages = ['gst-billing-software.html']"), 'static publisher adds the marketing page to generated sitemaps');
 ok(publisher.includes('Disallow: /api/'), 'static publisher emits the API crawl rule');
 assert.ok(!publisher.includes('`  <url><loc>${SITE_ORIGIN}/llms.txt'), 'static publisher does not add llms.txt to the sitemap');
 

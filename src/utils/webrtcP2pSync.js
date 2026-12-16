@@ -267,12 +267,14 @@ export function buildP2pInvoicePayload({
   const cleanCustomer = String(customerName || 'Walk-in Customer').trim() || 'Walk-in Customer';
 
   return {
+    id: finalInvNo,
     invoiceType: typeSlug,
     invoiceNumber: finalInvNo,
     invoiceDate: today,
     clientName: cleanCustomer,
     clientGstin: cleanGstin,
     totalAmount: grandTotal,
+    totalTaxAmount: r2(totalCgst + totalSgst + totalIgst),
     amountPaid: 0,
     status: 'unpaid',
     data: {
@@ -640,6 +642,10 @@ export class WebRtcP2pController {
 
   sendInvoiceToHost(hostRoomId, invoicePayload) {
     return this.pushBillSafe(hostRoomId, invoicePayload);
+  }
+
+  destroy() {
+    this.disconnectAll();
   }
 
   disconnectAll() {

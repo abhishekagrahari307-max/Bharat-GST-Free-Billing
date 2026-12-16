@@ -42,6 +42,7 @@ import { generateServerlessCatalogLink } from '../utils/autonomousMunimAnd43B';
 import { buildShareableB2bCatalogHtml } from '../utils/fifoAndCatalog';
 import {
   supportsBrowserFolderBackup,
+  saveBackupSettings,
   pickBrowserBackupDirectory,
   getSavedBrowserBackupDirectory,
   writeBackupToBrowserDirectory,
@@ -51,6 +52,13 @@ import {
 import { triggerTrackedBrowserDownload } from '../utils/trackedDownload';
 import { startOperation, updateOperation, finishOperation } from '../utils/operationRegistry';
 import { toast } from './Toast';
+
+// Support both the current controller API and older cached bundles that only
+// exposed disconnectAll(); teardown must never prevent leaving/restarting sync.
+function disposeP2pController(controller) {
+  if (typeof controller?.destroy === 'function') controller.destroy();
+  else if (typeof controller?.disconnectAll === 'function') controller.disconnectAll();
+}
 
 /**
  * Dedicated Connect & Multi-Device Sync Center (v5.4.0)
@@ -66,6 +74,7 @@ export default function ConnectAndSyncHub({
   onOpenSettingsData,
   onOpenAllNewFunctions,
   onP2pConnectionChange,
+  onUseScaleWeight,
 }) {
   const initialP2p = useMemo(
     () => (typeof window !== 'undefined' ? parseP2pParamsFromSearch(window.location.search) : null),
@@ -140,38 +149,49 @@ export default function ConnectAndSyncHub({
   useEffect(() => {
     if (initialP2p?.pin) scrubPinFromBrowserUrl();
     return () => {
-      if (p2pRef.current) p2pRef.current.destroy();
+      disposeP2pController(p2pRef.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const isPeerConnected = p2pState === 'AUTHENTICATED' || p2pState === 'READY';
+  const isPeerConnected = ['AUTHENTICATED', 'DEVICE_AUTHENTICATED', 'CONNECTED_TO_PC'].includes(p2pState);
+  const isHostReady = ['READY', 'HOST_READY'].includes(p2pState);
   useEffect(() => {
-    onP2pConnectionChange?.(p2pState === 'AUTHENTICATED');
+    onP2pConnectionChange?.(['AUTHENTICATED', 'DEVICE_AUTHENTICATED', 'CONNECTED_TO_PC'].includes(p2pState));
   }, [p2pState, onP2pConnectionChange]);
 
   const startHostSession = async () => {
     try {
-      if (p2pRef.current) p2pRef.current.destroy();
-      const ctrl = new WebRtcP2pController({
+      disposeP2pController(p2pRef.current);
+      const ctrl = new WebRtcP2pController();
+      p2pRef.current = ctrl;
+      setP2pState('CONNECTING');
+      const creds = await ctrl.startHost({
         onStatus: (st) => setP2pState(st.state),
-        onCatalogRequested: () => mapProductsToP2pCatalog(products),
-        onBillReceived: async (billPayload) => {
-          await saveBill(billPayload);
+        getCatalog: () => products,
+        onInvoiceReceived: async (billPayload) => {
+          const invoiceNumber = String(billPayload?.invoiceNumber || billPayload?.id || '').trim();
+          if (!invoiceNumber) throw new Error('Mobile order is missing an invoice number; ask staff to resend it.');
+          const counterBill = {
+            ...billPayload,
+            id: invoiceNumber,
+            invoiceNumber,
+            clientName: billPayload.clientName || billPayload.data?.client?.name || 'Walk-in Customer',
+            data: { ...billPayload.data, profile: billPayload.data?.profile || ownerProfile || {} },
+          };
+          const saved = await saveBill(counterBill);
           setReceivedCount((c) => c + 1);
           window.dispatchEvent(new Event(DATA_SAVED_EVENT));
           toast(
-            `📱 Mobile Bill #${billPayload.invoiceNumber} (${formatCurrency(billPayload.totalAmount)}) saved on Counter PC!`,
+            `📱 Mobile Bill #${saved?.invoiceNumber || invoiceNumber} (${formatCurrency(counterBill.totalAmount)}) saved on Counter PC!`,
             'success'
           );
+          return saved || billPayload;
         },
       });
-      p2pRef.current = ctrl;
-      setP2pState('CONNECTING');
-      const creds = await ctrl.startHost();
       setHostCreds(creds);
       const baseUrl = `${window.location.origin}${window.location.pathname}`;
-      const pairUrl = buildP2pPairingUrl(baseUrl, creds.roomId, creds.pin);
+      const pairUrl = buildP2pPairingUrl(baseUrl, creds);
       const qr = await QRCode.toDataURL(pairUrl, { width: 190, margin: 1 });
       setP2pQrUrl(qr);
       toast(`Counter PC Host Ready — 6-Digit PIN: ${creds.pin}`, 'success');
@@ -182,25 +202,29 @@ export default function ConnectAndSyncHub({
   };
 
   const connectMobileClient = async () => {
-    if (!remoteRoomId.trim() || inputPin.trim().length < 4) {
+    if (!remoteRoomId.trim() || !/^\d{6}$/.test(inputPin.trim())) {
       toast('Laptop ka Counter ID (ya QR scan) aur 6-Digit PIN dono dalein.', 'warning');
       return;
     }
     try {
-      if (p2pRef.current) p2pRef.current.destroy();
-      const ctrl = new WebRtcP2pController({
+      disposeP2pController(p2pRef.current);
+      const ctrl = new WebRtcP2pController();
+      p2pRef.current = ctrl;
+      setP2pState('CONNECTING');
+      await ctrl.connectToHost({
+        hostRoomId: remoteRoomId.trim().toUpperCase(),
+        pin: inputPin.trim(),
         onStatus: (st) => {
           setP2pState(st.state);
           setOfflineQueue(getP2pOfflineQueue());
-          if (st.state === 'AUTH_FAILED') {
-            toast(st.detail || 'Invalid PIN', 'error');
-          }
+          if (st.state === 'AUTH_DENIED') toast(st.message || 'PIN rejected by Counter PC', 'error');
+          if (st.state === 'ERROR') toast(st.message || 'Mobile sync connection failed', 'error');
         },
-        onCatalogSynced: (items) => {
+        onCatalogReceived: (items) => {
           setSyncedProducts(items);
           toast(`Connected! ${items.length} items synced from Counter Laptop.`, 'success');
         },
-        onAck: (msg) => {
+        onAckReceived: (msg) => {
           setOfflineQueue(getP2pOfflineQueue());
           const opId = msg.queueId && p2pOpsRef.current[msg.queueId];
           if (opId) {
@@ -212,10 +236,8 @@ export default function ConnectAndSyncHub({
           }
           toast(`✅ Laptop confirmed Bill #${msg.invoiceNumber} saved!`, 'success');
         },
+        onQueueChange: () => setOfflineQueue(getP2pOfflineQueue()),
       });
-      p2pRef.current = ctrl;
-      setP2pState('CONNECTING');
-      await ctrl.connectToHost(remoteRoomId.trim().toUpperCase(), inputPin.trim());
     } catch (err) {
       setP2pState('ERROR');
       toast(err?.message || 'Connection failed — check internet/PIN', 'error');
@@ -250,16 +272,23 @@ export default function ConnectAndSyncHub({
     const res = p2pRef.current.pushBillSafe(remoteRoomId, payload);
     if (res.queueId) p2pOpsRef.current[res.queueId] = opId;
     setOfflineQueue(getP2pOfflineQueue());
+    if (res.storageError) {
+      toast(res.sentImmediately
+        ? 'Live send started, but this device could not save an offline retry copy. Keep the app open until the laptop confirms.'
+        : `Bill was not queued: ${res.error || 'device storage is unavailable'}. Do not close this page; download/export the bill or retry when storage is available.`, 'warning', 9000);
+    }
     if (res.sentImmediately) {
       setP2pCart({});
       updateOperation(opId, { status: 'waiting', phase: 'Sent — awaiting Counter Laptop ACK…' });
-    } else if (!res.storageError) {
+    } else if (res.queued) {
       setP2pCart({});
       updateOperation(opId, {
         status: 'waiting',
         phase: `Queued offline (${res.pendingCount} pending) — auto-syncs on reconnect`,
       });
       toast(`नेटवर्क स्लो है — बिल ऑफ़लाइन क्यू में सुरक्षित (${res.pendingCount} pending)!`, 'info');
+    } else {
+      finishOperation(opId, { status: 'failed', error: res.error || 'Bill could not be sent or safely queued' });
     }
   };
 
@@ -286,12 +315,11 @@ export default function ConnectAndSyncHub({
   };
 
   const handleDownloadOfflineHtmlCatalog = () => {
-    const html = buildShareableB2bCatalogHtml({
-      businessName: ownerProfile?.businessName || 'My Business',
-      phone: ownerProfile?.phone || '',
-      gstin: ownerProfile?.gstin || '',
-      products,
-    });
+    if (!products.length) {
+      toast('पहले Products में कम से कम 1 आइटम जोड़ें।', 'warning');
+      return;
+    }
+    const html = buildShareableB2bCatalogHtml(products, ownerProfile || { businessName: 'My Business' });
     triggerTrackedBrowserDownload({
       content: html,
       mimeType: 'text/html;charset=utf-8',
@@ -305,7 +333,12 @@ export default function ConnectAndSyncHub({
   const [folderConnected, setFolderConnected] = useState(false);
   const [folderName, setFolderName] = useState('');
   const [mirrorBusy, setMirrorBusy] = useState(false);
-  const backupMeta = useMemo(() => readBackupMeta(), [folderConnected]);
+  const [backupMeta, setBackupMeta] = useState(() => readBackupMeta());
+  useEffect(() => {
+    const refresh = () => setBackupMeta(readBackupMeta());
+    window.addEventListener('fgsb:backup-updated', refresh);
+    return () => window.removeEventListener('fgsb:backup-updated', refresh);
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -322,6 +355,7 @@ export default function ConnectAndSyncHub({
   }, []);
 
   const handleConnectPcFolder = async () => {
+    let opId = null;
     if (!supportsBrowserFolderBackup()) {
       toast('PC Folder Live Mirror डेस्कटॉप Chrome, Edge या Brave ब्राउज़र में उपलब्ध है। आप सामान्य JSON बैकअप नीचे से डाउनलोड कर सकते हैं।', 'info');
       return;
@@ -331,9 +365,7 @@ export default function ConnectAndSyncHub({
       const picked = await pickBrowserBackupDirectory();
       if (!picked) return;
       const dirName = picked.name || 'PC Backup Folder';
-      setFolderConnected(true);
-      setFolderName(dirName);
-      const opId = startOperation({
+      opId = startOperation({
         category: 'backup',
         label: 'PC Folder Live Mirror Sync',
         phase: 'Writing BharatGST-Live-Mirror.json to selected PC folder…',
@@ -345,13 +377,24 @@ export default function ConnectAndSyncHub({
         JSON.stringify(snapshot, null, 2),
         { interactive: true }
       );
-      recordBackupCompleted({ method: 'folder', destination: dirName });
+      setFolderConnected(true);
+      setFolderName(dirName);
+      saveBackupSettings({ autoSyncLocalFolder: true });
+      recordBackupCompleted({
+        kind: 'pc-folder',
+        destination: `PC Folder (${dirName})`,
+        billCount: Array.isArray(snapshot?.bills) ? snapshot.bills.length : 0,
+        clientCount: Array.isArray(snapshot?.clients) ? snapshot.clients.length : 0,
+        encrypted: false,
+        fileName: 'BharatGST-Live-Mirror.json',
+      });
       finishOperation(opId, {
         status: 'success',
         phase: `Live mirror updated in "${dirName}"`,
       });
       toast(`✅ PC Folder "${dirName}" जुड़ गया और लाइव बैकअप सेव हो गया!`, 'success');
     } catch (err) {
+      if (opId) finishOperation(opId, { status: 'failed', error: err?.message || 'PC folder write failed' });
       if (err?.name !== 'AbortError') {
         toast(err?.message || 'PC फ़ोल्डर कनेक्ट नहीं हो सका', 'error');
       }
@@ -493,11 +536,13 @@ export default function ConnectAndSyncHub({
           >
             <span style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
               {p2pState === 'AUTHENTICATED' ? <CheckCircle2 size={17} /> : <Wifi size={17} />}
-              {p2pState === 'AUTHENTICATED'
-                ? `Connected & Verified — Live 5G Sync Active (${receivedCount} mobile bill(s) received)`
-                : p2pState === 'READY'
+              {isPeerConnected
+                ? `Connected & Verified — Live P2P Sync Active (${receivedCount} mobile bill(s) received)`
+                : deviceRole === 'HOST' && isHostReady
                   ? `Host Waiting for Mobile Pairing — Counter ID: ${hostCreds?.roomId}`
-                  : 'Status: Ready to Pair (दोनों डिवाइस पर इंटरनेट/हॉटस्पॉट चालू रखें)'}
+                  : p2pState === 'ERROR'
+                    ? 'Connection failed — check network access and try a new pairing session.'
+                    : 'Status: Ready to Pair (दोनों डिवाइस पर इंटरनेट/हॉटस्पॉट चालू रखें)'}
             </span>
             {offlineQueue.length > 0 && (
               <span className="exec-status-pill exec-status-offline">
@@ -612,7 +657,7 @@ export default function ConnectAndSyncHub({
                         className="btn btn-secondary btn-xs"
                         onClick={async () => {
                           const baseUrl = `${window.location.origin}${window.location.pathname}`;
-                          const url = buildP2pPairingUrl(baseUrl, hostCreds.roomId, hostCreds.pin);
+                          const url = buildP2pPairingUrl(baseUrl, hostCreds);
                           await navigator.clipboard.writeText(url).catch(() => {});
                           toast('मोबाइल पेयरिंग लिंक कॉपी हो गया!', 'success');
                         }}
@@ -661,7 +706,7 @@ export default function ConnectAndSyncHub({
                 <button
                   type="button"
                   onClick={connectMobileClient}
-                  disabled={inputPin.length < 4 || !remoteRoomId.trim()}
+                  disabled={inputPin.length !== 6 || !remoteRoomId.trim()}
                   className="btn-gradient"
                 >
                   🔗 Connect to Laptop
@@ -751,7 +796,7 @@ export default function ConnectAndSyncHub({
             Serverless WhatsApp B2B Storefront (`#b2b-catalog=z.`)
           </h3>
           <p style={{ margin: '0 0 14px', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-            अपने ग्राहकों और डीलर्स को बिना कोई ऐप इंस्टॉल करवाए लाइव रेट-लिस्ट भेजें ({products.length} आइटम उपलब्ध)। ग्राहक आइटम चुनकर 1-क्लिक में सीधा आपके WhatsApp पर ऑर्डर भेज सकता है।
+            अपने ग्राहकों और डीलर्स को ऐप इंस्टॉल कराए बिना इस समय की rate-list snapshot भेजें ({products.length} आइटम उपलब्ध)। ग्राहक आइटम चुनकर WhatsApp पर ऑर्डर भेज सकता है; share किया हुआ link अपने-आप आपकी inventory से refresh नहीं होता।
           </p>
 
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
@@ -879,6 +924,7 @@ export default function ConnectAndSyncHub({
           initialSection="hardware"
           onBillsUpdated={reloadData}
           onProductsUpdated={reloadData}
+          onUseScaleWeight={onUseScaleWeight}
         />
       )}
 

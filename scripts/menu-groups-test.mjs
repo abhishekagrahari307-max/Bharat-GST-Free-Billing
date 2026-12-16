@@ -47,7 +47,7 @@ eq(shape(moveItem([], 'clients', 'sales', 'clients')), DEFAULT, 'dropped on itse
 console.log('Move across groups');
 o = moveItem([], 'cashbook', 'sales', 'clients');
 eq(items(o, 'sales'), ['dashboard', 'new', 'cashbook', 'clients', 'receipts', 'recurring'], 'Cash book dragged into Sales');
-eq(items(o, 'money'), ['reports', 'filing', 'incometax'], 'and gone from Money & reports');
+eq(items(o, 'money'), ['reports', 'filing', 'incometax', 'gst-calculator'], 'and gone from Money & reports');
 eq(groupOfItem(o, 'cashbook'), 'sales', 'groupOfItem follows');
 eq(shape(normalOrder(o)), shape(o), 'saved list reads back the same');
 o = moveItem([], 'inventory', 'money', null);
@@ -77,7 +77,7 @@ eq([items(o, 'sales').at(-1), items(o, 'stock')[0]], ['inventory', 'purchases'],
 o = stepItem([], 'recurring', 1);
 eq(items(o, 'stock')[0], 'recurring', 'bottom of a group: down goes to the start of the group below');
 eq(normalOrder(stepItem([], 'dashboard', -1)), normalOrder([]), 'very first item cannot go up');
-eq(normalOrder(stepItem([], 'incometax', 1)), normalOrder([]), 'very last item cannot go down');
+eq(normalOrder(stepItem([], 'gst-calculator', 1)), normalOrder([]), 'very last item cannot go down');
 eq(items(moveMenuItem([], 'new', 1), 'sales').slice(0, 3), ['dashboard', 'clients', 'new'], 'Settings -> Features arrows use the same steps');
 o = moveMenuItem(moveItem([], 'cashbook', 'sales'), 'settings', -1);
 eq([groupOfItem(o, 'cashbook'), orderedMenu(o).filter(m => m.section === 'bottom').map(m => m.id)], ['sales', ['settings', 'support']], 'moving a bottom item keeps the groups');
