@@ -22,7 +22,7 @@ import { MENU_ITEMS } from '../utils.js';
 export const MENU_GROUPS = [
   { id: 'sales', label: 'Billing & Khata', items: ['dashboard', 'new', 'clients', 'receipts', 'recurring'] },
   { id: 'stock', label: 'Stock & Purchase', items: ['inventory', 'purchases', 'expenses'] },
-  { id: 'money', label: 'Tax, Accounting & CA', items: ['cashbook', 'reports', 'filing', 'incometax'] },
+  { id: 'money', label: 'Tax, Accounting & CA', items: ['cashbook', 'reports', 'filing', 'incometax', 'gst-calculator'] },
 ];
 
 const MARK = 'group:';

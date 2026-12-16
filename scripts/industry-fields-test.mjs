@@ -177,4 +177,25 @@ test('normaliseIndustryConfig repairs malformed input safely', () => {
   assert.deepEqual(norm.invoiceFields, []);
 });
 
+test('normaliseIndustryConfig removes duplicate field labels that can duplicate a value on invoice previews', () => {
+  const norm = normaliseIndustryConfig({
+    presetId: 'general',
+    invoiceFields: [
+      { id: 'salesman_a', label: 'Reference / Salesman' },
+      { id: 'salesman_b', label: ' reference / salesman ' },
+      { id: 'chassis', label: 'Chassis No' },
+    ],
+  });
+  assert.deepEqual(norm.invoiceFields.map((f) => f.id), ['salesman_a', 'chassis']);
+});
+
+test('filledIndustrySpecs hides exact duplicate legacy label/value rows on printed previews', () => {
+  const specs = filledIndustrySpecs({ industrySpecs: { fields: [
+    { id: 'salesman_1', label: 'Reference / Salesman', value: 'Ram kumar' },
+    { id: 'salesman_2', label: 'reference / salesman', value: 'ram kumar' },
+    { id: 'salesman_3', label: 'Reference / Salesman', value: 'Amit' },
+  ] } });
+  assert.deepEqual(specs.fields.map((f) => f.value), ['Ram kumar', 'Amit']);
+});
+
 console.log(`\nAll ${passed} industry-fields tests passed!`);

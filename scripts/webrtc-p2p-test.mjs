@@ -59,7 +59,8 @@ const intraBill = buildP2pInvoicePayload({
   items: [{ ...mappedP2pCat[0], quantity: 2 }],
 });
 assert(
-  intraBill.invoiceType === 'tax-invoice' &&
+    intraBill.id === 'P2P-001' &&
+    intraBill.invoiceType === 'tax-invoice' &&
     intraBill.totalAmount === 236 &&
     intraBill.data.totals.taxableAmount === 200 &&
     intraBill.data.totals.cgst === 18 &&
@@ -114,6 +115,9 @@ if (hadLocalStorage) {
   delete globalThis.localStorage;
 }
 ctrl.disconnectAll();
+const destroyCtrl = new WebRtcP2pController();
+destroyCtrl.destroy();
+assert(destroyCtrl.peer === null, 'Exposes destroy() cleanup alias used by Connect & Sync screen');
 
 // P0-6 Verification: Vyapar CSV Product sets BOTH `taxPercent` and `gstRate`
 const csvParties = parseSpreadsheetMigration({

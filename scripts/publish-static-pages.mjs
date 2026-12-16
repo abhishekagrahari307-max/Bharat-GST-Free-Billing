@@ -71,8 +71,10 @@ const guidePages = fs.existsSync(guideSource)
   ? fs.readdirSync(guideSource).filter((f) => f.endsWith('.html') && f !== '404.html')
   : [];
 
+const marketingPages = ['gst-billing-software.html'].filter((file) => fs.existsSync(path.join(ROOT, 'public', file)));
 const sitemapUrls = [
   `  <url><loc>${SITE_ORIGIN}/</loc><lastmod>${TODAY}</lastmod><priority>1.0</priority></url>`,
+  ...marketingPages.map((file) => `  <url><loc>${SITE_ORIGIN}/${file}</loc><lastmod>${TODAY}</lastmod><priority>0.9</priority></url>`),
   `  <url><loc>${SITE_ORIGIN}/privacy.html</loc><lastmod>${TODAY}</lastmod><priority>0.7</priority></url>`,
   `  <url><loc>${SITE_ORIGIN}/terms.html</loc><lastmod>${TODAY}</lastmod><priority>0.7</priority></url>`,
   ...guidePages.map((file) => {

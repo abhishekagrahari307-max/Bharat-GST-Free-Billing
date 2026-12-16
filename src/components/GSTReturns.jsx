@@ -30,6 +30,7 @@ import GstHealthAuditor from './GstHealthAuditor';
 import Gstr1ExportAndValidator from './Gstr1ExportAndValidator';
 import { billInInr } from '../utils/fx';
 import { zeroRatedTotals, withoutZeroRated } from '../utils/lut';
+import { validateGstr3bPayload } from '../utils/gstr3bJson.js';
 // v1.10.86 - (#175) a "2B only" row opens a purchase bill filled in from 2B.
 import { purchaseFromTwoB, putTwoBDraft, keepTwoBFile, keptTwoBFile, wantsBackToTwoB, clearBackToTwoB, twoBNoteCount } from '../utils/gstr2bBill';
 
@@ -1329,6 +1330,11 @@ export default function GSTReturns({ onOpenPurchases, onOpenHubModule } = {}) {
       hash: 'hash',
       sup_details, itc_elg, inward_sup,
     };
+    const preflightErrors = validateGstr3bPayload(gstr3b);
+    if (preflightErrors.length) {
+      toast(`GSTR-3B export stopped: ${preflightErrors.join(' ')}`, 'error', 9000);
+      return;
+    }
     const blob = new Blob([JSON.stringify(gstr3b, null, 2)], { type: 'application/json' });
     triggerTrackedBrowserDownload({
       blob,

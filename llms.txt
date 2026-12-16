@@ -3,6 +3,7 @@
 > 100% Free, Open-Source (MIT), Serverless Browser-Native Commercial SaaS & POS Business OS: Express POS Counter (Walk-in Cash, Indian Note Change Calculator & Live Dynamic UPI QR) + Khata & Stock Valuation Command Strips + Glass Sticky Command Bar + Dedicated Connect & Sync Hub (5G Mobile ↔ Laptop Sync + WhatsApp B2B Storefront + PC Folder Mirror) + All New Functions Hub + 4-Pillar Segmented Reports + Year-End 31-March FY Rollover + CA Multi-Client `.bharatca` Hub + GSTR-2B ITC Action Sheet + SOS Zero-Login Direct Support. Created & maintained by Abhishek Agrahari.
 
 - Live Application (Instant Offline PWA & Web): https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/
+- GST Billing Software Features & Transparent Capability Comparison: https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/gst-billing-software.html
 - Complete Self-Hosted Documentation (35 Pages): https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/user-guide/
 - Public Open-Source Repository & Multi-OS Releases (MIT License): https://github.com/abhishekagrahari307-max/Bharat-GST-Free-Billing
 - Latest Release: v6.2.0 (2026-11-21) — Professional Business OS: Single-Source Version Sync, Verified GST/UTGST/GSTR-1/2B/3B Engine, Double-Entry Reversals, External SHA-256 Audit Anchor, Hinglish Voice Billing & $0/Month Cloud Sync

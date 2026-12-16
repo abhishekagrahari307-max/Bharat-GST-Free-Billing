@@ -65,6 +65,7 @@ export default function EnterpriseAiHub({
   activeSection = null,
   onSectionChange = null,
   hideTopPills = false,
+  onUseScaleWeight,
 }) {
   const initialP2p = useMemo(
     () => (typeof window !== 'undefined' ? parseP2pParamsFromSearch(window.location.search) : null),
@@ -1211,6 +1212,7 @@ export default function EnterpriseAiHub({
             {capturedWeight && (
               <div style={{ marginTop: '0.85rem', fontWeight: 700, color: '#059669' }}>
                 Live Reading: {capturedWeight.weightKg} kg (raw: <code>{capturedWeight.raw}</code>)
+                {onUseScaleWeight && <button type="button" className="btn btn-secondary btn-sm" style={{ display: 'block', marginTop: '0.55rem' }} onClick={() => onUseScaleWeight(capturedWeight)}>Use this weight in a new invoice</button>}
               </div>
             )}
           </div>

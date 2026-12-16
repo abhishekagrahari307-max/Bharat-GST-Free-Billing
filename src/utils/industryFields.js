@@ -159,14 +159,19 @@ export function getIndustryPreset(presetId) {
 function cleanFieldList(list) {
   if (!Array.isArray(list)) return [];
   const seen = new Set();
+  const seenLabels = new Set();
   const out = [];
   for (const raw of list) {
     if (!raw || typeof raw !== 'object') continue;
     const label = String(raw.label || '').trim();
     if (!label) continue;
     const id = String(raw.id || '').trim() || slugifyFieldId(label);
-    if (seen.has(id)) continue;
+    const labelKey = label.toLowerCase();
+    // A repeated display label makes invoice forms ambiguous and can fan one
+    // saved value out across several fields during legacy label matching.
+    if (seen.has(id) || seenLabels.has(labelKey)) continue;
     seen.add(id);
+    seenLabels.add(labelKey);
     out.push({
       id,
       label,
@@ -311,6 +316,7 @@ export function filledIndustrySpecs(details = {}) {
     return { title: 'Product Specifications', showSpecBox: true, fields: [] };
   }
   const list = Array.isArray(spec.fields) ? spec.fields : [];
+  const seenPairs = new Set();
   const fields = list
     .map((f, i) => ({
       key: f?.id || `spec_${i}`,
@@ -318,7 +324,13 @@ export function filledIndustrySpecs(details = {}) {
       label: String(f?.label || '').trim(),
       value: String(f?.value || '').trim(),
     }))
-    .filter((f) => f.label && f.value);
+    .filter((f) => {
+      if (!f.label || !f.value) return false;
+      const pair = `${f.label.toLowerCase()}\u0000${f.value.toLowerCase()}`;
+      if (seenPairs.has(pair)) return false;
+      seenPairs.add(pair);
+      return true;
+    });
   return {
     title: String(spec.title || 'Product Specifications').trim() || 'Product Specifications',
     showSpecBox: spec.showSpecBox !== false,
