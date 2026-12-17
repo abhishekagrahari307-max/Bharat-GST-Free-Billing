@@ -7,7 +7,7 @@ import { Package, Trash2 } from 'lucide-react';
 import { getAllBills, getAllProducts, getAllPurchases, getAllProductions, getAllDebitNotes, getAllStockAdjustments, deleteStockAdjustment } from '../store';
 import { localToday } from '../utils';
 import { closingStock, stockValueOf } from '../utils/products';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import TableExport from './TableExport';
 import HelpButton from './HelpButton';
 import { confirmAction } from './confirmModalApi';

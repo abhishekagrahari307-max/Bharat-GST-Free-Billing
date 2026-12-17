@@ -26,7 +26,7 @@ import { checkSection43BCompliance } from '../utils/autonomousMunimAnd43B';
 import { computeBusinessITR } from '../utils/itrAndTaxEngine';
 import { getIndianFinancialYear } from '../utils/canonicalAdapter';
 import TableExport from './TableExport';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import { runTrackedExportJob } from '../utils/trackedDownload';
 
 function defaultLinesForType(type) {

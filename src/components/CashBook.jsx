@@ -6,7 +6,7 @@ import { Banknote, Landmark, ArrowDownLeft, ArrowUpRight, Edit3, Trash2, Search,
 import { getAllCashEntries, saveCashEntry, deleteCashEntry, getAllBills, getAllReceipts, getAllExpenses, getAllPurchases, getAllClients, getProfile } from '../store';
 import { formatCurrency, belongsToProfile, localToday, parseLocalDate } from '../utils';
 import { CASH_CATEGORIES, validateCashEntry, linkedCashLines, ownCashLines, cashBookView, cashSummary, periodRange } from '../utils/cashBook';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import { confirmAction } from './confirmModalApi';
 import HelpButton from './HelpButton';
 import PageHeader from './PageHeader';
@@ -158,7 +158,10 @@ function CashBookMain({ tabs, onOpenView }) {
       toast('Could not load the cash book', 'error');
     }
   };
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    const task = window.setTimeout(() => { void load(); }, 0);
+    return () => window.clearTimeout(task);
+  }, []);
 
   const lines = useMemo(() => [...ownCashLines(entries), ...linked], [entries, linked]);
   const summary = cashSummary(lines);

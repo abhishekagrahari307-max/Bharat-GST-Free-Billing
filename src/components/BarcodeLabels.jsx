@@ -9,7 +9,7 @@ import { getAllProducts, getProfile, saveProduct } from '../store';
 import { formatCurrency, getCountryConfig } from '../utils';
 import { LABEL_LAYOUTS, labelQtysFromBill, labelSheetHtml, layoutById, mrpOf, nextInternalCode, codeFitsLabel } from '../utils/barcode';
 import HelpButton from './HelpButton';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 
 const PREFS_KEY = 'fgsb_labelPrefs';
 const MAX_PER_ITEM = 999;

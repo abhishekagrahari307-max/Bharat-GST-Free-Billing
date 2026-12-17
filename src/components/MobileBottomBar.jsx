@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { LayoutDashboard, Plus, Users, Package, BarChart3, Menu, Download, X, Share, Search } from 'lucide-react';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 
 const DISMISS_INSTALL_KEY = 'fgsb_pwa_install_dismissed';
 

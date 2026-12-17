@@ -7,7 +7,7 @@ import { Download, FileSpreadsheet, Printer } from 'lucide-react';
 import { toCsvLine } from '../utils';
 import { buildXlsx } from '../utils/xlsx';
 import { triggerTrackedBrowserDownload } from '../utils/trackedDownload';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const safeName = (s) => String(s || 'report').replace(/[^A-Za-z0-9 _.-]+/g, '-').replace(/\s+/g, '_').slice(0, 80);

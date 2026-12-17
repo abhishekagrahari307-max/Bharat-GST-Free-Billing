@@ -70,7 +70,7 @@ const billTurnover = (orig) => {
 const purchaseCost = (p) => (p.taxableAmount != null ? Number(p.taxableAmount) || 0
   : (Number(p.totalAmount) || 0) - (Number(p.totalTax) || 0));
 const expenseCost = (e) => (Number(e.amount) || 0) - (Number(e.gstAmount) || 0);
-import { toast } from './Toast';
+import { toast } from './toastApi';
 
 // The Income Tax module has three sub-tabs. Keeping them in one file (rather
 // than three separate route components) keeps state co-located — the Regime
@@ -228,8 +228,14 @@ export default function IncomeTax() {
                           .reduce((s, e) => s + expenseCost(e), 0);
     const estimated = Math.max(0, sales - cogs - exps);
     if (estimated > 0) {
-      setInputs(prev => ({ ...prev, businessIncome: Math.round(estimated), _autofillHint: true }));
+      const task = window.setTimeout(() => {
+        setInputs(prev => Number(prev.businessIncome) > 0
+          ? prev
+          : { ...prev, businessIncome: Math.round(estimated), _autofillHint: true });
+      }, 0);
+      return () => window.clearTimeout(task);
     }
+    return undefined;
   }, [bills, purchases, expenses, fy]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Auto-save calculator inputs whenever they change

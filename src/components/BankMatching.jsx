@@ -19,7 +19,7 @@ import {
   bankPayment, newInvoicePaymentId, invoiceWithPayment, receiptForPayment, expenseFromLine, bankSummary, withNextReceiptNo,
   purchaseWithPayments, payStateOf, withoutBankPayment,
 } from '../utils/bankMatch';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import { confirmAction } from './confirmModalApi';
 import { checkDuplicateFileImport, recordFileImport, readFileContentSample } from '../utils/fileFingerprintGuard';
 import HelpButton from './HelpButton';
@@ -69,7 +69,10 @@ export default function BankMatching({ tabs }) {
       toast('Could not load bank matching', 'error');
     }
   };
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    const task = window.setTimeout(() => { void load(); }, 0);
+    return () => window.clearTimeout(task);
+  }, []);
 
   const lines = useMemo(() => statements.flatMap((st) => (st.lines || []).map((l) => ({ ...l, statementId: st.id })))
     .sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id)), [statements]);

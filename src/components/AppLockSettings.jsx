@@ -13,7 +13,7 @@ import {
   deleteLockStaffUser,
   saveAutoLockSettings,
 } from '../store';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import HelpButton from './HelpButton';
 import {
   lockNow,

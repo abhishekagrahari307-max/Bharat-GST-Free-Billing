@@ -13,7 +13,7 @@ import { billPdfBlob, billPdfName } from '../utils/billPdf';
 import { confirmAction } from './confirmModalApi';
 import { askPaidMode } from './askPaidMode';
 import { billInInr, baseCurrencyOf } from '../utils/fx';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import { clientVisits } from '../utils/phoneClients';
 // v1.10.85 (#157, #148) - PDF preview, payment history, items, credit limit.
 import { clientPaymentHistory, latestPaymentDate, statementItems, itemLabel, clientAccount, statementShareMessage, agingShareMessage, balanceReminderMessage, clientKey, openingDue } from '../utils/clientLedger';
@@ -102,7 +102,8 @@ export default function ClientsView({ onEdit, onDuplicate, onNew, onPrint, onNew
   };
 
   useEffect(() => {
-    loadData();
+    const task = window.setTimeout(() => { void loadData(); }, 0);
+    return () => window.clearTimeout(task);
   }, []);
 
   // Client Statement PDF — feature A from v1.6.7 audit ("#1 daily ask when

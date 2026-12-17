@@ -10,7 +10,7 @@ import { productsCsvToList, PRODUCTS_SAMPLE } from '../utils/listCsv';
 import CsvListImport from './CsvListImport';
 import { bomError, unitCost } from '../utils/manufacturing';
 import { BomEditor, MakeModal, ProductionList } from './Manufacturing';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import { confirmAction } from './confirmModalApi';
 import HelpButton from './HelpButton';
 import PageHeader, { BarButton } from './PageHeader';
@@ -101,10 +101,13 @@ export default function InventoryView({ onOpenPurchases }) {
   };
 
   useEffect(() => {
-    loadProducts();
-    setUnits(getAllUnits());
+    const task = window.setTimeout(() => {
+      void loadProducts();
+      setUnits(getAllUnits());
+    }, 0);
     getProfile().then(p => { if (p?.country) setProfileCountry(p.country); }).catch(() => {});
     getStockAlertSettings().then(setStockAlerts).catch(() => {});
+    return () => window.clearTimeout(task);
   }, []);
 
   const valuation = useMemo(

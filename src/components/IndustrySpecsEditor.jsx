@@ -8,7 +8,7 @@ import {
   deleteIndustryField,
   normaliseIndustryConfig,
 } from '../utils/industryFields';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 
 /**
  * IndustrySpecsEditor

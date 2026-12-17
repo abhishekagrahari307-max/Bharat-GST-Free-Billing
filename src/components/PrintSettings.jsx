@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Printer, TestTube, RotateCcw, Info, Save as SaveIcon, Trash2, Download } from 'lucide-react';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import { confirmAction } from './confirmModalApi';
 import InvoicePreview from './InvoicePreview';
 import { getProfile, getInvoiceDisplayOptions, saveInvoiceDisplayOptions, getBusinessType, patchInvoiceDefaults } from '../store';

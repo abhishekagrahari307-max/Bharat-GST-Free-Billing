@@ -36,7 +36,7 @@ import {
   listR2Backups,
   estimateCloudflareFreeTierUsage,
 } from '../utils/cloudflareSyncClient';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 
 const SAMPLE_AI_PROMPTS = [
   'Mera turnover ₹2.4 Crore hai aur 97% digital bank se aata hai — kya Sec 44AD (6%/8%) milega?',

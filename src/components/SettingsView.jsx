@@ -13,7 +13,7 @@ import { normaliseLutArn, isLikelyLutArn, lutFyOptions, fyOf } from '../utils/lu
 // the browser primitive again.
 import { Save, Upload, Download, Plus, Trash2, Edit3, Image as ImageIcon, PenTool, Cloud, CloudOff, Building2, Hash, Save as SaveIcon, Lock } from 'lucide-react';
 import { initGoogleDrive, isConnected, disconnect } from '../services/googleDrive';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import { confirmAction, promptAction } from './confirmModalApi';
 import PrintSettings from './PrintSettings';
 import HelpButton from './HelpButton';
@@ -24,14 +24,17 @@ import PrivacyInternet from './PrivacyInternet';
 import AppearanceSettings, { SoundSettingsCard } from './AppearanceSettings';
 import PhoneAccessSettings from './PhoneAccessSettings';
 import CostCentreSettings from './CostCentreSettings';
-import { BusinessTypePanel, FeaturesPanel, useFeatureDraft } from './FeatureSettings';
+import { BusinessTypePanel, FeaturesPanel } from './FeatureSettings';
+import { useFeatureDraft } from './useFeatureDraft';
 import { rekeyCentres } from '../utils/costCentres';
 import InvoiceNumberSettings from './InvoiceNumberSettings';
 import InvoiceStartSettings from './InvoiceStartSettings';
-import SignatureImages, { SIGN_LAYOUTS } from './SignatureImages';
+import SignatureImages from './SignatureImages';
+import { SIGN_LAYOUTS } from './signatureLayouts';
 import { PURPOSE_CODE_OPTIONS } from '../utils/purposeCodes';
 import { getBackupsList, restoreBackup, triggerBackup, deleteBackup, getTrashedBills, restoreBillFromTrash, purgeTrashedBill, getBackupFolder, setBackupFolder } from '../store';
-import { AppAndUpdates, BackupFiles, useAppStatus } from './AppSettings';
+import { AppAndUpdates, BackupFiles } from './AppSettings';
+import { useAppStatus } from './useAppStatus';
 import { QUICK_TERMS } from '../utils/termsDefaults';
 import ComboInput from './ComboInput';
 import IndustrySpecsEditor from './IndustrySpecsEditor';
@@ -190,7 +193,7 @@ export default function SettingsView({ onSaved }) {
   const [saving, setSaving] = useState(false);
   const [termsTemplates, setTermsTemplates] = useState([]);
   const [editingTemplate, setEditingTemplate] = useState(null);
-  const [driveConnected, setDriveConnected] = useState(false);
+  const [driveConnected, setDriveConnected] = useState(isConnected);
   const [connecting, setConnecting] = useState(false);
   const [businessProfiles, setBusinessProfiles] = useState([]);
   // v1.10.79 - Invoice Number Format is its own component (InvoiceNumberSettings);
@@ -233,10 +236,9 @@ export default function SettingsView({ onSaved }) {
       savedProfileRef.current = JSON.stringify(p);
       setActiveBusiness(p);
     }).catch(() => {}).finally(() => setProfileLoaded(true));
-    loadTemplates();
-    loadBusinessProfiles();
-    setDriveConnected(isConnected());
+    const task = window.setTimeout(() => { void loadTemplates(); void loadBusinessProfiles(); }, 0);
     getStockAlertSettings().then((v) => { setStockAlerts(v); setStockSaved(JSON.stringify(v)); }).catch(() => {});
+    return () => window.clearTimeout(task);
   }, [loadTemplates, loadBusinessProfiles]);
 
   const [profileErrors, setProfileErrors] = useState({});
@@ -2165,7 +2167,10 @@ function BackupAndTrashPanel() {
     }
   };
 
-  useEffect(() => { loadAll(); }, []);
+  useEffect(() => {
+    const task = window.setTimeout(() => { void loadAll(); }, 0);
+    return () => window.clearTimeout(task);
+  }, []);
 
   const handleRestoreBackup = async (date) => {
     if (!await confirmAction({

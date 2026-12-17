@@ -8,7 +8,7 @@ import { categoryOptions, brandOptions, ADJUST_REASONS, adjustmentProblem, makeA
 import { localToday, trackedStock } from '../utils';
 import { saveStockAdjustment } from '../store';
 import HelpButton from './HelpButton';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import ComboInput from './ComboInput';
 
 // Category (any level, typed with >) and brand, each with the ones already used.

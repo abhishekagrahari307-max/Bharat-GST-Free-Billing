@@ -29,11 +29,12 @@ assert.equal(calculateGstAmount({ amount: 100, rate: '' }).ok, false);
 assert.equal(calculateGstAmount({ amount: -1, rate: 18 }).ok, false);
 assert.equal(calculateGstAmount({ amount: 100, rate: 101 }).ok, false);
 
-const [app, ownerUi, styles, toggle] = await Promise.all([
+const [app, ownerUi, styles, toggle, modePrefs] = await Promise.all([
   readFile(new URL('../src/App.jsx', import.meta.url), 'utf8'),
   readFile(new URL('../src/components/OwnerHome.jsx', import.meta.url), 'utf8'),
   readFile(new URL('../src/index.css', import.meta.url), 'utf8'),
   readFile(new URL('../src/components/WorkspaceModeToggle.jsx', import.meta.url), 'utf8'),
+  readFile(new URL('../src/components/workspaceMode.js', import.meta.url), 'utf8'),
 ]);
 assert.match(app, /workspaceMode === 'SHOP'[\s\S]*?<OwnerHome/);
 assert.match(app, /currentView === 'clients'[\s\S]*?<ClientsView/);
@@ -45,5 +46,6 @@ assert.match(ownerUi, /Latest bills/);
 assert.match(ownerUi, /onOpenInvoiceList/);
 assert.match(styles, /@media \(max-width: 680px\)[\s\S]*?\.owner-action-grid/);
 assert.match(styles, /prefers-reduced-motion: reduce/);
-assert.match(toggle, /return v === 'PRO' \? 'PRO' : 'SHOP'/);
+assert.match(modePrefs, /return v === 'PRO' \? 'PRO' : 'SHOP'/);
+assert.match(toggle, /setItem\(MODE_KEY, nextMode\)/);
 console.log('Owner home summary and UI wiring tests passed.');

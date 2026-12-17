@@ -7,7 +7,7 @@
 // src/utils/importFile.js into the same rows a CSV gives.
 import { useState } from 'react';
 import { Upload, Download, X } from 'lucide-react';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import HelpButton from './HelpButton';
 import { fileToSheets, bestSheet } from '../utils/importFile';
 

@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { X, Download, Printer, MessageCircle, Mail, FileText } from 'lucide-react';
 import { sendPdfOnWhatsApp } from '../utils/share';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import HelpButton from './HelpButton';
 
 // v1.10.85 (#157) - Statement PDF and Aging PDF open here first, instead of
@@ -19,13 +19,17 @@ import HelpButton from './HelpButton';
 export default function PdfPreviewModal({ doc, fileName, title, message, phone, email, subject, onClose, helpDoc = 'clients#statement' }) {
   const frameRef = useRef(null);
   const blob = useMemo(() => doc.output('blob'), [doc]);
-  // Made and revoked in one effect: React StrictMode runs effects twice in
-  // development, and a URL made in useMemo was revoked by the first cleanup.
-  const [url, setUrl] = useState('');
+  // Create/revoke the object URL in the effect, assigning it directly to the
+  // frame. This avoids state that merely mirrors a browser-managed URL.
+  const urlRef = useRef('');
   useEffect(() => {
     const u = URL.createObjectURL(blob);
-    setUrl(u);
-    return () => URL.revokeObjectURL(u);
+    urlRef.current = u;
+    if (frameRef.current) frameRef.current.src = u;
+    return () => {
+      URL.revokeObjectURL(u);
+      if (urlRef.current === u) urlRef.current = '';
+    };
   }, [blob]);
 
   useEffect(() => {
@@ -38,7 +42,7 @@ export default function PdfPreviewModal({ doc, fileName, title, message, phone, 
 
   const print = () => {
     try { frameRef.current.contentWindow.focus(); frameRef.current.contentWindow.print(); }
-    catch { if (!window.open(url, '_blank')) download(); }
+    catch { if (!window.open(urlRef.current, '_blank')) download(); }
   };
 
   // v1.10.86 - a phone gets the Share sheet with the PDF; the PC copies the
@@ -67,7 +71,7 @@ export default function PdfPreviewModal({ doc, fileName, title, message, phone, 
           </h3>
           <button type="button" className="icon-btn" onClick={onClose} title="Close (Esc)" aria-label="Close"><X size={18} /></button>
         </div>
-        {url && <iframe ref={frameRef} src={url} title={title} style={{ flex: 1, minHeight: 0, width: '100%', border: 0, background: 'var(--bg-secondary)' }} />}
+        <iframe ref={frameRef} title={title} style={{ flex: 1, minHeight: 0, width: '100%', border: 0, background: 'var(--bg-secondary)' }} />
         <div style={{ padding: '0.85rem 1.25rem', borderTop: '1px solid var(--border)', background: 'var(--card-bg)', display: 'flex', gap: '0.5rem', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
           <button type="button" className="btn btn-secondary" style={btn} onClick={whatsApp} title="Send on WhatsApp"><MessageCircle size={15} /> WhatsApp</button>
           <button type="button" className="btn btn-secondary" style={btn} onClick={mail} title="Send by email"><Mail size={15} /> Email</button>

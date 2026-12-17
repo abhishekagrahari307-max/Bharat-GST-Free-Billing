@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react';
 import { Smartphone } from 'lucide-react';
 import HelpButton from './HelpButton';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import { getPhoneAccess, newPairingCode } from '../store';
 import { PairPanel } from './PhoneAccessSettings';
 

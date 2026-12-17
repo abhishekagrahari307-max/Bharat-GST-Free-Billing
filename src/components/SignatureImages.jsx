@@ -4,11 +4,8 @@
 //   'stack' - the stamp above the signature
 //   'over'  - the stamp on the signature, as a rubber stamp is put on paper
 // Shared by every invoice design so they all follow the setting.
-export const SIGN_LAYOUTS = [
-  { value: 'side', label: 'Side by side' },
-  { value: 'stack', label: 'Stamp above the signature' },
-  { value: 'over', label: 'Stamp on the signature' },
-];
+import { SIGN_LAYOUTS } from './signatureLayouts';
+
 
 // spaceBelow: the gap under the images. The Tally / Boxed designs pass 0:
 // they space the block themselves, and their one-page fit is tight (a few

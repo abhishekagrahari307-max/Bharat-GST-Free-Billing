@@ -5,7 +5,7 @@ import { getPrintSettings } from '../utils/printSettings';
 import { PAID_MODES } from './askPaidMode';
 import { START_KEY, DUE_CHOICES, MODE_CHOICES, startTaxRate } from '../utils/invoiceStart';
 import HelpButton from './HelpButton';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 
 // v1.10.86 - Settings -> "New invoice starts with": document type, due date,
 // GST %, how "Received now" was paid, and goods or services. Saved in the

@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import {
   Monitor, Smartphone, WifiOff, CheckCircle2, Download, HardDrive, Shield, QrCode, Activity, RefreshCw, AlertTriangle,
 } from 'lucide-react';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import { runSelfHeal, isSafeModeActive } from '../utils/selfHeal';
 
 function isStandaloneMode() {

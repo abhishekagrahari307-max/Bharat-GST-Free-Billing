@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Lock, LockOpen, History } from 'lucide-react';
 import HelpButton from './HelpButton';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import { confirmAction, promptAction } from './confirmModalApi';
 import { getPeriodLock, setPeriodLock, getEditHistory, getLockStatus } from '../store';
 import { formatCurrency } from '../utils';

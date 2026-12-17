@@ -24,7 +24,7 @@ import {
   generateServerlessCatalogLink,
   computeMultiFirmConsolidation,
 } from '../utils/autonomousMunimAnd43B';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import { triggerTrackedBrowserDownload } from '../utils/trackedDownload';
 
 export default function AutonomousOsPanels({

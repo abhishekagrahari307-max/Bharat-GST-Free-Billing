@@ -31,7 +31,7 @@ import {
 } from '../utils/caReviewerAnd2bActionEngine';
 import { startOperation, updateOperation, finishOperation } from '../utils/operationRegistry';
 import TableExport from './TableExport';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 
 function riskBadge(level) {
   if (level === 'CRITICAL') {

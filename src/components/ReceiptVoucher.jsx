@@ -3,7 +3,7 @@ import { Receipt, Plus, Trash2, Search, Printer, Pencil } from 'lucide-react';
 import { getAllReceipts, saveReceipt, deleteReceipt, getAllBills, getAllClients, getProfile, getNextInvoiceNumber, saveBill } from '../store';
 import { formatCurrency, numberToWords, belongsToProfile, isUnassignedToBusiness, countsAsSales, businessKeyOf, localToday, amountDue, paymentStatusFor, isCancelledBill, clientKey } from '../utils';
 import UnassignedBanner from './UnassignedBanner';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import { confirmAction } from './confirmModalApi';
 import HelpButton from './HelpButton';
 import PageHeader from './PageHeader';
@@ -98,13 +98,16 @@ export default function ReceiptVoucher() {
   };
 
   useEffect(() => {
-    loadData().then((prof) => {
+    const task = window.setTimeout(() => {
+      loadData().then((prof) => {
       // v1.10.86 - "Record payment" on a client's account (Clients) opens the
       // new receipt for that client; Quick Select then lists their invoices.
       let forClient = '';
       try { forClient = sessionStorage.getItem('gst_receiptFor') || ''; sessionStorage.removeItem('gst_receiptFor'); } catch { /* storage blocked */ }
-      if (forClient && prof) openAdd({ clientName: forClient }, prof);
-    });
+        if (forClient && prof) openAdd({ clientName: forClient }, prof);
+      });
+    }, 0);
+    return () => window.clearTimeout(task);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

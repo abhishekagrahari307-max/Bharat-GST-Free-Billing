@@ -10,7 +10,7 @@ import { billCurrency } from '../utils/partyOutstanding';
 import { useCostCentres } from './useCostCentres';
 import TableExport from './TableExport';
 import HelpButton from './HelpButton';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 
 const HEADERS = ['Cost centre', 'Sales (taxable)', 'GST on sales', 'Sales total', 'Purchases (ex. GST)', 'Expenses (ex. GST)', 'Profit'];
 

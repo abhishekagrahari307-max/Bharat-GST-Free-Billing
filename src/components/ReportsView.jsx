@@ -3,7 +3,7 @@ import { TrendingUp, TrendingDown, Wallet, Search, X, Package } from 'lucide-rea
 import { getAllBills, getAllExpenses, getAllProducts, getProfile, getAllPurchases } from '../store';
 import { costOfGoodsSold, costOfGoodsSoldIn } from '../utils/products';
 import { formatCurrency, getFYOptions, belongsToProfile, isCancelledBill, salesSign, countsAsSales, parseLocalDate, amountDue } from '../utils';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import HelpButton from './HelpButton';
 import PageHeader from './PageHeader';
 import PartyOutstandingReport from './PartyOutstandingReport';
@@ -16,7 +16,8 @@ import { costCentresOn } from './useCostCentres';
 import TdsTcsReport from './TdsTcsReport';
 import AccountingDesk from './AccountingDesk';
 import EnterpriseAiHub from './EnterpriseAiHub';
-import ReportsWorkspace, { REPORT_PILLARS } from './ReportsWorkspace';
+import ReportsWorkspace from './ReportsWorkspace';
+import { REPORT_PILLARS } from './reportsWorkspaceData';
 import { productSales, categoryOptions, brandOptions, serialTrail } from '../utils/stock';
 
 const MONTHS = [
@@ -136,7 +137,8 @@ export default function ReportsView() {
   }, []);
 
   useEffect(() => {
-    loadData();
+    const task = window.setTimeout(() => { void loadData(); }, 0);
+    return () => window.clearTimeout(task);
   }, [fyOptions, loadData]);
 
   const filterByPeriod = (date) => {
@@ -162,22 +164,17 @@ export default function ReportsView() {
   const allCurrencies = [...new Set(allFilteredBills.map(getBillCurrency))].sort();
   const allInInrOffered = allCurrencies.length > 1 && (ownerProfile?.country || 'India') === 'India';
   const currencyChoices = allInInrOffered ? [ALL_INR, ...allCurrencies] : allCurrencies;
-  const currencyChoiceKey = currencyChoices.join(',');
-  // Set currency filter to first available if current selection not in list
-  useEffect(() => {
-    const choices = currencyChoiceKey ? currencyChoiceKey.split(',') : [];
-    if (choices.length > 0 && !choices.includes(currencyFilter)) {
-      setCurrencyFilter(choices[0]);
-    }
-  }, [currencyChoiceKey, currencyFilter]);
-  const allInInr = currencyFilter === ALL_INR;
+  const effectiveCurrencyFilter = currencyChoices.includes(currencyFilter)
+    ? currencyFilter
+    : (currencyChoices[0] || currencyFilter);
+  const allInInr = effectiveCurrencyFilter === ALL_INR;
   // The currency amounts are shown in.
-  const shownCurrency = allInInr ? 'INR' : currencyFilter;
+  const shownCurrency = allInInr ? 'INR' : effectiveCurrencyFilter;
   const converted = allInInr ? billsInInr(allFilteredBills) : null;
   const filteredExpenses = expenses.filter(exp =>
     filterByPeriod(exp.date) && ((exp.currency || 'INR') === shownCurrency));
   // The invoices of the chosen currency (all of them, in rupees, for ALL_INR).
-  const billsShown = allInInr ? converted.bills : allFilteredBills.filter(b => getBillCurrency(b) === currencyFilter);
+  const billsShown = allInInr ? converted.bills : allFilteredBills.filter(b => getBillCurrency(b) === effectiveCurrencyFilter);
 
   // v1.10.77 (#85) - the period in words, for exported reports.
   const periodLabel = filterMode === 'fy'
@@ -195,7 +192,7 @@ export default function ReportsView() {
     return { from: `${y}-${mm}-01`, to: `${y}-${mm}-${String(new Date(y, m, 0).getDate()).padStart(2, '0')}` };
   })();
   const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
-  const exportSubtitle = (extra = '') => [businessName, periodLabel, allInInr ? 'all currencies in INR' : (currencyFilter !== 'INR' ? currencyFilter : ''), extra].filter(Boolean).join(', ');
+  const exportSubtitle = (extra = '') => [businessName, periodLabel, allInInr ? 'all currencies in INR' : (effectiveCurrencyFilter !== 'INR' ? effectiveCurrencyFilter : ''), extra].filter(Boolean).join(', ');
 
   // Bills for P&L — only selected currency
   const plBills = billsShown;
@@ -357,7 +354,7 @@ export default function ReportsView() {
               {allCurrencies.length > 1 && (
                 <div className="form-group" style={{ margin: 0 }}>
                   <label className="form-label">Currency</label>
-                  <select className="form-input" value={currencyFilter} onChange={e => setCurrencyFilter(e.target.value)}>
+                  <select className="form-input" value={effectiveCurrencyFilter} onChange={e => setCurrencyFilter(e.target.value)}>
                     {currencyChoices.map(c => <option key={c} value={c}>{c === ALL_INR ? 'All, in ₹' : c}</option>)}
                   </select>
                 </div>
@@ -403,7 +400,7 @@ export default function ReportsView() {
               <h3>Profit & Loss Statement<HelpButton title="Profit & Loss Statement" doc="reports#pl-statement" size={16} /></h3>
               {allCurrencies.length > 1 && (
                 <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 400 }}>
-                  {allInInr ? 'All invoices, in ₹ at each invoice\'s exchange rate' : `Showing ${currencyFilter} invoices only`}
+                  {allInInr ? 'All invoices, in ₹ at each invoice\'s exchange rate' : `Showing ${effectiveCurrencyFilter} invoices only`}
                   {allInInr && converted.missing.length > 0 && (
                     <span style={{ color: 'var(--warn-text, #b45309)' }}> · ⚠ {converted.missing.length} left out, no exchange rate: {converted.missing.slice(0, 3).map(b => b.invoiceNumber).join(', ')}</span>
                   )}

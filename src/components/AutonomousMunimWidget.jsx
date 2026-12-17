@@ -13,7 +13,7 @@ import {
   decodeB2BOrderToken,
 } from '../utils/autonomousMunimAnd43B';
 import { buildP2pInvoicePayload } from '../utils/webrtcP2pSync';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 
 export default function AutonomousMunimWidget({ businessProfile, onBillsUpdated }) {
   const [msmeReport, setMsmeReport] = useState(null);
@@ -53,12 +53,15 @@ export default function AutonomousMunimWidget({ businessProfile, onBillsUpdated 
   }, []);
 
   useEffect(() => {
-    runAutonomousScan();
+    const task = window.setTimeout(() => { void runAutonomousScan(); }, 0);
     if (typeof window !== 'undefined') {
       window.addEventListener(DATA_SAVED_EVENT, runAutonomousScan);
-      return () => window.removeEventListener(DATA_SAVED_EVENT, runAutonomousScan);
+      return () => {
+        window.clearTimeout(task);
+        window.removeEventListener(DATA_SAVED_EVENT, runAutonomousScan);
+      };
     }
-    return undefined;
+    return () => window.clearTimeout(task);
   }, [runAutonomousScan]);
 
   const handleAutoReprice = async (item) => {

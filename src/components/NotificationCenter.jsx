@@ -14,7 +14,7 @@ import {
   playSoftAlertChime,
   maybeFireOsNotification,
 } from '../utils/notificationSystem';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 
 const TABS = [
   { id: 'all', label: 'All' },

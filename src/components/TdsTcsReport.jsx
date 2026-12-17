@@ -8,7 +8,7 @@ import { formatCurrency, getFYOptions, belongsToProfile } from '../utils';
 import { salesTaxRows, purchaseTdsRows, totalsBy, fyQuarterRange } from '../utils/tdsTcs';
 import HelpButton from './HelpButton';
 import TableExport from './TableExport';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 
 const PERIODS = [['', 'Whole year'], ['Q1', 'Q1 (Apr-Jun)'], ['Q2', 'Q2 (Jul-Sep)'], ['Q3', 'Q3 (Oct-Dec)'], ['Q4', 'Q4 (Jan-Mar)'], ['custom', 'Custom dates']];
 const right = { textAlign: 'right' };

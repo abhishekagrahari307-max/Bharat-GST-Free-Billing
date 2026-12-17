@@ -6,7 +6,7 @@
 import { useMemo, useState } from 'react';
 import { Save, X } from 'lucide-react';
 import { getAllProducts, saveProduct } from '../store';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import { bulkRowToProduct } from '../utils/products';
 import { isServiceProduct } from '../utils';
 import HelpButton from './HelpButton';

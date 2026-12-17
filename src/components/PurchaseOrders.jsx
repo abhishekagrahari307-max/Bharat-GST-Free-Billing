@@ -8,7 +8,7 @@ import { formatCurrency, splitPurchaseTax, parseLocalDate, numberToWords } from 
 import { purchaseTotals, poStatus, PO_STATUS_LABELS, purchaseLineTax } from '../utils/purchaseOrders';
 import { getPrintSettings } from '../utils/printSettings';
 import { sendPdfOnWhatsApp } from '../utils/share';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import HelpButton from './HelpButton';
 
 const STATUS_COLORS = {

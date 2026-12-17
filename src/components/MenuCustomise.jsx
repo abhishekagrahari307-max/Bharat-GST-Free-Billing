@@ -3,8 +3,8 @@ import { ArrowUp, ArrowDown, X, RotateCcw, Check, GripVertical } from 'lucide-re
 import { MENU_ITEMS, isModuleEnabled } from '../utils';
 import { menuGroups, normalOrder, orderedMenu, moveMenuItem, moveItem, moveGroup, stepGroup, closedGroups, toggleGroup, hiddenItems, toggleHidden, canHide } from '../utils/menuGroups';
 import { getMenuOrder, setMenuOrder, getMenuClosed, setMenuClosed, getMenuHidden, setMenuHidden, getEnabledModules } from '../store';
-import { readConnectPrefs, writeConnectPrefs, CONNECT_PREFS_EVENT } from './SidebarMenu';
-import { toast } from './Toast';
+import { readConnectPrefs, writeConnectPrefs, CONNECT_PREFS_EVENT } from './connectGroupPreferences';
+import { toast } from './toastApi';
 import HelpButton from './HelpButton';
 
 // v1.10.86 - "Customise menu", opened by the pencil at the top of the
@@ -20,12 +20,7 @@ import HelpButton from './HelpButton';
 // (Ctrl+K search and links still open it). A feature switched off in
 // Settings -> Features is shown greyed, with a link there.
 
-const OPEN_EVENT = 'fgsb:customise-menu';
-export const openCustomiseMenu = () => window.dispatchEvent(new Event(OPEN_EVENT));
-export const onOpenCustomiseMenu = (fn) => {
-  window.addEventListener(OPEN_EVENT, fn);
-  return () => window.removeEventListener(OPEN_EVENT, fn);
-};
+import { OPEN_EVENT } from './menuCustomiseApi';
 
 // Where a drag at height `y` would land: the nearest gap between rows (or
 // between groups, for a group), read from the screen. `y` of the result is
