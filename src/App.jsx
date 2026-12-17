@@ -26,6 +26,7 @@ import { getActiveStaffUser, LOCK_EVENT, STAFF_USER_EVENT } from './utils/appLoc
 import { STAFF_ROLES } from './utils/localLock';
 import { orderedMenu } from './utils/businessTypes';
 import SidebarMenu, { NavDot } from './components/SidebarMenu';
+import ScrollMotionLayer from './components/ScrollMotionLayer';
 import MenuCustomise, { onOpenCustomiseMenu } from './components/MenuCustomise';
 import { hiddenItems } from './utils/menuGroups';
 import { findAttention, menuDots, rollupDot, readFiledMarks, readNewSeen, markNewSeen, NEW_IN } from './utils/attention';
@@ -1321,6 +1322,7 @@ function App() {
   return (
     <div className={`app-layout${sidebarCollapsed ? ' sidebar-collapsed' : ''}`}>
       <a href="#main-content" className="skip-link">Skip to main content</a>
+      <ScrollMotionLayer />
       {/* v1.10.86 - "What's new" slides, once after an update (never during the
           first-run welcome, which renders above instead of this layout). */}
       <WhatsNewAfterUpdate blocked={showWelcome} />
