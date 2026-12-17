@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Download, RefreshCw, Package, FolderOpen, StopCircle, Upload, AlertCircle, CheckCircle, Trash2, RotateCcw, Clock, Volume2, VolumeX } from 'lucide-react';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import HelpButton from './HelpButton';
 import { confirmAction } from './confirmModalApi';
 import { runSafeAppCacheRepair } from '../utils/safeCacheRepair';
@@ -71,16 +71,7 @@ const formatSize = (bytes) => {
 
 // What this copy can do (GET /api/control-panel/status). Settings asks once
 // and hands it to both cards. A paired phone gets { code: 'pc-only' }.
-export function useAppStatus() {
-  const [status, setStatus] = useState(null);
-  useEffect(() => {
-    fetch('/api/control-panel/status')
-      .then(r => r.json())
-      .then(setStatus)
-      .catch(() => setStatus({ error: 'Could not reach server' }));
-  }, []);
-  return status;
-}
+
 
 // Per action: Linux / macOS ship only the update and backup scripts.
 // Older servers send no `actions`; fall back to the all-or-nothing flag.

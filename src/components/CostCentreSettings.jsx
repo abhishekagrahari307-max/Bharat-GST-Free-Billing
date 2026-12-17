@@ -7,7 +7,7 @@ import { Plus, Edit3, Archive, RotateCcw } from 'lucide-react';
 import { getCostCentres, saveCostCentres } from '../store';
 import { businessKeyOf } from '../utils';
 import { centresForBusiness, centreLabel } from '../utils/costCentres';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import HelpButton from './HelpButton';
 import EditDialog from './EditDialog';
 

@@ -1,6 +1,6 @@
 import { Building2 } from 'lucide-react';
 import { confirmAction } from './confirmModalApi';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import HelpButton from './HelpButton';
 
 /**

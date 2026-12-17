@@ -11,7 +11,7 @@ import { Plus, Trash2, X, Save, Eye, Factory } from 'lucide-react';
 import { getAllProductions, saveProduction, deleteProduction, getProfile } from '../store';
 import { formatCurrency, formatDateGST, localToday, belongsToProfile, isServiceProduct } from '../utils';
 import { unitCost, materialsNeeded, buildProduction, shortages } from '../utils/manufacturing';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import { confirmAction } from './confirmModalApi';
 import TableExport from './TableExport';
 import HelpButton from './HelpButton';

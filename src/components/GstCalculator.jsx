@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRightLeft, Calculator, Check, Copy, Info, RotateCcw, ShieldCheck } from 'lucide-react';
 import PageHeader, { BarButton } from './PageHeader';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import { calculateGstAmount, formatGstRupees } from '../utils/gstCalculator.js';
 
 const GST_RATES = ['0', '0.1', '0.25', '3', '5', '12', '18', '28'];

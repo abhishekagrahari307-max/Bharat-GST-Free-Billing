@@ -21,7 +21,7 @@ import {
   reconcileGstr1And3bSummary,
 } from '../utils/gstExport';
 import { formatCurrency, INVOICE_TYPES, getStateCode, formatDateGST, getFilingPeriod, getFYOptions, belongsToProfile, toCsvLine, isCancelledBill, b2clThreshold, GST_PORTAL_RATES, setOffITC, placeOfSupplyLabel, countsAsSales, parseLocalDate, isModuleEnabled, gstinChecksumOk } from '../utils';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import { confirmAction } from './confirmModalApi';
 import { checkDuplicateFileImport, recordFileImport, readFileContentSample } from '../utils/fileFingerprintGuard';
 import HelpButton from './HelpButton';
@@ -680,7 +680,8 @@ export default function GSTReturns({ onOpenPurchases, onOpenHubModule } = {}) {
   };
 
   useEffect(() => {
-    loadData();
+    const task = window.setTimeout(() => { void loadData(); }, 0);
+    return () => window.clearTimeout(task);
   }, [fyOptions]);
 
   // ========== Period filtering ==========

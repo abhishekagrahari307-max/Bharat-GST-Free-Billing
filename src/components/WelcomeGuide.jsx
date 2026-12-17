@@ -5,7 +5,7 @@ import { getStatesForCountry, getCountryConfig, detectCountryFromBrowser, create
 import { validateBusinessProfile, validateBankFields, validateGstinForCountry } from '../utils/profileValidation';
 import { BUSINESS_TYPES, applyBusinessType, wizardResult } from '../utils/businessTypes';
 import { getPrintSettings, savePrintSettings } from '../utils/printSettings';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import HelpButton from './HelpButton';
 import SafePrivateNote from './SafePrivateNote';
 

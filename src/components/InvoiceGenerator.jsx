@@ -35,7 +35,7 @@ import ClientModal from './ClientModal';
 import { EInvoiceEditorModal } from './EInvoiceModal';
 import VoiceBillingModal from './VoiceBillingModal';
 import ExpressPosCounterBar from './ExpressPosCounterBar';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import {
   startOperation,
   updateOperation,
@@ -50,7 +50,8 @@ import { priceForLevel } from '../utils/priceLevels';
 import { findSavedClient, paidTowards, clientKey } from '../utils/clientLedger';
 import { START_KEY, lastInvoiceType, rememberInvoiceType, startTypeFor, startDueDate, startTaxRate, startPaidMode, startOptionsPatch, htmlLineCount, htmlFirstWords } from '../utils/invoiceStart';
 import CreditLimitWarning from './CreditLimitWarning';
-import { useInvoiceCards, InvoiceCard } from './InvoiceCards';
+import { InvoiceCard } from './InvoiceCards';
+import { useInvoiceCards } from './useInvoiceCards';
 import { validateGstinForCountry, validatePinCode } from '../utils/profileValidation';
 import IndustrySpecsEditor from './IndustrySpecsEditor';
 import { readIndustryConfig, saveIndustryConfig } from '../utils/industryFields';
@@ -327,7 +328,15 @@ function focusField(el) {
 }
 
 function SuggestingInput({ item, suggestions, onFieldChange, onSelectProduct, onSetProductSearch, currency }) {
-  const [activeIdx, setActiveIdx] = useState(-1);
+  const [activeSelection, setActiveSelection] = useState({ query: item.name, count: suggestions.length, index: -1 });
+  const activeIdx = activeSelection.query === item.name && activeSelection.count === suggestions.length
+    ? activeSelection.index
+    : -1;
+  const setActiveIdx = (update) => setActiveSelection((previous) => {
+    const current = previous.query === item.name && previous.count === suggestions.length ? previous.index : -1;
+    const index = typeof update === 'function' ? update(current) : update;
+    return { query: item.name, count: suggestions.length, index };
+  });
   // v1.10.83 - the name box grows with the text (and can be dragged taller), so
   // a long item name can be read and edited in full.
   const boxRef = useRef(null);
@@ -337,9 +346,8 @@ function SuggestingInput({ item, suggestions, onFieldChange, onSelectProduct, on
     el.style.height = 'auto';
     el.style.height = `${el.scrollHeight + 2}px`;
   }, [item.name]);
-  // Reset the highlighted suggestion when the query changes so ArrowDown
-  // starts from the top rather than continuing a stale index.
-  useEffect(() => { setActiveIdx(-1); }, [item.name, suggestions.length]);
+  // The highlight is keyed to the current query and suggestion list, so a
+  // changed search starts at -1 without an effect-driven state update.
   // #182 - the highlighted suggestion stays in view while arrowing down a long list.
   const listRef = useRef(null);
   useEffect(() => {
@@ -971,7 +979,7 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
   const [lastTypeAtOpen] = useState(lastInvoiceType);
   const typePicked = useRef(false); // the user picked a type on this invoice
   const salesOrdersOn = isModuleEnabled('salesOrders', getEnabledModules());
-  const typeAllowed = (t) => t !== 'sales-order' || salesOrdersOn;
+  const typeAllowed = useCallback((t) => t !== 'sales-order' || salesOrdersOn, [salesOrdersOn]);
   const [invoiceType, setInvoiceType] = useState(() => draft?.invoiceType || (blankNew ? startTypeFor(localStart, lastTypeAtOpen, typeAllowed) : 'tax-invoice'));
   // email/phone/isSEZ must be part of initial state — otherwise the SEZ flag
   // set inside ClientModal is silently discarded on save, and reopening the
@@ -1342,9 +1350,14 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
   // The first, still empty line of a new invoice takes that rate too (the
   // Settings copy from the server can arrive a moment after it opened).
   useEffect(() => {
-    if (!blankNew) return;
-    setItems(prev => (prev.length === 1 && !String(prev[0].name || '').trim() && !Number(prev[0].rate) && prev[0].taxPercent !== defaultTaxRate
-      ? [{ ...prev[0], taxPercent: defaultTaxRate }] : prev));
+    if (!blankNew) return undefined;
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      setItems(prev => (prev.length === 1 && !String(prev[0].name || '').trim() && !Number(prev[0].rate) && prev[0].taxPercent !== defaultTaxRate
+        ? [{ ...prev[0], taxPercent: defaultTaxRate }] : prev));
+    });
+    return () => { active = false; };
   }, [blankNew, defaultTaxRate]);
   const taxLabel = sellerCountryConfig.taxLabel || 'GST';
 
@@ -1390,6 +1403,11 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
     return () => clearTimeout(optionsPersistTimer.current);
   }, [invoiceOptions, editingSaved]);
 
+  // Keep current action handlers available to the asynchronous preference load
+  // without making its effect re-fetch just because a handler was re-created.
+  const handleTypeChangeRef = useRef(null);
+  const selectSavedClientRef = useRef(null);
+
   // Load saved display options from server on mount (overrides localStorage if available)
   useEffect(() => {
     // The bill's own options win (see above). v1.10.85 - a duplicate or a
@@ -1419,7 +1437,7 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
         // Each only while still as the invoice opened (the answer can come
         // after the user started typing on a slow phone).
         if (blankNew) {
-          if (startType !== invoiceType && !typePicked.current) handleTypeChange(startType, { auto: true });
+          if (startType !== invoiceType && !typePicked.current) handleTypeChangeRef.current?.(startType, { auto: true });
           setReceivedNow(prev => (prev.amount || prev.mode !== openedPaidMode.current ? prev : { ...prev, mode: startPaidMode(serverStart, prev.mode, PAID_MODES) }));
           const bt = getBusinessType();
           setDetails(prev => (prev.dueDate === startDueDate(prev.invoiceDate, localStart, bt)
@@ -1447,11 +1465,11 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
       if (!want?.name || !blankNew) return;
       getAllClients().then((list) => {
         const cli = (list || []).find((c) => (want.id && c.id === want.id)) || (list || []).find((c) => clientKey(c.name) === clientKey(want.name));
-        if (cli) selectSavedClient(cli);
+        if (cli) selectSavedClientRef.current?.(cli);
         else setClient((prev) => ({ ...prev, name: want.name })); // a name billed before but not saved as a client
       }).catch(() => {});
     });
-  }, [editingBill]);
+  }, [editingBill, blankNew, invoiceType, lastTypeAtOpen, localStart, typeAllowed]);
 
   // v1.10.37 — Debounced sessionStorage draft save. Previously the
   // effect ran on EVERY keystroke, stringifying the entire form (20+
@@ -1556,6 +1574,7 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
   //
   // For EDITING existing bills (or after the first manual save), auto-save
   // still writes through to the server so mid-session edits are safe.
+  const saveInvoiceToDBRef = useRef(null);
   useEffect(() => {
     if (!hasInitialized.current || readOnlyDoc) return;
     // v1.10.22 — any real post-init change flips the dirty flag so Back
@@ -1563,7 +1582,7 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
     isDirty.current = true;
     if (!details.invoiceNumber) return;
     if (!isMeaningfulInvoice()) {
-      setAutoSaveStatus(s => s === 'saved' ? 'idle' : s);
+      queueMicrotask(() => setAutoSaveStatus(s => s === 'saved' ? 'idle' : s));
       return;
     }
 
@@ -1581,7 +1600,7 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
     autoSaveTimer.current = setTimeout(async () => {
       try {
         setAutoSaveStatus('saving');
-        await saveInvoiceToDB(true);
+        await saveInvoiceToDBRef.current?.(true);
         setAutoSaveStatus('saved');
         isDirty.current = false; // successful save clears dirty
         setTimeout(() => setAutoSaveStatus(s => s === 'saved' ? 'idle' : s), 2000);
@@ -1593,7 +1612,7 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
     }, 2000);
 
     return () => { if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current); };
-  }, [invoiceType, client, details, items, customTerms, customNotes, internalNote, extraSections, invoiceOptions, isMeaningfulInvoice, receivedNow]);
+  }, [invoiceType, client, details, items, customTerms, customNotes, internalNote, extraSections, invoiceOptions, isMeaningfulInvoice, receivedNow, editingBill, readOnlyDoc]);
 
   // Save-before-leave guard. P2 #32 rewrites this from the dangerous
   // browser `confirm()` (OK = save, Cancel = stay — users conditioned to
@@ -1672,12 +1691,22 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
     };
   }, []);
 
+  const templateLoadContext = useRef(null);
+  useEffect(() => {
+    templateLoadContext.current = { activeProfile, profileProp, selectedTermsId, clientName: client.name };
+  }, [activeProfile, profileProp, selectedTermsId, client.name]);
+
   // Load terms templates and saved clients
   useEffect(() => {
-    getAllProfiles().then(p => { setAllProfiles(p); if (!activeProfile && p.length > 0) setActiveProfile(profileProp); }).catch(() => {});
+    getAllProfiles().then(p => {
+      setAllProfiles(p);
+      if (!templateLoadContext.current?.activeProfile && p.length > 0) {
+        setActiveProfile(templateLoadContext.current?.profileProp);
+      }
+    }).catch(() => {});
     getTermsTemplates().then(templates => {
       setTermsTemplates(templates);
-      if (templates.length > 0 && blankNewInvoice.current && !selectedTermsId) {
+      if (templates.length > 0 && blankNewInvoice.current && !templateLoadContext.current?.selectedTermsId) {
         setSelectedTermsId(templates[0].id);
         setCustomTerms(templates[0].content);
       }
@@ -1685,8 +1714,9 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
     getAllClients().then(clients => {
       setSavedClients(clients);
       // Auto-link if editing a bill with a known client
-      if (client.name.trim()) {
-        const match = clients.find(c => clientKey(c.name) === clientKey(client.name));
+      const clientName = templateLoadContext.current?.clientName || '';
+      if (clientName.trim()) {
+        const match = clients.find(c => clientKey(c.name) === clientKey(clientName));
         if (match) setSelectedClientId(match.id);
       }
     });
@@ -1699,6 +1729,9 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
 
   // Initialize from editing bill or generate new number (skip if restoring from draft)
   useEffect(() => {
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
     if (draftInitialized.current) {
       draftInitialized.current = false;
       return;
@@ -1816,7 +1849,9 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
         numberReserved.current = false;
       });
     }
-  }, [editingBill]);
+    });
+    return () => { active = false; };
+  }, [editingBill, details.invoiceNumber, invoiceType, profile]);
 
   // v1.10.79 (#95) - the number shown on an unsaved invoice follows the
   // business it is for: each business can number on its own, and the business
@@ -1871,7 +1906,7 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
       || (candidateResolves ? candidate : null)
       || active[0]?.id
       || null;
-    if (next) setInvoiceOptions(prev => ({ ...prev, selectedAccountId: next }));
+    if (next) queueMicrotask(() => setInvoiceOptions(prev => ({ ...prev, selectedAccountId: next })));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile?.id, profile?.businessName, editingBill]);
 
@@ -1896,7 +1931,7 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
       (p.id && snap.id && p.id === snap.id) ||
       (p.businessName && p.businessName === snap.businessName)
     );
-    if (liveMatch && liveMatch !== activeProfile) setActiveProfile(liveMatch);
+    if (liveMatch && liveMatch !== activeProfile) queueMicrotask(() => setActiveProfile(liveMatch));
   }, [editingBill, allProfiles, activeProfile]);
 
   const isIssuedInvoice = !!editingBill && !editingBill._isDuplicate && !editingBill._convertToType;
@@ -1915,9 +1950,12 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
   const [industryConfig, setIndustryConfig] = useState(() => readIndustryConfig(activeProfile));
 
   useEffect(() => {
-    if (profile?.industryFieldConfig) {
-      setIndustryConfig(readIndustryConfig(profile));
-    }
+    if (!profile?.industryFieldConfig) return undefined;
+    let active = true;
+    queueMicrotask(() => {
+      if (active) setIndustryConfig(readIndustryConfig(profile));
+    });
+    return () => { active = false; };
   }, [profile]);
 
   useEffect(() => {
@@ -2037,17 +2075,22 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
   const tcsList = tcsSectionsFor(details.invoiceDate);
   const savedInvoice = !!editingBill && !editingBill._isDuplicate && !editingBill._convertToType;
   useEffect(() => {
-    if (savedInvoice || tdsList !== TDS_SECTIONS_2025) return;
-    setInvoiceOptions((prev) => {
-      // A typed rate (a lower-deduction certificate) is kept (movedSection).
-      const tds = movedSection(prev.tdsSection, prev.tdsRate, 'tds');
-      const tcs = movedSection(prev.tcsSection, prev.tcsRate, 'tcs');
-      const patch = {};
-      if (tds) Object.assign(patch, { tdsSection: tds.section, tdsRate: tds.rate });
-      if (tcs) Object.assign(patch, { tcsSection: tcs.section, tcsRate: tcs.rate });
-      return Object.keys(patch).length ? { ...prev, ...patch } : prev;
+    if (savedInvoice || tdsList !== TDS_SECTIONS_2025) return undefined;
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      setInvoiceOptions((prev) => {
+        // A typed rate (a lower-deduction certificate) is kept (movedSection).
+        const tds = movedSection(prev.tdsSection, prev.tdsRate, 'tds');
+        const tcs = movedSection(prev.tcsSection, prev.tcsRate, 'tcs');
+        const patch = {};
+        if (tds) Object.assign(patch, { tdsSection: tds.section, tdsRate: tds.rate });
+        if (tcs) Object.assign(patch, { tcsSection: tcs.section, tcsRate: tcs.rate });
+        return Object.keys(patch).length ? { ...prev, ...patch } : prev;
+      });
     });
     // Also after the options load or change (a draft, the saved display options).
+    return () => { active = false; };
   }, [tdsList, savedInvoice, invoiceOptions.tdsSection, invoiceOptions.tcsSection]);
 
   const setExchangeRate = (v) => setInvoiceOptions(prev => ({
@@ -2116,17 +2159,22 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
   const lutDefault = lutCoversDate(profile, details?.invoiceDate);
   const lutLocked = !!editingBill && !editingBill._isDuplicate;
   useEffect(() => {
-    if (!lutEligible || lutLocked) return;
-    setInvoiceOptions(prev => {
-      const isLUT = prev.lutManual ? !!prev.isLUT : lutDefault;
-      const lutArn = isLUT ? normaliseLutArn(profile?.lutArn) : '';
-      const lutFy = lutArn ? (profile?.lutFy || '') : '';
-      if (!!prev.isLUT === isLUT && (prev.lutArn || '') === lutArn && (prev.lutFy || '') === lutFy) return prev;
-      return { ...prev, isLUT, lutArn, lutFy };
+    if (!lutEligible || lutLocked) return undefined;
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      setInvoiceOptions(prev => {
+        const isLUT = prev.lutManual ? !!prev.isLUT : lutDefault;
+        const lutArn = isLUT ? normaliseLutArn(profile?.lutArn) : '';
+        const lutFy = lutArn ? (profile?.lutFy || '') : '';
+        if (!!prev.isLUT === isLUT && (prev.lutArn || '') === lutArn && (prev.lutFy || '') === lutFy) return prev;
+        return { ...prev, isLUT, lutArn, lutFy };
+      });
     });
     // The invoice's own LUT fields are deps too: a draft restored after the
     // first run (or made before the LUT was saved) is brought in line. The
     // update returns prev once it agrees, so this settles in one pass.
+    return () => { active = false; };
   }, [lutEligible, lutDefault, lutLocked, profile?.lutArn, profile?.lutFy, invoiceOptions.isLUT, invoiceOptions.lutArn, invoiceOptions.lutFy, invoiceOptions.lutManual]);
   const toggleLut = (on) => setInvoiceOptions(prev => {
     const lutArn = on ? normaliseLutArn(profile?.lutArn) : '';
@@ -2194,7 +2242,13 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
   const handleRftChange = useCallback((id, patch) => {
     setItems(prev => prev.map(item => (item.id === id && item.rft ? { ...item, rft: { ...item.rft, ...patch } } : item)));
   }, []);
-  useEffect(() => { setItems(prev => withRftLines(prev)); }, [items]);
+  useEffect(() => {
+    let active = true;
+    queueMicrotask(() => {
+      if (active) setItems(prev => withRftLines(prev));
+    });
+    return () => { active = false; };
+  }, [items]);
   // The Sq.ft lines an RFT line can tick; only RFT rows get it (memo).
   const hasRft = items.some((i) => i.rft);
   const sizeLines = useMemo(() => (hasRft ? rftSources(items).map((i) => ({
@@ -2452,6 +2506,11 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
     }
     toast(`Loaded client: ${cli.name}`, 'info');
   }
+
+  useEffect(() => {
+    handleTypeChangeRef.current = handleTypeChange;
+    selectSavedClientRef.current = selectSavedClient;
+  });
 
   // Open modal to add new client (pre-fill from current invoice fields)
   const openAddClientModal = () => {
@@ -3133,6 +3192,9 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
     saveQueue.current = run.catch(() => {});
     return run;
   }
+  useEffect(() => {
+    saveInvoiceToDBRef.current = saveInvoiceToDB;
+  });
 
   // Upload PDF to Google Drive if configured
   const uploadToGoogleDrive = async (pdfBlob, fileName) => {

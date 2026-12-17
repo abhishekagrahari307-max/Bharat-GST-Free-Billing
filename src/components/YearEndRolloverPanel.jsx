@@ -29,7 +29,7 @@ import { startOperation, updateOperation, finishOperation } from '../utils/opera
 import { triggerTrackedBrowserDownload } from '../utils/trackedDownload';
 import TableExport from './TableExport';
 import { confirmAction } from './confirmModalApi';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 
 const FY_CHOICES = ['2024-25', '2025-26', '2026-27', '2027-28'];
 
@@ -71,7 +71,8 @@ export default function YearEndRolloverPanel({
   };
 
   useEffect(() => {
-    loadAuxRecords();
+    const task = window.setTimeout(() => { void loadAuxRecords(); }, 0);
+    return () => window.clearTimeout(task);
   }, []);
 
   const plan = useMemo(

@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [hub, app, invoice, enterprise, storefront, newFunctions, css, scrollMotion] = await Promise.all([
+const [hub, app, invoice, enterprise, storefront, newFunctions, catalog, css, scrollMotion] = await Promise.all([
   readFile(new URL('../src/components/ConnectAndSyncHub.jsx', import.meta.url), 'utf8'),
   readFile(new URL('../src/App.jsx', import.meta.url), 'utf8'),
   readFile(new URL('../src/components/InvoiceGenerator.jsx', import.meta.url), 'utf8'),
   readFile(new URL('../src/components/EnterpriseAiHub.jsx', import.meta.url), 'utf8'),
   readFile(new URL('../src/components/ServerlessB2BStorefront.jsx', import.meta.url), 'utf8'),
   readFile(new URL('../src/components/NewFunctionsAndSyncHub.jsx', import.meta.url), 'utf8'),
+  readFile(new URL('../src/components/newFunctionsCatalog.js', import.meta.url), 'utf8'),
   readFile(new URL('../src/index.css', import.meta.url), 'utf8'),
   readFile(new URL('../src/components/ScrollMotionLayer.jsx', import.meta.url), 'utf8'),
 ]);
@@ -41,7 +42,7 @@ assert.match(scrollMotion, /prefers-reduced-motion: reduce/, 'Scroll reveals are
 assert.match(css, /html\[data-scroll-motion="on"\] \.motion-reveal:not\(\.motion-in-view\):not\(:focus-within\)/, 'Only offscreen reveal targets are initially hidden, with keyboard focus able to reveal them');
 assert.match(newFunctions, /const handleSelectCard = \(card\) => \{[\s\S]*?setSelectedFn\(card\.id\)/, 'Selecting a function card opens its matching live workspace');
 assert.match(newFunctions, /activeSection=\{selectedFn\}[\s\S]*?onSectionChange=\{setSelectedFn\}/, 'Selected enterprise module id is passed through to its live panel');
-assert.match(newFunctions, /id: 'pulse',[\s\S]*?icon: Activity/, 'Business Pulse is registered as a selectable hub module');
+assert.match(catalog, /id: 'pulse',[\s\S]*?icon: Activity/, 'Business Pulse is registered as a selectable hub module');
 assert.match(enterprise, /section === 'pulse'[\s\S]*?exportBusinessPulse/, 'Business Pulse renders its live panel and tracked CSV export action');
 assert.doesNotMatch(enterprise, /4-digit Counter PIN|4-Digit PIN|4-digit PIN/, 'All New Functions does not show stale four-digit P2P instructions');
 assert.match(enterprise, /for \(const v of migrationPreview\.vouchers\)[\s\S]*?saveBill\(v\)/, 'Reviewed Tally/Vyapar vouchers are persisted into bills');

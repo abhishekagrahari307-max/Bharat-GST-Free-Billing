@@ -13,7 +13,7 @@ import {
   formatDocNumber, counterKeyFor, ownPrefixProblem, prefixClashWarning, numberFormatProblem,
 } from '../utils';
 import { getPrintSettings } from '../utils/printSettings';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import { confirmAction } from './confirmModalApi';
 import HelpButton from './HelpButton';
 

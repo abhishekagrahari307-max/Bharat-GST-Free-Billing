@@ -25,7 +25,7 @@ import WelcomeCard from './WelcomeCard';
 import AutonomousMunimWidget from './AutonomousMunimWidget';
 import { startOperation, updateOperation, finishOperation } from '../utils/operationRegistry';
 import { buildWhatsAppPaymentReminder } from '../utils/shopEssentials';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import { confirmAction } from './confirmModalApi';
 import { useCostCentres } from './useCostCentres';
 import { CostCentreFilter } from './CostCentrePicker';
@@ -569,7 +569,7 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
   };
 
   useEffect(() => {
-    loadBills();
+    const task = window.setTimeout(() => { void loadBills(); }, 0);
     getProfile().then(p => setProfileState(p)).catch(() => {});
     getAllClients().then(c => setClients(c)).catch(() => {});
     // Pull the stock-alert config alongside products so the Dashboard's
@@ -584,6 +584,7 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
       setLowStockLevel(threshold);
       setLowStockProducts(findLowStock(prods, threshold)); // services and uncounted left out (#121)
     });
+    return () => window.clearTimeout(task);
   }, []);
 
   const filtered = useMemo(() => {

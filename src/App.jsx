@@ -27,7 +27,8 @@ import { STAFF_ROLES } from './utils/localLock';
 import { orderedMenu } from './utils/businessTypes';
 import SidebarMenu, { NavDot } from './components/SidebarMenu';
 import ScrollMotionLayer from './components/ScrollMotionLayer';
-import MenuCustomise, { onOpenCustomiseMenu } from './components/MenuCustomise';
+import MenuCustomise from './components/MenuCustomise';
+import { onOpenCustomiseMenu } from './components/menuCustomiseApi';
 import { hiddenItems } from './utils/menuGroups';
 import { findAttention, menuDots, rollupDot, readFiledMarks, readNewSeen, markNewSeen, NEW_IN } from './utils/attention';
 import { getPrintSettings } from './utils/printSettings';
@@ -48,7 +49,8 @@ import { notifyUpdate, canAskToNotify, askToNotify } from './utils/updateNotice'
 // once fetched.
 const Dashboard = lazy(() => import('./components/Dashboard'));
 import OwnerHome from './components/OwnerHome';
-import ToastContainer, { toast } from './components/Toast';
+import ToastContainer from './components/Toast';
+import { toast } from './components/toastApi';
 import UpdateOverlay from './components/UpdateOverlay';
 import FailoverStatusBanner from './components/FailoverStatusBanner';
 import SmartUpdateBanner from './components/SmartUpdateBanner';
@@ -67,7 +69,8 @@ import ConfirmModalContainer from './components/ConfirmModal';
 import { promptAction } from './components/confirmModalApi';
 import WelcomeGuide from './components/WelcomeGuide';
 import ServerlessB2BStorefront from './components/ServerlessB2BStorefront';
-import WorkspaceModeToggle, { getSavedWorkspaceMode, SHOP_POS_ALLOWED_IDS } from './components/WorkspaceModeToggle';
+import WorkspaceModeToggle from './components/WorkspaceModeToggle';
+import { getSavedWorkspaceMode, SHOP_POS_ALLOWED_IDS } from './components/workspaceMode';
 import OperationProgressBar from './components/OperationProgressBar';
 import HelpDeskAndReviewModal from './components/HelpDeskAndReviewModal';
 import InteractiveSpotlightTour from './components/InteractiveSpotlightTour';
@@ -105,6 +108,12 @@ import { startView } from './utils/listPrefs';
 import HelpButton from './components/HelpButton';
 import { lockNow } from './utils/appLock';
 import { PageBarSlots, fitPageBar } from './components/pageBarSlots';
+
+const VIEW_MODULE_BY_ID = {
+  new: 'invoicing', clients: 'clients', inventory: 'inventory', expenses: 'expenses',
+  purchases: 'purchases', recurring: 'recurring', receipts: 'receipts', cashbook: 'cashBook',
+  reports: 'reports', filing: 'gstReturns', incometax: 'incomeTax', 'gst-calculator': 'gstCalculator',
+};
 
 const openDocs = () => window.open(DOCS_URL, '_blank', 'noopener,noreferrer');
 
@@ -291,7 +300,10 @@ function App() {
     try { fresh = !localStorage.getItem(WHATS_NEW_SEEN_KEY) && getPrintSettings().onboardingComplete !== true; } catch { /* storage blocked */ }
     return readNewSeen(fresh);
   });
-  useEffect(() => { setNewSeen(s => markNewSeen(s, currentView)); }, [currentView]);
+  useEffect(() => {
+    const task = window.setTimeout(() => setNewSeen(s => markNewSeen(s, currentView)), 0);
+    return () => window.clearTimeout(task);
+  }, [currentView]);
 
   // v1.10.62 — reported (#53, @sangwanmail-eng): "Notifications should clear
   // after check."
@@ -589,7 +601,10 @@ function App() {
     if (!effectiveUpdateAvailable || updating || updateInfo?.updateHint) return undefined;
     const busyEditing = currentView === 'new' || Boolean(typeof window !== 'undefined' && window.__fgsbHasUnsavedInput?.());
     if (busyEditing) {
-      if (autoUpdateCountdown !== null) setAutoUpdateCountdown(null);
+      if (autoUpdateCountdown !== null) {
+        const task = window.setTimeout(() => setAutoUpdateCountdown(null), 0);
+        return () => window.clearTimeout(task);
+      }
       return undefined;
     }
     if (autoUpdateCountdown === null) {
@@ -598,12 +613,15 @@ function App() {
         latest: effectiveLatestVersion,
         hasUnsaved: busyEditing,
       });
-      if (due) setAutoUpdateCountdown(10);
+      if (due) {
+        const task = window.setTimeout(() => setAutoUpdateCountdown(10), 0);
+        return () => window.clearTimeout(task);
+      }
       return undefined;
     }
     if (autoUpdateCountdown <= 0) {
-      handleUpdateNow();
-      return undefined;
+      const task = window.setTimeout(() => { void handleUpdateNow(); }, 0);
+      return () => window.clearTimeout(task);
     }
     const timer = setTimeout(() => setAutoUpdateCountdown((c) => (c !== null ? c - 1 : null)), 1000);
     return () => clearTimeout(timer);
@@ -926,16 +944,18 @@ function App() {
   // items (Settings, Support & About, Lock app) are always shown.
   const menu = orderedMenu(getMenuOrder()).filter(m => !m.module || showIfModule(m.module));
 
-  // If the user just disabled the module backing the current view, kick them to dashboard
-  // so they don't land on an empty page after toggling.
+  // If the user just disabled the module backing the current view, return to
+  // Dashboard after the settings update commits rather than synchronously
+  // cascading a navigation render from this effect.
+  const moduleForView = VIEW_MODULE_BY_ID[currentView];
+  const currentViewModuleEnabled = !moduleForView || isModuleEnabled(moduleForView, enabledModules);
   useEffect(() => {
-    const map = { new: 'invoicing', clients: 'clients', inventory: 'inventory', expenses: 'expenses', purchases: 'purchases', recurring: 'recurring', receipts: 'receipts', cashbook: 'cashBook', reports: 'reports', filing: 'gstReturns', incometax: 'incomeTax', 'gst-calculator': 'gstCalculator' };
-    const moduleForView = map[currentView];
-    if (moduleForView && !isModuleEnabled(moduleForView, enabledModules)) {
-      setCurrentView('dashboard');
+    if (moduleForView && !currentViewModuleEnabled) {
+      const task = window.setTimeout(() => setCurrentView('dashboard'), 0);
+      return () => window.clearTimeout(task);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentView, JSON.stringify(enabledModules)]);
+    return undefined;
+  }, [currentView, moduleForView, currentViewModuleEnabled]);
 
   // v1.10.83 - order, labels and switches come from MENU_ITEMS (utils.js);
   // only the icons and click handlers live here.

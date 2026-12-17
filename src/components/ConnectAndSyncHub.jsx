@@ -51,7 +51,7 @@ import {
 } from '../utils/backupManager';
 import { triggerTrackedBrowserDownload } from '../utils/trackedDownload';
 import { startOperation, updateOperation, finishOperation } from '../utils/operationRegistry';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 
 // Support both the current controller API and older cached bundles that only
 // exposed disconnectAll(); teardown must never prevent leaving/restarting sync.
@@ -126,10 +126,10 @@ export default function ConnectAndSyncHub({
   }, [activeProfile]);
 
   useEffect(() => {
-    reloadData();
+    const task = window.setTimeout(() => { void reloadData(); }, 0);
     const onSaved = () => reloadData();
     window.addEventListener(DATA_SAVED_EVENT, onSaved);
-    return () => window.removeEventListener(DATA_SAVED_EVENT, onSaved);
+    return () => { window.clearTimeout(task); window.removeEventListener(DATA_SAVED_EVENT, onSaved); };
   }, [reloadData]);
 
   // 1. Live 5G WebRTC P2P State

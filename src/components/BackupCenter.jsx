@@ -46,7 +46,7 @@ import {
   BACKUP_EVENT,
 } from '../utils/backupManager';
 import { confirmAction } from './confirmModalApi';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import { triggerTrackedBrowserDownload } from '../utils/trackedDownload';
 import { startOperation, updateOperation, finishOperation } from '../utils/operationRegistry';
 
@@ -77,13 +77,13 @@ export default function BackupCenter({ profile, onUpdateProfileField, onOpenLega
   };
 
   useEffect(() => {
-    loadAll();
+    const task = window.setTimeout(() => { void loadAll(); }, 0);
     const onUpd = () => {
       setSettings(readBackupSettings());
       setMeta(readBackupMeta());
     };
     window.addEventListener(BACKUP_EVENT, onUpd);
-    return () => window.removeEventListener(BACKUP_EVENT, onUpd);
+    return () => { window.clearTimeout(task); window.removeEventListener(BACKUP_EVENT, onUpd); };
   }, []);
 
   const health = computeBackupHealth(meta, settings, {

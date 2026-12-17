@@ -22,7 +22,7 @@ import { evaluateScopedSystemHealth } from '../utils/systemHealthEvaluator';
 import { runSelfHeal } from '../utils/selfHeal';
 import { startOperation, updateOperation, finishOperation } from '../utils/operationRegistry';
 import { confirmAction } from './confirmModalApi';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 
 function badgeStyle(status) {
   switch (status) {
@@ -146,12 +146,13 @@ export default function SystemHealthScorecard({ compactDefault = true }) {
   }, []);
 
   useEffect(() => {
-    runDiagnostic({ announceJob: false });
+    const task = window.setTimeout(() => { void runDiagnostic({ announceJob: false }); }, 0);
     if (typeof window !== 'undefined') {
       const onRefresh = () => runDiagnostic({ announceJob: false });
       window.addEventListener(DATA_SAVED_EVENT, onRefresh);
       window.addEventListener(BACKUP_EVENT, onRefresh);
       return () => {
+        window.clearTimeout(task);
         window.removeEventListener(DATA_SAVED_EVENT, onRefresh);
         window.removeEventListener(BACKUP_EVENT, onRefresh);
       };

@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Smartphone, Trash2, QrCode } from 'lucide-react';
 import HelpButton from './HelpButton';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import { getPhoneAccess, setPhoneAccess, newPairingCode, removePairedDevice } from '../store';
 import { LOCK_CHANGED_EVENT } from '../utils/appLock';
 

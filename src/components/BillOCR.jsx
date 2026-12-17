@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { X, Upload, Loader, Wand2, Package, Sparkles, Trash2, Plus } from 'lucide-react';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import HelpButton from './HelpButton';
 // v1.10.29 — Pull the installed tesseract.js version straight from its
 // package.json so that when we `npm update tesseract.js`, the CDN paths

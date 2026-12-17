@@ -50,7 +50,7 @@ import {
 } from '../utils/caReviewerAnd2bActionEngine';
 import { triggerTrackedBrowserDownload } from '../utils/trackedDownload';
 import { startOperation, updateOperation, finishOperation } from '../utils/operationRegistry';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import { confirmAction } from './confirmModalApi';
 import { checkDuplicateFileImport, recordFileImport, readFileContentSample } from '../utils/fileFingerprintGuard';
 
@@ -82,15 +82,18 @@ export default function EnterpriseAiHub({
   };
   const [reconResult, setReconResult] = useState(null);
   const [fyFilter, setFyFilter] = useState(() => getIndianFinancialYear());
-  const [saved2bDecisions, setSaved2bDecisions] = useState(() =>
-    loadSaved2bActionMap(ownerProfile?.gstin || '')
-  );
+  const [saved2bState, setSaved2bState] = useState(() => ({
+    gstin: ownerProfile?.gstin || '',
+    value: loadSaved2bActionMap(ownerProfile?.gstin || ''),
+  }));
+  const currentGstin = ownerProfile?.gstin || '';
+  const saved2bDecisions = saved2bState.gstin === currentGstin
+    ? saved2bState.value
+    : loadSaved2bActionMap(currentGstin);
+  const setSaved2bDecisions = (value) => setSaved2bState({ gstin: currentGstin, value });
   const [actionFilter, setActionFilter] = useState('ALL');
   const [pulseStockThreshold, setPulseStockThreshold] = useState(5);
 
-  useEffect(() => {
-    setSaved2bDecisions(loadSaved2bActionMap(ownerProfile?.gstin || ''));
-  }, [ownerProfile?.gstin]);
 
   const actionRows2b = useMemo(
     () => buildUnified2bActionRows(reconResult, saved2bDecisions),

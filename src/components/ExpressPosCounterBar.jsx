@@ -17,7 +17,7 @@ import {
   suggestQuickTenderAmounts,
   computeCashTenderBreakdown,
 } from '../utils/expressPosEngine';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 
 const QUICK_COUNTER_UPI_KEY = 'fgsb_quick_counter_upi_v1';
 

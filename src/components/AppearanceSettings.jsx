@@ -32,7 +32,7 @@ import {
   playSoftAlertChime,
   NOTIF_EVENT,
 } from '../utils/notificationSystem';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import { getMenuDots, setMenuDots } from '../store';
 
 export function SoundSettingsCard() {

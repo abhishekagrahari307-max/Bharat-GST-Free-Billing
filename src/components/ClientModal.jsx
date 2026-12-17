@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { X, Mic, ContactRound, ScanLine, ClipboardPaste, LoaderCircle } from 'lucide-react';
 import { parseClientContactText, parseVCardContact } from '../utils/clientDataCapture';
 import { getCountryConfig, getStatesForCountry, detectCountryFromBrowser, getCountriesForRegion, PAPER_SIZES, decodeGstin, COUNTRIES, localToday } from '../utils';
@@ -6,14 +6,14 @@ import { validateClientDetails, validateGstinForCountry } from '../utils/profile
 import { fyStartDate, openingFields } from '../utils/clientLedger';
 import { getRegionMode, activePriceLevels } from '../store';
 import { PriceLevelSelect } from './PriceLevelFields';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import HelpButton from './HelpButton';
 
 // v1.10.86 (#214) - businessKey: the business an opening balance typed here is with.
 export default function ClientModal({ show, onClose, onSave, client, isEditing, defaultCountry, businessKey = '' }) {
   // Country defaults: explicit prop (active business profile) → browser locale → 'India'.
   const fallbackCountry = defaultCountry || detectCountryFromBrowser();
-  const emptyForm = {
+  const emptyForm = useMemo(() => ({
     name: '', address: '', city: '', pin: '', state: '', gstin: '', email: '', phone: '',
     country: fallbackCountry, isSEZ: false, isDeemedExport: false,
     // v1.9.1 — per-client print preferences. When set, they auto-populate
@@ -32,7 +32,7 @@ export default function ClientModal({ show, onClose, onSave, client, isEditing, 
     openingBalanceDate: fyStartDate(localToday()),
     openingBalanceType: 'receivable',
     openingBalanceBusiness: '',
-  };
+  }), [fallbackCountry]);
   const [form, setForm] = useState({ ...emptyForm });
   const [taxIdWarning, setTaxIdWarning] = useState('');
   const [errors, setErrors] = useState({});
@@ -45,35 +45,37 @@ export default function ClientModal({ show, onClose, onSave, client, isEditing, 
   const vcardFileRef = useRef(null);
 
   useEffect(() => {
-    if (show && client) {
-      setForm({
-        name: client.name || '', address: client.address || '', city: client.city || '',
-        pin: client.pin || '', state: client.state || '', gstin: client.gstin || '',
-        email: client.email || '', phone: client.phone || '', country: client.country || fallbackCountry,
-        isSEZ: !!client.isSEZ,
-        isDeemedExport: !!client.isDeemedExport,
-        preferredPaperSize: client.preferredPaperSize || '',
-        preferredCurrency: client.preferredCurrency || '',
-        autoPrint: !!client.autoPrint,
-        creditLimit: client.creditLimit || '',
-        priceLevel: client.priceLevel || '',
-        openingBalance: client.openingBalance || '',
-        openingBalanceDate: client.openingBalanceDate || fyStartDate(localToday()),
-        openingBalanceType: client.openingBalanceType === 'advance' ? 'advance' : 'receivable',
-        openingBalanceBusiness: client.openingBalanceBusiness || '',
-      });
-    } else if (show) {
-      setForm({ ...emptyForm });
-    }
-    if (show) {
-      setCaptureStatus('');
-      setPasteOpen(false);
-      setPastedDetails('');
-    }
-    setTaxIdWarning('');
-    setErrors({});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [show, client]);
+    const task = window.setTimeout(() => {
+      if (show && client) {
+        setForm({
+          name: client.name || '', address: client.address || '', city: client.city || '',
+          pin: client.pin || '', state: client.state || '', gstin: client.gstin || '',
+          email: client.email || '', phone: client.phone || '', country: client.country || fallbackCountry,
+          isSEZ: !!client.isSEZ,
+          isDeemedExport: !!client.isDeemedExport,
+          preferredPaperSize: client.preferredPaperSize || '',
+          preferredCurrency: client.preferredCurrency || '',
+          autoPrint: !!client.autoPrint,
+          creditLimit: client.creditLimit || '',
+          priceLevel: client.priceLevel || '',
+          openingBalance: client.openingBalance || '',
+          openingBalanceDate: client.openingBalanceDate || fyStartDate(localToday()),
+          openingBalanceType: client.openingBalanceType === 'advance' ? 'advance' : 'receivable',
+          openingBalanceBusiness: client.openingBalanceBusiness || '',
+        });
+      } else if (show) {
+        setForm({ ...emptyForm });
+      }
+      if (show) {
+        setCaptureStatus('');
+        setPasteOpen(false);
+        setPastedDetails('');
+      }
+      setTaxIdWarning('');
+      setErrors({});
+    }, 0);
+    return () => window.clearTimeout(task);
+  }, [show, client, fallbackCountry, emptyForm]);
 
   if (!show) return null;
 

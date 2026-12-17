@@ -19,7 +19,7 @@ import {
 } from '../utils/bulkCsv';
 import { fileToSheets, bestSheet } from '../utils/importFile';
 import { productKey } from '../utils/purchaseStock';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import HelpButton from './HelpButton';
 import { BarButton } from './PageHeader';
 

@@ -43,7 +43,7 @@ import {
 } from '../utils/zeroLoginFeedback';
 import { saveProduct, saveClient, saveBill, savePurchase, triggerBackup } from '../store';
 import { confirmAction } from './confirmModalApi';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import HELP_INDEX from '../utils/helpIndex.json';
 import { queryOfflineMunimRag } from '../utils/lexicalRagEngine';
 import { isAppSoundEnabled, speakAppText, stopAllAppAudio } from '../utils/welcomeSound';

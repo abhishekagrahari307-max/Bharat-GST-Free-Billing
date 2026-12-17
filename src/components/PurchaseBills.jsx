@@ -12,7 +12,7 @@ import ActionsMenu from './ActionsMenu';
 import BulkCsvImport from './BulkCsvImport';
 import UnassignedBanner from './UnassignedBanner';
 import { getPrintSettings } from '../utils/printSettings';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import { confirmAction, promptAction } from './confirmModalApi';
 import { useCostCentres } from './useCostCentres';
 import { CostCentreSelect, CostCentreFilter } from './CostCentrePicker';
@@ -328,8 +328,8 @@ export default function PurchaseBills({ onOpenGstReturns } = {}) {
   }, []);
 
   useEffect(() => {
-    loadPurchases();
-    loadProducts();
+    const task = window.setTimeout(() => { void loadPurchases(); void loadProducts(); }, 0);
+    return () => window.clearTimeout(task);
   }, [fyOptions, loadPurchases, loadProducts]);
 
   const filtered = purchases.filter(p => {
@@ -407,7 +407,7 @@ export default function PurchaseBills({ onOpenGstReturns } = {}) {
 
   // v1.10.83 (#112) - a new purchase order, blank or copied from `from`
   // (Duplicate). The next number is shown at once; it is reserved on save.
-  const openNewPo = async (from = null) => {
+  const openNewPo = useCallback(async (from = null) => {
     const date = localToday();
     previewedPoRef.current = '';
     setForm({
@@ -430,7 +430,7 @@ export default function PurchaseBills({ onOpenGstReturns } = {}) {
       previewedPoRef.current = next;
       setForm(prev => (prev.kind === 'po' && !prev.poNumber ? { ...prev, poNumber: next } : prev));
     } catch { /* offline: the user can type a number */ }
-  };
+  }, [ownerProfile]);
 
   // v1.10.85 - "Make purchase order" for low stock: the lines handed over open
   // in a new PO once the business is known (its PO number series).
@@ -454,15 +454,17 @@ export default function PurchaseBills({ onOpenGstReturns } = {}) {
     setShowForm(true);
   }, [ownerProfile]);
   useEffect(() => {
-    if (!reorderRef.current || !ownerProfile) return;
+    if (!reorderRef.current || !ownerProfile) return undefined;
     const items = reorderRef.current;
-    reorderRef.current = null;
-    if (poEnabled) setTab('orders');
-    openNewPo({ items });
-    toast('Purchase order for the low-stock products: pick the supplier, check the quantities and save', 'info');
-    // Runs when the business has loaded; openNewPo reads it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ownerProfile]);
+    const task = window.setTimeout(() => {
+      if (reorderRef.current !== items) return;
+      reorderRef.current = null;
+      if (poEnabled) setTab('orders');
+      void openNewPo({ items });
+      toast('Purchase order for the low-stock products: pick the supplier, check the quantities and save', 'info');
+    }, 0);
+    return () => window.clearTimeout(task);
+  }, [ownerProfile, poEnabled, openNewPo]);
 
   const openEditPo = (po) => {
     setForm({

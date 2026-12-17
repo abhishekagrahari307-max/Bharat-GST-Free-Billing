@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { getProblems, clearProblems, onProblemsChanged, copyText } from '../utils/problemLog';
 import { knownProblemFor, matchKnownProblem, reportText, KNOWN_PROBLEMS, TROUBLESHOOTING_URL } from '../utils/errorReport';
-import { toast } from './Toast';
+import { toast } from './toastApi';
 import HelpButton from './HelpButton';
 
 const when = (iso) => {
