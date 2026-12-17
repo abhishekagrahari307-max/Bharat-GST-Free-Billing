@@ -1,12 +1,13 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import QRCode from 'qrcode';
 import {
-  Sparkles, ShieldAlert, SearchCheck, TrendingUp, Cpu, ShoppingBag,
+  Sparkles, ShieldAlert, SearchCheck, TrendingUp, Cpu, ShoppingBag, Activity,
   Upload, Download, CheckCircle2, MessageCircle, Scale, Printer, Smartphone, Send, RefreshCw, Database,
   FileSpreadsheet, Warehouse, Brain, CalendarCheck2, Briefcase,
 } from 'lucide-react';
 import { saveBill, saveClient, saveProduct, deleteBill, deleteClient, deleteProduct } from '../store';
 import { formatCurrency } from '../utils';
+import { buildBusinessPulse, buildBusinessPulseCsv } from '../utils/businessPulse';
 import { getIndianFinancialYear } from '../utils/canonicalAdapter';
 import { runGstNoticeShield, buildGstr9AndCmp08WorkingPapers } from '../utils/gstNoticeShield';
 import { reconcileGstr2bFuzzy } from '../utils/fuzzyGstr2b';
@@ -85,6 +86,7 @@ export default function EnterpriseAiHub({
     loadSaved2bActionMap(ownerProfile?.gstin || '')
   );
   const [actionFilter, setActionFilter] = useState('ALL');
+  const [pulseStockThreshold, setPulseStockThreshold] = useState(5);
 
   useEffect(() => {
     setSaved2bDecisions(loadSaved2bActionMap(ownerProfile?.gstin || ''));
@@ -226,6 +228,22 @@ export default function EnterpriseAiHub({
     () => forecastCashFlowAndInventory({ bills, purchases, expenses, products }),
     [bills, purchases, expenses, products]
   );
+
+  const businessPulse = useMemo(
+    () => buildBusinessPulse({ bills, purchases, expenses, products, stockThreshold: pulseStockThreshold }),
+    [bills, purchases, expenses, products, pulseStockThreshold]
+  );
+
+  const exportBusinessPulse = () => {
+    const date = new Date().toISOString().slice(0, 10);
+    triggerTrackedBrowserDownload({
+      content: buildBusinessPulseCsv(businessPulse),
+      mimeType: 'text/csv;charset=utf-8',
+      filename: `bharat-gst-business-pulse-${date}.csv`,
+      category: 'export',
+      label: 'Business Pulse action list',
+    });
+  };
 
   const unpaidClientNames = useMemo(() => {
     const names = new Set();
@@ -668,6 +686,9 @@ export default function EnterpriseAiHub({
             <button type="button" className={`btn ${section === 'forecast' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setSection('forecast')}>
               <TrendingUp size={15} /> 30-Day Cash &amp; Dead-Stock AI
             </button>
+            <button type="button" className={`btn ${section === 'pulse' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setSection('pulse')}>
+              <Activity size={15} /> Business Pulse &amp; Action List
+            </button>
             <button type="button" className={`btn ${section === 'fifo' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setSection('fifo')}>
               <ShoppingBag size={15} /> FIFO Settlement &amp; B2B Catalog
             </button>
@@ -1067,6 +1088,70 @@ export default function EnterpriseAiHub({
           expenses={expenses}
           ownerProfile={ownerProfile}
         />
+      )}
+
+      {section === 'pulse' && (
+        <div>
+          <div className="glass-panel" style={{ padding: '1.1rem', marginBottom: '1rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <div>
+                <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '0.45rem' }}><Activity size={18} /> Business Pulse &amp; Action List</h3>
+                <p className="text-muted" style={{ margin: '0.35rem 0 0', fontSize: '0.8rem' }}>On-device summary from your saved bills, purchases, expenses and tracked stock. It is an operations snapshot, not a tax filing or cash-flow guarantee.</p>
+              </div>
+              <button type="button" className="btn btn-primary btn-sm" onClick={exportBusinessPulse}><Download size={15} /> Export action list CSV</button>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '0.7rem', marginTop: '1rem' }}>
+              {[
+                ['This month sales', businessPulse.monthSales, '#059669'],
+                ['This month purchases', businessPulse.monthPurchases, '#2563eb'],
+                ['This month expenses', businessPulse.monthExpenses, '#d97706'],
+                ['Open receivables', businessPulse.receivableTotal, '#7c3aed'],
+                ['Overdue receivables', businessPulse.overdueTotal, '#dc2626'],
+              ].map(([label, value, color]) => (
+                <div key={label} style={{ padding: '0.75rem', borderRadius: '10px', border: '1px solid var(--border-color)', background: 'var(--bg-secondary)' }}>
+                  <div className="text-muted" style={{ fontSize: '0.73rem' }}>{label}</div>
+                  <strong style={{ display: 'block', marginTop: '0.2rem', color, fontSize: '1rem' }}>{formatCurrency(value)}</strong>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1rem' }}>
+            <div className="glass-panel" style={{ padding: '1rem', overflowX: 'auto' }}>
+              <h4 style={{ marginTop: 0 }}>Customer collections ({businessPulse.overdueCount} overdue)</h4>
+              <table className="data-table" style={{ marginBottom: 0 }}>
+                <thead><tr><th>Customer / Invoice</th><th>Due date</th><th style={{ textAlign: 'right' }}>Open</th></tr></thead>
+                <tbody>
+                  {businessPulse.receivables.length === 0 ? (
+                    <tr><td colSpan={3} className="text-muted" style={{ textAlign: 'center' }}>No open customer balances found.</td></tr>
+                  ) : businessPulse.receivables.slice(0, 12).map((row) => (
+                    <tr key={row.id}>
+                      <td><strong>{row.customer}</strong><div className="text-muted" style={{ fontSize: '0.74rem' }}>{row.invoiceNumber}</div></td>
+                      <td style={{ color: row.overdue ? '#dc2626' : undefined }}>{row.dueDate || '—'}{row.overdue ? ' · overdue' : ''}</td>
+                      <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{formatCurrency(row.outstanding)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="glass-panel" style={{ padding: '1rem', overflowX: 'auto' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <h4 style={{ margin: 0 }}>Reorder review ({businessPulse.lowStockItems.length})</h4>
+                <label style={{ fontSize: '0.78rem' }}>Low-stock threshold <input type="number" min="0" step="any" value={pulseStockThreshold} onChange={(event) => setPulseStockThreshold(Math.max(0, Number(event.target.value) || 0))} style={{ width: '5rem', marginLeft: '0.35rem' }} /></label>
+              </div>
+              <p className="text-muted" style={{ fontSize: '0.75rem', margin: '0.4rem 0 0.6rem' }}>Threshold applies only to products with stock tracking enabled; services and untracked stock are excluded.</p>
+              <table className="data-table" style={{ marginBottom: 0 }}>
+                <thead><tr><th>Item</th><th style={{ textAlign: 'right' }}>Stock</th></tr></thead>
+                <tbody>
+                  {businessPulse.lowStockItems.length === 0 ? (
+                    <tr><td colSpan={2} className="text-muted" style={{ textAlign: 'center' }}>No tracked products are at or below this threshold.</td></tr>
+                  ) : businessPulse.lowStockItems.slice(0, 12).map((item) => (
+                    <tr key={item.id || item.name}><td>{item.name}</td><td style={{ textAlign: 'right', color: item.stock <= 0 ? '#dc2626' : '#d97706', fontWeight: 700 }}>{item.stock} {item.unit}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       )}
 
       {section === 'forecast' && (

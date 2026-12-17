@@ -30,6 +30,8 @@ assert.match(enterprise, /id: invoiceNumber,[\s\S]*?saveBill\(normalizedBill\)/,
 assert.match(newFunctions, /onClick=\{\(\) => handleSelectCard\(card\)\}/, 'Function cards are clickable controls');
 assert.match(newFunctions, /const handleSelectCard = \(card\) => \{[\s\S]*?setSelectedFn\(card\.id\)/, 'Selecting a function card opens its matching live workspace');
 assert.match(newFunctions, /activeSection=\{selectedFn\}[\s\S]*?onSectionChange=\{setSelectedFn\}/, 'Selected enterprise module id is passed through to its live panel');
+assert.match(newFunctions, /id: 'pulse',[\s\S]*?icon: Activity/, 'Business Pulse is registered as a selectable hub module');
+assert.match(enterprise, /section === 'pulse'[\s\S]*?exportBusinessPulse/, 'Business Pulse renders its live panel and tracked CSV export action');
 assert.doesNotMatch(enterprise, /4-digit Counter PIN|4-Digit PIN|4-digit PIN/, 'All New Functions does not show stale four-digit P2P instructions');
 assert.match(enterprise, /for \(const v of migrationPreview\.vouchers\)[\s\S]*?saveBill\(v\)/, 'Reviewed Tally/Vyapar vouchers are persisted into bills');
 assert.match(enterprise, /onUseScaleWeight\(capturedWeight\)/, 'Captured scale weight can be explicitly handed to invoice entry');
