@@ -46,7 +46,7 @@ import { notifyUpdate, canAskToNotify, askToNotify } from './utils/updateNotice'
 //    first navigation only. Suspense fallback is a lightweight spinner.
 // Result: smaller initial JS payload; each heavy view chunk-caches
 // once fetched.
-import Dashboard from './components/Dashboard';
+const Dashboard = lazy(() => import('./components/Dashboard'));
 import OwnerHome from './components/OwnerHome';
 import ToastContainer, { toast } from './components/Toast';
 import UpdateOverlay from './components/UpdateOverlay';
@@ -1032,7 +1032,6 @@ function App() {
     try { sessionStorage.setItem('gst_hubFn', fnId); } catch { /* ignore */ }
     setCurrentView('newfeatures');
     setTimeout(() => window.dispatchEvent(new CustomEvent('fgsb:hub-open', { detail: fnId })), 70);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const openViewTab = useCallback((view, tab) => {
@@ -1162,7 +1161,6 @@ function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // v1.9.4 — Accessibility hooks (v1.10.4/1.10.6 updated):
@@ -1681,6 +1679,7 @@ function App() {
             and opening another screen starts clean. */}
         <ErrorBoundary key={currentView} onHome={() => setCurrentView('dashboard')}>
         {currentView !== 'new' && <StarBanner />}
+        <Suspense fallback={<ViewLoading />}>
         {currentView === 'dashboard' && workspaceMode === 'SHOP' && (
           <OwnerHome
             activeProfile={profile}
@@ -1720,9 +1719,7 @@ function App() {
             activeProfile={profile}
           />
         )}
-        {/* v1.10.4 — All lazy views under one Suspense boundary. Only the
-             matched view's chunk actually loads; others stay unfetched. */}
-        <Suspense fallback={<ViewLoading />}>
+        {/* The current route loads only its lazy view; other views stay unfetched. */}
         {currentView === 'new' && (
           <InvoiceGenerator
             key={editorKey}

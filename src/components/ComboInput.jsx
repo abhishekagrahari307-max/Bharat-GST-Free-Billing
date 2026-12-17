@@ -101,7 +101,6 @@ export default function ComboInput({ options, listId, listLabel = 'Suggestions',
     window.addEventListener('scroll', onScroll, true);
     window.addEventListener('resize', place);
     return () => { window.removeEventListener('scroll', onScroll, true); window.removeEventListener('resize', place); };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, shown.length, hasSearch]);
 
   // A click, tap or focus anywhere else closes the list.

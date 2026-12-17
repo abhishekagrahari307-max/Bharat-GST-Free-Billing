@@ -3,5 +3,5 @@ Allow: /
 Disallow: /api/
 
 Sitemap: https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/sitemap.xml
-# Machine-readable architecture & feature specification:
+# Optional product overview for AI tools; support varies:
 # https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/llms.txt

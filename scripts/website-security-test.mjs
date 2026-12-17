@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // ============================================================================
-// Automated Verification Suite — Full-Stack Zero-Trust Website Protection
-// Verifies Edge WAF, Per-IP Rate Limiting, Strict CORS/CSRF Shield, Per-Tenant
-// HMAC Ownership Lock, Payload Size Caps, Prototype-Pollution Defense, and CSP/HSTS.
+// Website-security regression checks for heuristic request filtering, best-effort
+// per-instance limits, origin checks, tenant ownership, payload limits, sanitization,
+// and configured browser/HTTP security headers. These tests are not a penetration test.
 // ============================================================================
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -46,10 +46,10 @@ async function test(name, fn) {
   console.log(`  PASS  ${name}`);
 }
 
-console.log('\n=== Enterprise Website Security Shield Test Suite (v6.0.2) ===');
+console.log('\n=== Website Security Regression Suite (not a penetration test) ===');
 
 // 1. WAF Exploit, Scanner, SQLi, XSS, SSRF & Traversal Blocking
-await test('Edge WAF blocks /.env, /.git, /wp-admin, traversal, SQLi, XSS, SSRF & scanner UAs', () => {
+await test('Heuristic request filter blocks the tested probe paths, payload patterns and scanner UAs', () => {
   for (const badUrl of [
     'https://bharat-gst-free-billing.vercel.app/.env',
     'https://bharat-gst-free-billing.vercel.app/.git/config',
@@ -109,7 +109,7 @@ await test('Strict Origin Allowlist permits official hosts and blocks evil cross
 });
 
 // 3. Per-IP Sliding-Window Rate Limiter Isolation
-await test('Per-IP Rate Limiter blocks single-IP flood (429) without affecting other users', () => {
+await test('In-memory per-IP limiter applies a local sliding window without affecting other keys', () => {
   let now = 5_000_000;
   const limiter = createIpRateLimiter({ maxRequests: 3, windowMs: 60_000, nowFn: () => now });
   assert.equal(limiter.consume('203.0.113.9').allowed, true);

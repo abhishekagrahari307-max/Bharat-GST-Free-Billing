@@ -1,13 +1,15 @@
 // ============================================================================
-// Bharat GST Free Billing — Enterprise Zero-Trust Website Security Shield
+// Bharat GST Free Billing — website security defense-in-depth helpers
 // Shared pure security primitives for:
-//   1. Vercel Edge WAF (Exploit, SQLi, XSS, SSRF, Path-Traversal & Scanner Block)
-//   2. Per-IP Sliding-Window Rate Limiter (DDoS / Brute-Force / API Abuse Guard)
-//   3. Strict Trusted-Origin CORS & CSRF Protection
-//   4. Enterprise HTTP Security Headers (HSTS, CSP, XFO, Permissions-Policy, COOP)
-//   5. Recursive Prototype-Pollution & JSON Bomb Sanitizer
-//   6. Browser Runtime Anti-Clickjacking, Reverse-Tabnabbing & Self-XSS Guard
-// NOTE: Zero React/DOM top-level imports so Node, Edge, Browser & Tests share it.
+//   1. Heuristic request filtering (not a managed WAF or complete exploit detector)
+//   2. Best-effort in-memory per-IP request limiting (not distributed DDoS protection)
+//   3. Trusted-origin checks for cross-origin API mutations
+//   4. HTTP security headers (HSTS, XFO, Permissions-Policy, COOP, etc.)
+//   5. Recursive prototype-pollution and JSON-depth defenses
+//   6. Browser-side navigation and clickjacking safeguards
+// NOTE: These controls are defense-in-depth and do not replace provider controls,
+// monitoring, dependency review, backups, or authorized security testing.
+// Zero React/DOM top-level imports so Node, Edge, Browser & Tests share it.
 // ============================================================================
 
 export const OFFICIAL_TRUSTED_ORIGINS = [

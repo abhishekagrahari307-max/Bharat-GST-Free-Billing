@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
+import { createRoot } from 'react-dom/client';
 import { FileText, Trash2, Plus, IndianRupee, Receipt, Edit3, Search, Copy, X, CheckCircle, Clock, AlertTriangle, MessageCircle, Mail, StickyNote, Send, Package, Download, Printer, Ban, Undo2, Eye, QrCode, Upload, ClipboardList, Truck, Smartphone, Sparkles, LifeBuoy } from 'lucide-react';
 import HelpButton from './HelpButton';
 import ExecutiveKpiGrid from './ExecutiveKpiGrid';
@@ -1308,7 +1309,6 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
       // Reuses InvoicePreview via a dynamic import so its CSS + fonts
       // are hydrated once, then reused for each iteration.
       const InvoicePreviewMod = await import('./InvoicePreview');
-      const { createRoot } = await import('react-dom/client');
       const { createElement } = await import('react');
       const container = document.createElement('div');
       container.style.cssText = 'position:fixed;left:-99999px;top:0;width:794px;background:#fff;';

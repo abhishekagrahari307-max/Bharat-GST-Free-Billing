@@ -2,6 +2,8 @@
 // of Dashboard.jsx, where it was made for the WhatsApp button, so the Clients
 // account's WhatsApp button sends the same PDF). The A4 page helpers moved
 // with it; Dashboard's Bulk PDF imports them from here.
+import { createElement } from 'react';
+import { createRoot } from 'react-dom/client';
 import { INVOICE_TYPES } from '../utils.js';
 import { getPrintSettings } from './printSettings.js';
 
@@ -56,8 +58,6 @@ export async function billPdfBlob(bill) {
   const { jsPDF } = await import('jspdf');
   const html2canvas = (await import('html2canvas')).default;
   const InvoicePreviewMod = await import('../components/InvoicePreview');
-  const { createRoot } = await import('react-dom/client');
-  const { createElement } = await import('react');
   const container = document.createElement('div');
   container.style.cssText = 'position:fixed;left:-99999px;top:0;width:794px;background:#fff;';
   document.body.appendChild(container);
