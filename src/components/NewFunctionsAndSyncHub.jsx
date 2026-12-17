@@ -538,7 +538,7 @@ export function AllNewFunctionsHubView({
   };
 
   return (
-    <div className="page-container">
+    <div className="page-container functions-hub-page">
       <PageHeader
         title="All New Functions Hub"
         subtitle="14 interactive modules plus 2 shortcuts for SOS Support and Backup Health"
@@ -557,7 +557,7 @@ export function AllNewFunctionsHubView({
       />
 
       {/* Categorized Launchpad Header & Cards */}
-      <div className="glass-panel" style={{ padding: '1.05rem', marginBottom: '1.2rem' }}>
+      <div className="glass-panel function-directory" style={{ padding: '1.05rem', marginBottom: '1.2rem' }}>
         <div
           style={{
             display: 'flex',
@@ -642,6 +642,7 @@ export function AllNewFunctionsHubView({
                     type="button"
                     onClick={() => setCategoryFilter(cat.id)}
                     className={`btn btn-sm ${active ? 'btn-primary' : 'btn-secondary'}`}
+                    aria-pressed={active}
                     style={{ fontSize: '0.76rem' }}
                   >
                     {cat.label}
@@ -651,91 +652,34 @@ export function AllNewFunctionsHubView({
             </div>
 
             {/* Cards Grid */}
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
-                gap: '0.65rem',
-              }}
-            >
+            <div className="function-card-grid" aria-label="Function workspaces">
               {filteredCards.map((card) => {
                 const CardIcon = card.icon;
                 const isSelected = selectedFn === card.id;
+                const isShortcut = card.id.startsWith('action:');
                 return (
                   <button
                     key={card.id}
                     type="button"
+                    className={`function-card${isSelected ? ' is-active' : ''}${isShortcut ? ' is-shortcut' : ''}`}
+                    style={{ '--function-accent': card.accent }}
                     onClick={() => handleSelectCard(card)}
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'flex-start',
-                      gap: '0.4rem',
-                      padding: '0.8rem',
-                      borderRadius: '11px',
-                      textAlign: 'left',
-                      cursor: 'pointer',
-                      border: isSelected
-                        ? `2px solid ${card.accent}`
-                        : '1px solid var(--border-color, #cbd5e1)',
-                      background: isSelected
-                        ? 'rgba(79, 70, 229, 0.09)'
-                        : 'var(--bg-secondary, #f8fafc)',
-                      color: 'var(--text-primary, #0f172a)',
-                      transition: 'transform 0.12s ease',
-                    }}
+                    aria-pressed={isShortcut ? undefined : isSelected}
+                    data-function-id={card.id}
                   >
-                    <div
-                      style={{
-                        width: '100%',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        gap: '0.4rem',
-                      }}
-                    >
-                      <span
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          width: 30,
-                          height: 30,
-                          borderRadius: '8px',
-                          background: `${card.accent}1a`,
-                          color: card.accent,
-                        }}
-                      >
-                        <CardIcon size={16} />
-                      </span>
-                      <span
-                        style={{
-                          fontSize: '0.68rem',
-                          fontWeight: 700,
-                          padding: '0.12rem 0.48rem',
-                          borderRadius: '999px',
-                          background: isSelected ? card.accent : 'rgba(100, 116, 139, 0.14)',
-                          color: isSelected ? '#ffffff' : 'var(--text-secondary, #475569)',
-                        }}
-                      >
-                        {isSelected ? '✓ खुला है (Active)' : card.badge}
-                      </span>
-                    </div>
-                    <div style={{ fontWeight: 700, fontSize: '0.85rem', lineHeight: 1.28 }}>
-                      {card.title}
-                    </div>
-                    <div
-                      style={{
-                        fontSize: '0.74rem',
-                        color: 'var(--text-secondary, #64748b)',
-                        lineHeight: 1.38,
-                      }}
-                    >
-                      {card.subtitle}
-                    </div>
+                    <span className="function-card-topline">
+                      <span className="function-card-icon"><CardIcon size={18} aria-hidden="true" /></span>
+                      <span className="function-card-badge">{isSelected ? '✓ Workspace open' : card.badge}</span>
+                    </span>
+                    <span className="function-card-title">{card.title}</span>
+                    <span className="function-card-description">{card.subtitle}</span>
+                    <span className="function-card-open">{isShortcut ? 'Open shortcut' : isSelected ? 'Currently open' : 'Open workspace'} <span aria-hidden="true">↗</span></span>
                   </button>
                 );
               })}
+              {filteredCards.length === 0 && (
+                <div className="function-search-empty" role="status">No functions match “{searchQuery}”. Try another search or category.</div>
+              )}
             </div>
           </>
         )}

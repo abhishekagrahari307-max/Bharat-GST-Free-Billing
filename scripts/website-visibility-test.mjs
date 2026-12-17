@@ -52,8 +52,8 @@ for (const url of urls) {
 const seoLanding = read('public/gst-billing-software.html');
 ok(seoLanding.includes('<title>Free GST Billing Software for India | Bharat GST Free Billing</title>'), 'dedicated GST software landing page has a search-focused title');
 ok(seoLanding.includes('rel="canonical" href="https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/gst-billing-software.html"'), 'dedicated GST software page has a canonical URL');
-ok(seoLanding.includes('Create your first invoice') && seoLanding.includes('./?view=new'), 'landing page CTA opens the real billing app');
-ok(seoLanding.includes('Not a screenshot-only product demo') || seoLanding.includes('not a sales demo'), 'page distinguishes the real app from a mock product demo');
+ok(seoLanding.includes('Free app kholein') && seoLanding.includes('./?view=new'), 'animated landing page CTA opens the real billing app');
+ok(seoLanding.includes('Actual app') && seoLanding.includes('illustrative—not tax advice'), 'page distinguishes live app workflows from illustrative website visuals');
 const seoSchemas = [...seoLanding.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g)].map((match) => JSON.parse(match[1]));
 assert.ok(seoSchemas.some((schema) => schema['@type'] === 'SoftwareApplication'), 'landing page has SoftwareApplication structured data');
 assert.ok(seoSchemas.some((schema) => schema['@type'] === 'FAQPage'), 'landing page has FAQ structured data');

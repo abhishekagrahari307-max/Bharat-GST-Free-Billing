@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [hub, app, invoice, enterprise, storefront, newFunctions] = await Promise.all([
+const [hub, app, invoice, enterprise, storefront, newFunctions, css, scrollMotion] = await Promise.all([
   readFile(new URL('../src/components/ConnectAndSyncHub.jsx', import.meta.url), 'utf8'),
   readFile(new URL('../src/App.jsx', import.meta.url), 'utf8'),
   readFile(new URL('../src/components/InvoiceGenerator.jsx', import.meta.url), 'utf8'),
   readFile(new URL('../src/components/EnterpriseAiHub.jsx', import.meta.url), 'utf8'),
   readFile(new URL('../src/components/ServerlessB2BStorefront.jsx', import.meta.url), 'utf8'),
   readFile(new URL('../src/components/NewFunctionsAndSyncHub.jsx', import.meta.url), 'utf8'),
+  readFile(new URL('../src/index.css', import.meta.url), 'utf8'),
+  readFile(new URL('../src/components/ScrollMotionLayer.jsx', import.meta.url), 'utf8'),
 ]);
 
 assert.match(hub, /const ctrl = new WebRtcP2pController\(\);[\s\S]*?ctrl\.startHost\(\{[\s\S]*?getCatalog:[\s\S]*?onInvoiceReceived:/, 'P2P Host passes callbacks into the documented startHost options');
@@ -28,6 +30,15 @@ assert.match(enterprise, /6-Digit Security PIN/, 'All New Functions P2P host lab
 assert.match(enterprise, /!\/\^\\d\{6\}\$\/.test\(pin\)/, 'All New Functions P2P client blocks malformed or outdated four-digit PINs');
 assert.match(enterprise, /id: invoiceNumber,[\s\S]*?saveBill\(normalizedBill\)/, 'All New Functions P2P host normalizes incoming orders for bill persistence');
 assert.match(newFunctions, /onClick=\{\(\) => handleSelectCard\(card\)\}/, 'Function cards are clickable controls');
+assert.match(newFunctions, /className=\{`function-card\$\{isSelected \? ' is-active' : ''\}/, 'Function cards expose selected and shortcut visual states');
+assert.match(newFunctions, /aria-pressed=\{isShortcut \? undefined : isSelected\}/, 'Workspace cards expose their selected state to assistive technology');
+assert.match(css, /\.function-card:focus-visible[\s\S]*?prefers-reduced-motion: reduce[\s\S]*?\.function-card/, 'Function cards have keyboard focus and reduced-motion styling');
+assert.match(css, /@media \(max-width: 520px\)[\s\S]*?\.function-card-grid \{ grid-template-columns: minmax\(0, 1fr\)/, 'Function cards collapse cleanly to one column on narrow phones');
+assert.match(app, /import ScrollMotionLayer from '\.\/components\/ScrollMotionLayer'/, 'The scroll motion layer is wired into the app shell');
+assert.match(scrollMotion, /new IntersectionObserver[\s\S]*?observer\.unobserve/, 'Scroll reveals are observed once and then disconnected per item');
+assert.match(scrollMotion, /document\.addEventListener\('scroll'[\s\S]*?requestAnimationFrame/, 'Reading progress updates passively without React rerendering on each scroll tick');
+assert.match(scrollMotion, /prefers-reduced-motion: reduce/, 'Scroll reveals are skipped for users who request reduced motion');
+assert.match(css, /html\[data-scroll-motion="on"\] \.motion-reveal:not\(\.motion-in-view\):not\(:focus-within\)/, 'Only offscreen reveal targets are initially hidden, with keyboard focus able to reveal them');
 assert.match(newFunctions, /const handleSelectCard = \(card\) => \{[\s\S]*?setSelectedFn\(card\.id\)/, 'Selecting a function card opens its matching live workspace');
 assert.match(newFunctions, /activeSection=\{selectedFn\}[\s\S]*?onSectionChange=\{setSelectedFn\}/, 'Selected enterprise module id is passed through to its live panel');
 assert.match(newFunctions, /id: 'pulse',[\s\S]*?icon: Activity/, 'Business Pulse is registered as a selectable hub module');
