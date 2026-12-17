@@ -20,7 +20,7 @@ import {
   purchaseWithPayments, payStateOf, withoutBankPayment,
 } from '../utils/bankMatch';
 import { toast } from './Toast';
-import { confirmAction } from './ConfirmModal';
+import { confirmAction } from './confirmModalApi';
 import { checkDuplicateFileImport, recordFileImport, readFileContentSample } from '../utils/fileFingerprintGuard';
 import HelpButton from './HelpButton';
 import PageHeader from './PageHeader';

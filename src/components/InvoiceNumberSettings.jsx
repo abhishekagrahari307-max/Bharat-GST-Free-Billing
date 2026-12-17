@@ -14,7 +14,7 @@ import {
 } from '../utils';
 import { getPrintSettings } from '../utils/printSettings';
 import { toast } from './Toast';
-import { confirmAction } from './ConfirmModal';
+import { confirmAction } from './confirmModalApi';
 import HelpButton from './HelpButton';
 
 const cleanStart = (v) => (Number.isInteger(Number(v)) && Number(v) >= 1 ? Number(v) : 1);

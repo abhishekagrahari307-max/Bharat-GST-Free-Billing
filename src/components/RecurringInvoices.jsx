@@ -4,7 +4,7 @@ import { getAllRecurring, saveRecurring, deleteRecurring, getAllClients, getProf
 import { formatCurrency, INVOICE_TYPES, belongsToProfile, isUnassignedToBusiness, templateTotals, localToday, toLocalIsoDate, parseLocalDate } from '../utils';
 import UnassignedBanner from './UnassignedBanner';
 import { toast } from './Toast';
-import { confirmAction } from './ConfirmModal';
+import { confirmAction } from './confirmModalApi';
 import HelpButton from './HelpButton';
 import PageHeader from './PageHeader';
 

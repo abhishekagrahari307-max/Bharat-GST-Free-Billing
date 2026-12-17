@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from 'react';
 import { ShoppingCart, Plus, Edit3, Trash2, Search, X, Save, Download, Wand2, Eye, ClipboardList, IndianRupee, RotateCcw, FileText } from 'lucide-react';
 import HelpButton from './HelpButton';
 import PageHeader, { BarButton } from './PageHeader';
@@ -13,7 +13,7 @@ import BulkCsvImport from './BulkCsvImport';
 import UnassignedBanner from './UnassignedBanner';
 import { getPrintSettings } from '../utils/printSettings';
 import { toast } from './Toast';
-import { confirmAction, promptAction } from './ConfirmModal';
+import { confirmAction, promptAction } from './confirmModalApi';
 import { useCostCentres } from './useCostCentres';
 import { CostCentreSelect, CostCentreFilter } from './CostCentrePicker';
 import { matchesCentre, centreFields } from '../utils/costCentres';
@@ -174,7 +174,7 @@ export default function PurchaseBills({ onOpenGstReturns } = {}) {
   // suggestions. Loaded on mount alongside purchases.
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState('');
-  const [fyFilter, setFyFilter] = useState('');
+  const [fyFilter, setFyFilter] = useState(() => getFYOptions()[0]?.value || '');
   const [centreFilter, setCentreFilter] = useState('');
   const { on: ccOn, centres } = useCostCentres(ownerProfile);
   const [showForm, setShowForm] = useState(false);
@@ -259,7 +259,7 @@ export default function PurchaseBills({ onOpenGstReturns } = {}) {
     toast(msg, 'info');
   };
 
-  const fyOptions = getFYOptions();
+  const fyOptions = useMemo(() => getFYOptions(), []);
 
 
   // v1.10.65 (#58 item 3) — assign records saved before businesses were kept
@@ -286,7 +286,7 @@ export default function PurchaseBills({ onOpenGstReturns } = {}) {
     } catch { /* shown again next time; the bills are saved */ }
   };
 
-  const loadPurchases = async () => {
+  const loadPurchases = useCallback(async () => {
     try {
       const [rows, prof, pos, dns] = await Promise.all([
         getAllPurchases(),
@@ -307,7 +307,7 @@ export default function PurchaseBills({ onOpenGstReturns } = {}) {
     } catch {
       toast('Failed to load purchases', 'error');
     }
-  };
+  }, [poEnabled]);
 
   // v1.10.54 — reported (#42, @sangwanmail-eng): "Product not show properly
   // in purchase tab". The Products & Services master held Keyboard,
@@ -319,19 +319,18 @@ export default function PurchaseBills({ onOpenGstReturns } = {}) {
   // TYPED on past purchase bills, and never read the product master. The
   // save path already calls getAllProducts() to update stock, so the data
   // was right there — it just was not being used for suggestions.
-  const loadProducts = async () => {
+  const loadProducts = useCallback(async () => {
     try {
       setProducts(await getAllProducts());
     } catch {
       // Non-fatal: suggestions fall back to purchase history alone.
     }
-  };
+  }, []);
 
   useEffect(() => {
-    if (fyOptions[0]) setFyFilter(fyOptions[0].value);
     loadPurchases();
     loadProducts();
-  }, []);
+  }, [fyOptions, loadPurchases, loadProducts]);
 
   const filtered = purchases.filter(p => {
     if (search.trim()) {

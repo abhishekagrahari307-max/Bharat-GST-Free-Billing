@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { AlertTriangle, Trash2, HelpCircle } from 'lucide-react';
+import { setConfirmDispatcher } from './confirmModalApi';
 
 // v1.10.34 — In-app replacement for `window.confirm()` and `window.prompt()`.
 // The native dialogs look like OS chrome (title bar with the URL, generic
@@ -18,54 +19,6 @@ import { AlertTriangle, Trash2, HelpCircle } from 'lucide-react';
 // The container mounts once at App root. All active calls are queued; only
 // one modal shows at a time so the visual flow stays clean.
 
-let dispatchFn = null;
-
-/**
- * Open an in-app confirmation modal.
- *
- * @param {Object} options
- * @param {string} options.title - Bold headline of the modal
- * @param {string} [options.message] - Optional detail below the title
- * @param {string} [options.confirmLabel='Confirm'] - Text on the primary action button
- * @param {string} [options.cancelLabel='Cancel'] - Text on the secondary/dismiss button
- * @param {'danger'|'warning'|'default'} [options.tone='default'] - Colour scheme
- * @returns {Promise<boolean>} - true if user confirmed, false if cancelled or dismissed
- */
-export function confirmAction(options) {
-  return new Promise((resolve) => {
-    if (typeof dispatchFn !== 'function') {
-      // Container not mounted yet — fall back to native so calls made
-      // pre-mount don't silently return undefined.
-      resolve(window.confirm(options?.message || options?.title || 'Are you sure?'));
-      return;
-    }
-    dispatchFn({ ...options, kind: 'confirm', resolve });
-  });
-}
-
-/**
- * Open an in-app text-prompt modal.
- *
- * @param {Object} options
- * @param {string} options.title - Bold headline of the modal (what to enter)
- * @param {string} [options.message] - Optional hint below the title
- * @param {string} [options.defaultValue] - Prefilled input value
- * @param {string} [options.placeholder] - Input placeholder text
- * @param {string} [options.confirmLabel='OK'] - Text on the primary button
- * @param {string} [options.cancelLabel='Cancel'] - Text on the dismiss button
- * @param {'text'|'number'} [options.inputType='text'] - HTML input type
- * @returns {Promise<string|null>} - the entered string, or null on cancel
- */
-export function promptAction(options) {
-  return new Promise((resolve) => {
-    if (typeof dispatchFn !== 'function') {
-      resolve(window.prompt(options?.message || options?.title || '', options?.defaultValue || ''));
-      return;
-    }
-    dispatchFn({ ...options, kind: 'prompt', resolve });
-  });
-}
-
 export default function ConfirmModalContainer() {
   const [modal, setModal] = useState(null);
   const [value, setValue] = useState('');
@@ -78,8 +31,8 @@ export default function ConfirmModalContainer() {
   }, []);
 
   useEffect(() => {
-    dispatchFn = dispatch;
-    return () => { dispatchFn = null; };
+    setConfirmDispatcher(dispatch);
+    return () => { setConfirmDispatcher(null); };
   }, [dispatch]);
 
   // Autofocus the input on prompt, or the confirm button on confirm.
@@ -105,22 +58,6 @@ export default function ConfirmModalContainer() {
     return () => clearTimeout(t);
   }, [modal]);
 
-  // Keyboard: Enter → confirm, Esc → cancel.
-  useEffect(() => {
-    if (!modal) return;
-    const onKey = (e) => {
-      if (e.key === 'Escape') { e.preventDefault(); cancel(); }
-      else if (e.key === 'Enter' && modal.kind === 'confirm') {
-        // Prompt handles Enter via its own form submit.
-        e.preventDefault();
-        confirm();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [modal]);
-
   const cancel = useCallback(() => {
     if (!modal) return;
     modal.resolve(modal.kind === 'prompt' ? null : false);
@@ -132,6 +69,21 @@ export default function ConfirmModalContainer() {
     modal.resolve(modal.kind === 'prompt' ? value : true);
     setModal(null);
   }, [modal, value]);
+
+  // Keyboard: Enter → confirm, Esc → cancel.
+  useEffect(() => {
+    if (!modal) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); cancel(); }
+      else if (e.key === 'Enter' && modal.kind === 'confirm') {
+        // Prompt handles Enter via its own form submit.
+        e.preventDefault();
+        confirm();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [modal, cancel, confirm]);
 
   if (!modal) return null;
 

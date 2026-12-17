@@ -14,7 +14,7 @@ import { computeInventoryValuation } from '../utils/doubleEntry';
 import { getPrintSettings } from '../utils/printSettings';
 import HelpButton from './HelpButton';
 import PageHeader from './PageHeader';
-import { confirmAction } from './ConfirmModal';
+import { confirmAction } from './confirmModalApi';
 import { checkDuplicateFileImport, recordFileImport, readFileContentSample } from '../utils/fileFingerprintGuard';
 
 // v1.10.31 — Parse the user's chosen PDF accent (hex like "#1e40af") into

@@ -4,7 +4,7 @@ import { getAllReceipts, saveReceipt, deleteReceipt, getAllBills, getAllClients,
 import { formatCurrency, numberToWords, belongsToProfile, isUnassignedToBusiness, countsAsSales, businessKeyOf, localToday, amountDue, paymentStatusFor, isCancelledBill, clientKey } from '../utils';
 import UnassignedBanner from './UnassignedBanner';
 import { toast } from './Toast';
-import { confirmAction } from './ConfirmModal';
+import { confirmAction } from './confirmModalApi';
 import HelpButton from './HelpButton';
 import PageHeader from './PageHeader';
 import ComboInput from './ComboInput';
@@ -65,17 +65,6 @@ export default function ReceiptVoucher() {
     }
   };
 
-  useEffect(() => {
-    loadData().then((prof) => {
-      // v1.10.86 - "Record payment" on a client's account (Clients) opens the
-      // new receipt for that client; Quick Select then lists their invoices.
-      let forClient = '';
-      try { forClient = sessionStorage.getItem('gst_receiptFor') || ''; sessionStorage.removeItem('gst_receiptFor'); } catch { /* storage blocked */ }
-      if (forClient && prof) openAdd({ clientName: forClient }, prof);
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   // Peek at the next receipt number using the SAME atomic counter that
   // invoice numbers use. Pre-v1.6.8 this counted `receipts.length + 1`
   // which raced under concurrent saves + two tabs.
@@ -107,6 +96,17 @@ export default function ReceiptVoucher() {
     setEditingId(null);
     setShowForm(true);
   };
+
+  useEffect(() => {
+    loadData().then((prof) => {
+      // v1.10.86 - "Record payment" on a client's account (Clients) opens the
+      // new receipt for that client; Quick Select then lists their invoices.
+      let forClient = '';
+      try { forClient = sessionStorage.getItem('gst_receiptFor') || ''; sessionStorage.removeItem('gst_receiptFor'); } catch { /* storage blocked */ }
+      if (forClient && prof) openAdd({ clientName: forClient }, prof);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // v1.10.16 — reported: "here also add edit option" — the Payment Receipts
   // list only had Print + Delete. Delete + re-create lost the original

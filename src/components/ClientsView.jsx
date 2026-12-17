@@ -10,7 +10,7 @@ import { triggerTrackedBrowserDownload } from '../utils/trackedDownload';
 import { getPrintSettings } from '../utils/printSettings';
 import { sendPdfOnWhatsApp, invoiceShareMessage, openWhatsAppShare } from '../utils/share';
 import { billPdfBlob, billPdfName } from '../utils/billPdf';
-import { confirmAction } from './ConfirmModal';
+import { confirmAction } from './confirmModalApi';
 import { askPaidMode } from './askPaidMode';
 import { billInInr, baseCurrencyOf } from '../utils/fx';
 import { toast } from './Toast';

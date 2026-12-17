@@ -12,7 +12,7 @@ import { getAllProductions, saveProduction, deleteProduction, getProfile } from 
 import { formatCurrency, formatDateGST, localToday, belongsToProfile, isServiceProduct } from '../utils';
 import { unitCost, materialsNeeded, buildProduction, shortages } from '../utils/manufacturing';
 import { toast } from './Toast';
-import { confirmAction } from './ConfirmModal';
+import { confirmAction } from './confirmModalApi';
 import TableExport from './TableExport';
 import HelpButton from './HelpButton';
 

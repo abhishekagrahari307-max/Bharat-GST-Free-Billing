@@ -36,7 +36,9 @@ export default defineConfig([
       'react-hooks/use-memo': 'warn',
       'react-hooks/refs': 'warn',
       // Fast refresh in development only.
-      'react-refresh/only-export-components': 'warn',
+      // Vite Fast Refresh supports module-level constant exports; avoid
+      // warning on declarative catalogs and immutable configuration arrays.
+      'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
     },
   },
   // The server and the build / test scripts run in Node, not the browser.

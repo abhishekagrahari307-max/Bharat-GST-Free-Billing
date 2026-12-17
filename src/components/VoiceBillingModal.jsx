@@ -30,19 +30,12 @@ export default function VoiceBillingModal({
   const [transcript, setTranscript] = useState('');
   const [listening, setListening] = useState(false);
   const [lang, setLang] = useState('en-IN');
-  const [speechSupported, setSpeechSupported] = useState(false);
+  const [speechSupported] = useState(() => typeof window !== 'undefined' && Boolean(window.SpeechRecognition || window.webkitSpeechRecognition));
   const [errorMsg, setErrorMsg] = useState('');
   const [aiParsedState, setAiParsedState] = useState({ forTranscript: '', result: null });
   const [aiBusy, setAiBusy] = useState(false);
   const [cmdHistory, setCmdHistory] = useState(() => readVoiceCommandHistory());
   const recRef = useRef(null);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      setSpeechSupported(Boolean(SR));
-    }
-  }, []);
 
   useEffect(() => {
     if (!open && recRef.current) {

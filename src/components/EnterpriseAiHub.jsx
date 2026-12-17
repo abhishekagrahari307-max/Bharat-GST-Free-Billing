@@ -51,7 +51,7 @@ import {
 import { triggerTrackedBrowserDownload } from '../utils/trackedDownload';
 import { startOperation, updateOperation, finishOperation } from '../utils/operationRegistry';
 import { toast } from './Toast';
-import { confirmAction } from './ConfirmModal';
+import { confirmAction } from './confirmModalApi';
 import { checkDuplicateFileImport, recordFileImport, readFileContentSample } from '../utils/fileFingerprintGuard';
 
 export default function EnterpriseAiHub({

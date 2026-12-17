@@ -22,7 +22,7 @@ import {
 } from '../utils/gstExport';
 import { formatCurrency, INVOICE_TYPES, getStateCode, formatDateGST, getFilingPeriod, getFYOptions, belongsToProfile, toCsvLine, isCancelledBill, b2clThreshold, GST_PORTAL_RATES, setOffITC, placeOfSupplyLabel, countsAsSales, parseLocalDate, isModuleEnabled, gstinChecksumOk } from '../utils';
 import { toast } from './Toast';
-import { confirmAction } from './ConfirmModal';
+import { confirmAction } from './confirmModalApi';
 import { checkDuplicateFileImport, recordFileImport, readFileContentSample } from '../utils/fileFingerprintGuard';
 import HelpButton from './HelpButton';
 import PageHeader, { BarButton } from './PageHeader';
@@ -566,10 +566,13 @@ export default function GSTReturns({ onOpenPurchases, onOpenHubModule } = {}) {
   const [debitNotes, setDebitNotes] = useState([]);
   const [profile, setProfile] = useState({});
   const [filterMode, setFilterMode] = useState('month');
-  const [fyFilter, setFyFilter] = useState('');
-  const [monthFilter, setMonthFilter] = useState('');
-  const [yearFilter, setYearFilter] = useState('');
-  const [quarterFilter, setQuarterFilter] = useState('Q1');
+  const [fyFilter, setFyFilter] = useState(() => getFYOptions()[0]?.value || '');
+  const [monthFilter, setMonthFilter] = useState(() => String(new Date().getMonth()));
+  const [yearFilter, setYearFilter] = useState(() => String(new Date().getFullYear()));
+  const [quarterFilter, setQuarterFilter] = useState(() => {
+    const month = new Date().getMonth();
+    return QUARTERS.find((quarter) => quarter.months.includes(month))?.id || 'Q1';
+  });
   // v1.10.86 - (#175) back from saving a bill made from 2B: the GSTR-2B tab,
   // with the 2B file imported before (kept in this tab's sessionStorage).
   const [activeTab, setActiveTab] = useState(() => {
@@ -644,7 +647,7 @@ export default function GSTReturns({ onOpenPurchases, onOpenHubModule } = {}) {
   const filingStatus = filingState.data;
   const setFilingStatus = (data) => setFilingState({ key: filingKey, data });
 
-  const fyOptions = getFYOptions();
+  const fyOptions = useMemo(() => getFYOptions(), []);
   const currentYear = new Date().getFullYear();
   const yearOptions = [];
   for (let y = currentYear; y >= currentYear - 5; y--) yearOptions.push(y);
@@ -677,17 +680,8 @@ export default function GSTReturns({ onOpenPurchases, onOpenHubModule } = {}) {
   };
 
   useEffect(() => {
-    const now = new Date();
-    const fy = fyOptions[0];
-    if (fy) setFyFilter(fy.value);
-    setYearFilter(String(now.getFullYear()));
-    setMonthFilter(String(now.getMonth()));
-    // Auto-detect current quarter
-    const m = now.getMonth();
-    const q = QUARTERS.find(q => q.months.includes(m));
-    if (q) setQuarterFilter(q.id);
     loadData();
-  }, []);
+  }, [fyOptions]);
 
   // ========== Period filtering ==========
   const filterByPeriod = (date) => {

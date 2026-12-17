@@ -45,7 +45,7 @@ import {
   RETENTION_COUNT_OPTIONS,
   BACKUP_EVENT,
 } from '../utils/backupManager';
-import { confirmAction } from './ConfirmModal';
+import { confirmAction } from './confirmModalApi';
 import { toast } from './Toast';
 import { triggerTrackedBrowserDownload } from '../utils/trackedDownload';
 import { startOperation, updateOperation, finishOperation } from '../utils/operationRegistry';
@@ -68,9 +68,6 @@ export default function BackupCenter({ profile, onUpdateProfileField, onOpenLega
   const verifyInputRef = useRef(null);
 
   const loadAll = async () => {
-    setSettings(readBackupSettings());
-    setMeta(readBackupMeta());
-    setDriveConnected(isConnected());
     const [bList, sList] = await Promise.all([
       getAllBills().catch(() => []),
       getBackupsList().catch(() => []),

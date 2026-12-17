@@ -34,7 +34,9 @@ function usePairedWatch(pair, devices, onPaired) {
   const [list, setList] = useState(devices || []);
   const known = useRef(new Set((devices || []).map((d) => d.id)));
   const onPairedRef = useRef(onPaired);
-  onPairedRef.current = onPaired;
+  useEffect(() => {
+    onPairedRef.current = onPaired;
+  }, [onPaired]);
   useEffect(() => {
     const until = pair.expiresAt + 60000;
     const timer = setInterval(() => {

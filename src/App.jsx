@@ -63,7 +63,8 @@ import {
 } from './utils/smartUpdateManager';
 import { releaseNoteTitles } from './utils/changelog';
 import ErrorBoundary from './components/ErrorBoundary';
-import ConfirmModalContainer, { promptAction } from './components/ConfirmModal';
+import ConfirmModalContainer from './components/ConfirmModal';
+import { promptAction } from './components/confirmModalApi';
 import WelcomeGuide from './components/WelcomeGuide';
 import ServerlessB2BStorefront from './components/ServerlessB2BStorefront';
 import WorkspaceModeToggle, { getSavedWorkspaceMode, SHOP_POS_ALLOWED_IDS } from './components/WorkspaceModeToggle';
@@ -378,7 +379,9 @@ function App() {
   // (utils/attention.js). Looked at on start, on every screen change, a moment
   // after a bill / product / template / purchase is saved, and every 10 min.
   const profileRef = useRef(null);
-  profileRef.current = profile;
+  useEffect(() => {
+    profileRef.current = profile;
+  }, [profile]);
   const profileKey = `${profile?.gstin || ''}|${profile?.businessName || ''}`;
   useEffect(() => {
     let cancelled = false;

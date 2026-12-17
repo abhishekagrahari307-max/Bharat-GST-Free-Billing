@@ -21,7 +21,7 @@ import { getIndianFinancialYear } from '../utils/canonicalAdapter';
 import { evaluateScopedSystemHealth } from '../utils/systemHealthEvaluator';
 import { runSelfHeal } from '../utils/selfHeal';
 import { startOperation, updateOperation, finishOperation } from '../utils/operationRegistry';
-import { confirmAction } from './ConfirmModal';
+import { confirmAction } from './confirmModalApi';
 import { toast } from './Toast';
 
 function badgeStyle(status) {
