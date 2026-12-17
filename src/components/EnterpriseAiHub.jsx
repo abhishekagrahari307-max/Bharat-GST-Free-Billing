@@ -384,10 +384,19 @@ export default function EnterpriseAiHub({
           if (st.state === 'DEVICE_AUTHENTICATED') toast(st.message, 'success');
         },
         onInvoiceReceived: async (incomingBill) => {
-          const saved = await saveBill(incomingBill);
-          toast(`📲 Live P2P Bill #${incomingBill.invoiceNumber} received & saved!`, 'success');
+          const invoiceNumber = String(incomingBill?.invoiceNumber || incomingBill?.id || '').trim();
+          if (!invoiceNumber) throw new Error('Mobile order is missing an invoice number; ask staff to resend it.');
+          const normalizedBill = {
+            ...incomingBill,
+            id: invoiceNumber,
+            invoiceNumber,
+            clientName: incomingBill.clientName || incomingBill.data?.client?.name || 'Walk-in Customer',
+            data: { ...incomingBill.data, profile: incomingBill.data?.profile || ownerProfile || {} },
+          };
+          const saved = await saveBill(normalizedBill);
+          toast(`📲 Live P2P Bill #${saved?.invoiceNumber || invoiceNumber} received & saved!`, 'success');
           if (typeof onBillsUpdated === 'function') onBillsUpdated();
-          return saved;
+          return saved || normalizedBill;
         },
       });
       setHostCreds(creds);
@@ -403,18 +412,29 @@ export default function EnterpriseAiHub({
   const p2pOpsByQueueIdRef = useRef({});
 
   const handleConnectMobileToPc = async () => {
+    const roomId = String(remoteRoomId || '').trim().toUpperCase();
+    const pin = String(remotePin || '').trim();
+    if (!/^BGST-\d{6}$/.test(roomId)) {
+      toast('Enter the full Counter PC Session ID (BGST-123456), or scan its pairing QR.', 'warning');
+      return;
+    }
+    if (!/^\d{6}$/.test(pin)) {
+      toast('Enter the 6-digit PIN shown on the Counter PC.', 'warning');
+      return;
+    }
     try {
       await p2pRef.current.connectToHost({
-        hostRoomId: remoteRoomId,
-        pin: remotePin,
+        hostRoomId: roomId,
+        pin,
         deviceName: 'Staff Mobile',
         onStatus: (st) => {
           pushP2pLog(st.message);
           if (st.state === 'CONNECTED_TO_PC') {
             setP2pConnected(true);
             toast(st.message, 'success');
-          } else if (st.state === 'AUTH_DENIED' || st.state === 'DISCONNECTED') {
+          } else if (['AUTH_DENIED', 'DISCONNECTED', 'ERROR', 'RECONNECTING_IN_3S'].includes(st.state)) {
             setP2pConnected(false);
+            if (st.state === 'AUTH_DENIED' || st.state === 'ERROR') toast(st.message || 'P2P connection failed', 'error');
           }
         },
         onCatalogReceived: (cat, shop) => {
@@ -1250,7 +1270,7 @@ export default function EnterpriseAiHub({
                   <Smartphone size={18} /> Serverless WebRTC P2P Mobile &harr; PC Live Sync (Works Over 5G &amp; Broadband!)
                 </h3>
                 <p className="text-muted" style={{ margin: '0.25rem 0 0', fontSize: '0.83rem' }}>
-                  Godown or floor staff can take live orders on 5G mobile data while your Counter PC is on broadband — protected by a 4-digit Counter PIN with ₹0 server cost.
+                  Godown or floor staff can take live orders on 5G mobile data while your Counter PC is on broadband — protected by a 6-digit Counter PIN. Orders save to the Counter PC bill store; folder mirroring depends on its backup permission and setting.
                 </p>
               </div>
               <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -1267,7 +1287,7 @@ export default function EnterpriseAiHub({
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.25rem', alignItems: 'center' }}>
                 <div>
                   <p style={{ fontSize: '0.85rem', marginTop: 0 }}>
-                    Click below on your Counter PC to open an encrypted WebRTC DataChannel. Staff phones scan the QR (or enter Session ID + 4-digit PIN) to pull live stock and push instant bills directly into your IndexedDB &amp; Hard-Drive Mirror!
+                    Start the receiver on your Counter PC, then scan its QR on the staff phone (or enter the Session ID and 6-digit PIN). The phone receives the current catalog snapshot and sends orders to the Counter PC bill store. This is not a live inventory mirror; folder backup runs only when enabled and permitted in Settings.
                   </p>
                   <button type="button" className="btn btn-primary" onClick={handleStartP2pHost}>
                     Generate Pairing QR &amp; Start Counter Receiver
@@ -1275,7 +1295,7 @@ export default function EnterpriseAiHub({
                   {hostCreds && (
                     <div style={{ marginTop: '0.9rem', padding: '0.8rem', borderRadius: '10px', border: '1px solid var(--border-color)', background: 'var(--bg-secondary)', fontSize: '0.85rem' }}>
                       <div>Session ID: <strong style={{ fontFamily: 'monospace', fontSize: '0.95rem' }}>{hostCreds.roomId}</strong></div>
-                      <div style={{ marginTop: '0.25rem' }}>4-Digit Security PIN: <strong style={{ fontFamily: 'monospace', fontSize: '0.95rem', color: '#059669' }}>{hostCreds.pin}</strong></div>
+                      <div style={{ marginTop: '0.25rem' }}>6-Digit Security PIN: <strong style={{ fontFamily: 'monospace', fontSize: '0.95rem', color: '#059669' }}>{hostCreds.pin}</strong></div>
                     </div>
                   )}
                 </div>
@@ -1292,13 +1312,13 @@ export default function EnterpriseAiHub({
                 <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'flex-end', marginBottom: '1rem' }}>
                   <div className="form-group" style={{ margin: 0 }}>
                     <label className="form-label">Counter PC Session ID</label>
-                    <input type="text" className="form-input" placeholder="BGST-123456" value={remoteRoomId} onChange={(e) => setRemoteRoomId(e.target.value.toUpperCase())} />
+                    <input type="text" autoCapitalize="characters" autoComplete="off" className="form-input" placeholder="BGST-123456" value={remoteRoomId} onChange={(e) => setRemoteRoomId(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 11))} />
                   </div>
                   <div className="form-group" style={{ margin: 0, width: '130px' }}>
-                    <label className="form-label">4-Digit PIN</label>
-                    <input type="text" maxLength={6} className="form-input" placeholder="1234" value={remotePin} onChange={(e) => setRemotePin(e.target.value)} />
+                    <label className="form-label">6-Digit PIN</label>
+                    <input type="tel" inputMode="numeric" autoComplete="one-time-code" maxLength={6} className="form-input" placeholder="123456" value={remotePin} onChange={(e) => setRemotePin(e.target.value.replace(/\D/g, '').slice(0, 6))} />
                   </div>
-                  <button type="button" className="btn btn-primary" onClick={handleConnectMobileToPc}>
+                  <button type="button" className="btn btn-primary" onClick={handleConnectMobileToPc} disabled={!/^BGST-\d{6}$/.test(String(remoteRoomId).trim().toUpperCase()) || !/^\d{6}$/.test(remotePin)}>
                     {p2pConnected ? `✓ Paired (${p2pRemoteShop || 'PC'})` : 'Connect to Counter PC'}
                   </button>
                 </div>

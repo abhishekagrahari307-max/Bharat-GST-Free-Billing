@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [hub, app, invoice, enterprise, storefront] = await Promise.all([
+const [hub, app, invoice, enterprise, storefront, newFunctions] = await Promise.all([
   readFile(new URL('../src/components/ConnectAndSyncHub.jsx', import.meta.url), 'utf8'),
   readFile(new URL('../src/App.jsx', import.meta.url), 'utf8'),
   readFile(new URL('../src/components/InvoiceGenerator.jsx', import.meta.url), 'utf8'),
   readFile(new URL('../src/components/EnterpriseAiHub.jsx', import.meta.url), 'utf8'),
   readFile(new URL('../src/components/ServerlessB2BStorefront.jsx', import.meta.url), 'utf8'),
+  readFile(new URL('../src/components/NewFunctionsAndSyncHub.jsx', import.meta.url), 'utf8'),
 ]);
 
 assert.match(hub, /const ctrl = new WebRtcP2pController\(\);[\s\S]*?ctrl\.startHost\(\{[\s\S]*?getCatalog:[\s\S]*?onInvoiceReceived:/, 'P2P Host passes callbacks into the documented startHost options');
@@ -23,6 +24,13 @@ assert.match(hub, /recordBackupCompleted\(\{\s*kind: 'pc-folder'/, 'Folder backu
 assert.match(hub, /buildShareableB2bCatalogHtml\(products, ownerProfile/, 'Offline B2B download passes products and profile with the correct argument shape');
 assert.match(hub, /rate-list snapshot[\s\S]*?share किया हुआ link अपने-आप आपकी inventory से refresh नहीं होता/, 'WhatsApp link is honestly labelled as a snapshot');
 assert.match(enterprise, /parseTallyXmlMigration[\s\S]*?setMigrationPreview/, 'Tally XML is parsed to a reviewable migration preview before commit');
+assert.match(enterprise, /6-Digit Security PIN/, 'All New Functions P2P host labels match the controller’s six-digit PIN');
+assert.match(enterprise, /!\/\^\\d\{6\}\$\/.test\(pin\)/, 'All New Functions P2P client blocks malformed or outdated four-digit PINs');
+assert.match(enterprise, /id: invoiceNumber,[\s\S]*?saveBill\(normalizedBill\)/, 'All New Functions P2P host normalizes incoming orders for bill persistence');
+assert.match(newFunctions, /onClick=\{\(\) => handleSelectCard\(card\)\}/, 'Function cards are clickable controls');
+assert.match(newFunctions, /const handleSelectCard = \(card\) => \{[\s\S]*?setSelectedFn\(card\.id\)/, 'Selecting a function card opens its matching live workspace');
+assert.match(newFunctions, /activeSection=\{selectedFn\}[\s\S]*?onSectionChange=\{setSelectedFn\}/, 'Selected enterprise module id is passed through to its live panel');
+assert.doesNotMatch(enterprise, /4-digit Counter PIN|4-Digit PIN|4-digit PIN/, 'All New Functions does not show stale four-digit P2P instructions');
 assert.match(enterprise, /for \(const v of migrationPreview\.vouchers\)[\s\S]*?saveBill\(v\)/, 'Reviewed Tally/Vyapar vouchers are persisted into bills');
 assert.match(enterprise, /onUseScaleWeight\(capturedWeight\)/, 'Captured scale weight can be explicitly handed to invoice entry');
 assert.match(app, /gst_pendingScaleWeight[\s\S]*?handleNewInvoice\(\)/, 'Scale reading is stored before opening a new invoice');

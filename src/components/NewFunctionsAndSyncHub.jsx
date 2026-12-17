@@ -486,7 +486,7 @@ export function AllNewFunctionsHubView({
   }, [onOpenHelpDesk, onOpenSettingsData]);
 
   const CATEGORIES = [
-    { id: 'ALL', label: '🌟 सभी नए फ़ंक्शन (All 15)' },
+    { id: 'ALL', label: '🌟 सभी कार्ड (13 मॉड्यूल + 2 शॉर्टकट)' },
     { id: 'SYNC', label: '📡 5G Sync, Cloud, Hardware & Import (5)' },
     { id: 'CA_GST', label: '🏛️ CA Hub, Year-End & GST (4)' },
     { id: 'AI_ERP', label: '🧠 AI Munim, ITR & Godown ERP (4)' },
@@ -530,8 +530,8 @@ export function AllNewFunctionsHubView({
     <div className="page-container">
       <PageHeader
         title="All New Functions Hub"
-        subtitle="All 14 new 5G Sync, Year-End Rollover, CA Multi-Client Hub, GSTR-2B Action Sheet, ITR-3/4, AI Munim & ERP modules in one tab"
-        meta="14 Pro Modules"
+        subtitle="13 interactive modules plus 2 shortcuts for SOS Support and Backup Health"
+        meta="13 Modules · 2 Shortcuts"
         primary={
           onOpenDedicatedP2p ? (
             <button
@@ -607,7 +607,7 @@ export function AllNewFunctionsHubView({
               onClick={() => setCardsExpanded((v) => !v)}
             >
               {cardsExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}{' '}
-              {cardsExpanded ? 'कार्ड ग्रिड छोटा करें' : 'सभी 14 कार्ड दिखाएँ'}
+              {cardsExpanded ? 'कार्ड ग्रिड छोटा करें' : 'सभी 15 कार्ड दिखाएँ'}
             </button>
           </div>
         </div>
