@@ -1,12 +1,13 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import QRCode from 'qrcode';
 import {
-  Sparkles, ShieldAlert, SearchCheck, TrendingUp, Cpu, ShoppingBag,
+  Sparkles, ShieldAlert, SearchCheck, TrendingUp, Cpu, ShoppingBag, Activity,
   Upload, Download, CheckCircle2, MessageCircle, Scale, Printer, Smartphone, Send, RefreshCw, Database,
   FileSpreadsheet, Warehouse, Brain, CalendarCheck2, Briefcase,
 } from 'lucide-react';
 import { saveBill, saveClient, saveProduct, deleteBill, deleteClient, deleteProduct } from '../store';
 import { formatCurrency } from '../utils';
+import { buildBusinessPulse, buildBusinessPulseCsv } from '../utils/businessPulse';
 import { getIndianFinancialYear } from '../utils/canonicalAdapter';
 import { runGstNoticeShield, buildGstr9AndCmp08WorkingPapers } from '../utils/gstNoticeShield';
 import { reconcileGstr2bFuzzy } from '../utils/fuzzyGstr2b';
@@ -85,6 +86,7 @@ export default function EnterpriseAiHub({
     loadSaved2bActionMap(ownerProfile?.gstin || '')
   );
   const [actionFilter, setActionFilter] = useState('ALL');
+  const [pulseStockThreshold, setPulseStockThreshold] = useState(5);
 
   useEffect(() => {
     setSaved2bDecisions(loadSaved2bActionMap(ownerProfile?.gstin || ''));
@@ -226,6 +228,22 @@ export default function EnterpriseAiHub({
     () => forecastCashFlowAndInventory({ bills, purchases, expenses, products }),
     [bills, purchases, expenses, products]
   );
+
+  const businessPulse = useMemo(
+    () => buildBusinessPulse({ bills, purchases, expenses, products, stockThreshold: pulseStockThreshold }),
+    [bills, purchases, expenses, products, pulseStockThreshold]
+  );
+
+  const exportBusinessPulse = () => {
+    const date = new Date().toISOString().slice(0, 10);
+    triggerTrackedBrowserDownload({
+      content: buildBusinessPulseCsv(businessPulse),
+      mimeType: 'text/csv;charset=utf-8',
+      filename: `bharat-gst-business-pulse-${date}.csv`,
+      category: 'export',
+      label: 'Business Pulse action list',
+    });
+  };
 
   const unpaidClientNames = useMemo(() => {
     const names = new Set();
@@ -384,10 +402,19 @@ export default function EnterpriseAiHub({
           if (st.state === 'DEVICE_AUTHENTICATED') toast(st.message, 'success');
         },
         onInvoiceReceived: async (incomingBill) => {
-          const saved = await saveBill(incomingBill);
-          toast(`📲 Live P2P Bill #${incomingBill.invoiceNumber} received & saved!`, 'success');
+          const invoiceNumber = String(incomingBill?.invoiceNumber || incomingBill?.id || '').trim();
+          if (!invoiceNumber) throw new Error('Mobile order is missing an invoice number; ask staff to resend it.');
+          const normalizedBill = {
+            ...incomingBill,
+            id: invoiceNumber,
+            invoiceNumber,
+            clientName: incomingBill.clientName || incomingBill.data?.client?.name || 'Walk-in Customer',
+            data: { ...incomingBill.data, profile: incomingBill.data?.profile || ownerProfile || {} },
+          };
+          const saved = await saveBill(normalizedBill);
+          toast(`📲 Live P2P Bill #${saved?.invoiceNumber || invoiceNumber} received & saved!`, 'success');
           if (typeof onBillsUpdated === 'function') onBillsUpdated();
-          return saved;
+          return saved || normalizedBill;
         },
       });
       setHostCreds(creds);
@@ -403,18 +430,29 @@ export default function EnterpriseAiHub({
   const p2pOpsByQueueIdRef = useRef({});
 
   const handleConnectMobileToPc = async () => {
+    const roomId = String(remoteRoomId || '').trim().toUpperCase();
+    const pin = String(remotePin || '').trim();
+    if (!/^BGST-\d{6}$/.test(roomId)) {
+      toast('Enter the full Counter PC Session ID (BGST-123456), or scan its pairing QR.', 'warning');
+      return;
+    }
+    if (!/^\d{6}$/.test(pin)) {
+      toast('Enter the 6-digit PIN shown on the Counter PC.', 'warning');
+      return;
+    }
     try {
       await p2pRef.current.connectToHost({
-        hostRoomId: remoteRoomId,
-        pin: remotePin,
+        hostRoomId: roomId,
+        pin,
         deviceName: 'Staff Mobile',
         onStatus: (st) => {
           pushP2pLog(st.message);
           if (st.state === 'CONNECTED_TO_PC') {
             setP2pConnected(true);
             toast(st.message, 'success');
-          } else if (st.state === 'AUTH_DENIED' || st.state === 'DISCONNECTED') {
+          } else if (['AUTH_DENIED', 'DISCONNECTED', 'ERROR', 'RECONNECTING_IN_3S'].includes(st.state)) {
             setP2pConnected(false);
+            if (st.state === 'AUTH_DENIED' || st.state === 'ERROR') toast(st.message || 'P2P connection failed', 'error');
           }
         },
         onCatalogReceived: (cat, shop) => {
@@ -647,6 +685,9 @@ export default function EnterpriseAiHub({
             </button>
             <button type="button" className={`btn ${section === 'forecast' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setSection('forecast')}>
               <TrendingUp size={15} /> 30-Day Cash &amp; Dead-Stock AI
+            </button>
+            <button type="button" className={`btn ${section === 'pulse' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setSection('pulse')}>
+              <Activity size={15} /> Business Pulse &amp; Action List
             </button>
             <button type="button" className={`btn ${section === 'fifo' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setSection('fifo')}>
               <ShoppingBag size={15} /> FIFO Settlement &amp; B2B Catalog
@@ -1049,6 +1090,70 @@ export default function EnterpriseAiHub({
         />
       )}
 
+      {section === 'pulse' && (
+        <div>
+          <div className="glass-panel" style={{ padding: '1.1rem', marginBottom: '1rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <div>
+                <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '0.45rem' }}><Activity size={18} /> Business Pulse &amp; Action List</h3>
+                <p className="text-muted" style={{ margin: '0.35rem 0 0', fontSize: '0.8rem' }}>On-device summary from your saved bills, purchases, expenses and tracked stock. It is an operations snapshot, not a tax filing or cash-flow guarantee.</p>
+              </div>
+              <button type="button" className="btn btn-primary btn-sm" onClick={exportBusinessPulse}><Download size={15} /> Export action list CSV</button>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '0.7rem', marginTop: '1rem' }}>
+              {[
+                ['This month sales', businessPulse.monthSales, '#059669'],
+                ['This month purchases', businessPulse.monthPurchases, '#2563eb'],
+                ['This month expenses', businessPulse.monthExpenses, '#d97706'],
+                ['Open receivables', businessPulse.receivableTotal, '#7c3aed'],
+                ['Overdue receivables', businessPulse.overdueTotal, '#dc2626'],
+              ].map(([label, value, color]) => (
+                <div key={label} style={{ padding: '0.75rem', borderRadius: '10px', border: '1px solid var(--border-color)', background: 'var(--bg-secondary)' }}>
+                  <div className="text-muted" style={{ fontSize: '0.73rem' }}>{label}</div>
+                  <strong style={{ display: 'block', marginTop: '0.2rem', color, fontSize: '1rem' }}>{formatCurrency(value)}</strong>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1rem' }}>
+            <div className="glass-panel" style={{ padding: '1rem', overflowX: 'auto' }}>
+              <h4 style={{ marginTop: 0 }}>Customer collections ({businessPulse.overdueCount} overdue)</h4>
+              <table className="data-table" style={{ marginBottom: 0 }}>
+                <thead><tr><th>Customer / Invoice</th><th>Due date</th><th style={{ textAlign: 'right' }}>Open</th></tr></thead>
+                <tbody>
+                  {businessPulse.receivables.length === 0 ? (
+                    <tr><td colSpan={3} className="text-muted" style={{ textAlign: 'center' }}>No open customer balances found.</td></tr>
+                  ) : businessPulse.receivables.slice(0, 12).map((row) => (
+                    <tr key={row.id}>
+                      <td><strong>{row.customer}</strong><div className="text-muted" style={{ fontSize: '0.74rem' }}>{row.invoiceNumber}</div></td>
+                      <td style={{ color: row.overdue ? '#dc2626' : undefined }}>{row.dueDate || '—'}{row.overdue ? ' · overdue' : ''}</td>
+                      <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{formatCurrency(row.outstanding)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="glass-panel" style={{ padding: '1rem', overflowX: 'auto' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <h4 style={{ margin: 0 }}>Reorder review ({businessPulse.lowStockItems.length})</h4>
+                <label style={{ fontSize: '0.78rem' }}>Low-stock threshold <input type="number" min="0" step="any" value={pulseStockThreshold} onChange={(event) => setPulseStockThreshold(Math.max(0, Number(event.target.value) || 0))} style={{ width: '5rem', marginLeft: '0.35rem' }} /></label>
+              </div>
+              <p className="text-muted" style={{ fontSize: '0.75rem', margin: '0.4rem 0 0.6rem' }}>Threshold applies only to products with stock tracking enabled; services and untracked stock are excluded.</p>
+              <table className="data-table" style={{ marginBottom: 0 }}>
+                <thead><tr><th>Item</th><th style={{ textAlign: 'right' }}>Stock</th></tr></thead>
+                <tbody>
+                  {businessPulse.lowStockItems.length === 0 ? (
+                    <tr><td colSpan={2} className="text-muted" style={{ textAlign: 'center' }}>No tracked products are at or below this threshold.</td></tr>
+                  ) : businessPulse.lowStockItems.slice(0, 12).map((item) => (
+                    <tr key={item.id || item.name}><td>{item.name}</td><td style={{ textAlign: 'right', color: item.stock <= 0 ? '#dc2626' : '#d97706', fontWeight: 700 }}>{item.stock} {item.unit}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
       {section === 'forecast' && (
         <div>
           <div className="glass-panel" style={{ padding: '1.25rem', marginBottom: '1.25rem' }}>
@@ -1250,7 +1355,7 @@ export default function EnterpriseAiHub({
                   <Smartphone size={18} /> Serverless WebRTC P2P Mobile &harr; PC Live Sync (Works Over 5G &amp; Broadband!)
                 </h3>
                 <p className="text-muted" style={{ margin: '0.25rem 0 0', fontSize: '0.83rem' }}>
-                  Godown or floor staff can take live orders on 5G mobile data while your Counter PC is on broadband — protected by a 4-digit Counter PIN with ₹0 server cost.
+                  Godown or floor staff can take live orders on 5G mobile data while your Counter PC is on broadband — protected by a 6-digit Counter PIN. Orders save to the Counter PC bill store; folder mirroring depends on its backup permission and setting.
                 </p>
               </div>
               <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -1267,7 +1372,7 @@ export default function EnterpriseAiHub({
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.25rem', alignItems: 'center' }}>
                 <div>
                   <p style={{ fontSize: '0.85rem', marginTop: 0 }}>
-                    Click below on your Counter PC to open an encrypted WebRTC DataChannel. Staff phones scan the QR (or enter Session ID + 4-digit PIN) to pull live stock and push instant bills directly into your IndexedDB &amp; Hard-Drive Mirror!
+                    Start the receiver on your Counter PC, then scan its QR on the staff phone (or enter the Session ID and 6-digit PIN). The phone receives the current catalog snapshot and sends orders to the Counter PC bill store. This is not a live inventory mirror; folder backup runs only when enabled and permitted in Settings.
                   </p>
                   <button type="button" className="btn btn-primary" onClick={handleStartP2pHost}>
                     Generate Pairing QR &amp; Start Counter Receiver
@@ -1275,7 +1380,7 @@ export default function EnterpriseAiHub({
                   {hostCreds && (
                     <div style={{ marginTop: '0.9rem', padding: '0.8rem', borderRadius: '10px', border: '1px solid var(--border-color)', background: 'var(--bg-secondary)', fontSize: '0.85rem' }}>
                       <div>Session ID: <strong style={{ fontFamily: 'monospace', fontSize: '0.95rem' }}>{hostCreds.roomId}</strong></div>
-                      <div style={{ marginTop: '0.25rem' }}>4-Digit Security PIN: <strong style={{ fontFamily: 'monospace', fontSize: '0.95rem', color: '#059669' }}>{hostCreds.pin}</strong></div>
+                      <div style={{ marginTop: '0.25rem' }}>6-Digit Security PIN: <strong style={{ fontFamily: 'monospace', fontSize: '0.95rem', color: '#059669' }}>{hostCreds.pin}</strong></div>
                     </div>
                   )}
                 </div>
@@ -1292,13 +1397,13 @@ export default function EnterpriseAiHub({
                 <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'flex-end', marginBottom: '1rem' }}>
                   <div className="form-group" style={{ margin: 0 }}>
                     <label className="form-label">Counter PC Session ID</label>
-                    <input type="text" className="form-input" placeholder="BGST-123456" value={remoteRoomId} onChange={(e) => setRemoteRoomId(e.target.value.toUpperCase())} />
+                    <input type="text" autoCapitalize="characters" autoComplete="off" className="form-input" placeholder="BGST-123456" value={remoteRoomId} onChange={(e) => setRemoteRoomId(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 11))} />
                   </div>
                   <div className="form-group" style={{ margin: 0, width: '130px' }}>
-                    <label className="form-label">4-Digit PIN</label>
-                    <input type="text" maxLength={6} className="form-input" placeholder="1234" value={remotePin} onChange={(e) => setRemotePin(e.target.value)} />
+                    <label className="form-label">6-Digit PIN</label>
+                    <input type="tel" inputMode="numeric" autoComplete="one-time-code" maxLength={6} className="form-input" placeholder="123456" value={remotePin} onChange={(e) => setRemotePin(e.target.value.replace(/\D/g, '').slice(0, 6))} />
                   </div>
-                  <button type="button" className="btn btn-primary" onClick={handleConnectMobileToPc}>
+                  <button type="button" className="btn btn-primary" onClick={handleConnectMobileToPc} disabled={!/^BGST-\d{6}$/.test(String(remoteRoomId).trim().toUpperCase()) || !/^\d{6}$/.test(remotePin)}>
                     {p2pConnected ? `✓ Paired (${p2pRemoteShop || 'PC'})` : 'Connect to Counter PC'}
                   </button>
                 </div>

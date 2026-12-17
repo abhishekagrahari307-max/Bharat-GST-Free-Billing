@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Smartphone,
+  Activity,
   Cpu,
   Database,
   ShoppingBag,
@@ -153,6 +154,16 @@ export const NEW_FUNCTIONS_CATALOG = [
     keywords: 'godown warehouse गोदाम वेयरहाउस ट्रांसफर fefo एक्सपायरी बैच manufacturing bom मैन्युफैक्चरिंग उत्पादन',
     icon: Warehouse,
     accent: '#b45309',
+  },
+  {
+    id: 'pulse',
+    category: 'AI_ERP',
+    badge: 'Business Pulse',
+    title: 'Business Pulse & Action List',
+    subtitle: 'इस महीने की बिक्री/खर्च, खुले ग्राहक बकाया, overdue invoices और configurable low-stock review — CSV export सहित',
+    keywords: 'business pulse action list collection outstanding receivable overdue low stock reorder csv व्यवसाय रिपोर्ट बकाया भुगतान स्टॉक',
+    icon: Activity,
+    accent: '#0f766e',
   },
   {
     id: 'forecast',
@@ -486,10 +497,10 @@ export function AllNewFunctionsHubView({
   }, [onOpenHelpDesk, onOpenSettingsData]);
 
   const CATEGORIES = [
-    { id: 'ALL', label: '🌟 सभी नए फ़ंक्शन (All 15)' },
+    { id: 'ALL', label: '🌟 सभी कार्ड (14 मॉड्यूल + 2 शॉर्टकट)' },
     { id: 'SYNC', label: '📡 5G Sync, Cloud, Hardware & Import (5)' },
     { id: 'CA_GST', label: '🏛️ CA Hub, Year-End & GST (4)' },
-    { id: 'AI_ERP', label: '🧠 AI Munim, ITR & Godown ERP (4)' },
+    { id: 'AI_ERP', label: '🧠 AI Munim, ITR & Godown ERP (5)' },
     { id: 'SUPPORT', label: '🛟 SOS Support & Backup Health (2)' },
   ];
 
@@ -530,8 +541,8 @@ export function AllNewFunctionsHubView({
     <div className="page-container">
       <PageHeader
         title="All New Functions Hub"
-        subtitle="All 14 new 5G Sync, Year-End Rollover, CA Multi-Client Hub, GSTR-2B Action Sheet, ITR-3/4, AI Munim & ERP modules in one tab"
-        meta="14 Pro Modules"
+        subtitle="14 interactive modules plus 2 shortcuts for SOS Support and Backup Health"
+        meta="14 Modules · 2 Shortcuts"
         primary={
           onOpenDedicatedP2p ? (
             <button
@@ -607,7 +618,7 @@ export function AllNewFunctionsHubView({
               onClick={() => setCardsExpanded((v) => !v)}
             >
               {cardsExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}{' '}
-              {cardsExpanded ? 'कार्ड ग्रिड छोटा करें' : 'सभी 14 कार्ड दिखाएँ'}
+              {cardsExpanded ? 'कार्ड ग्रिड छोटा करें' : 'सभी 16 कार्ड दिखाएँ'}
             </button>
           </div>
         </div>
