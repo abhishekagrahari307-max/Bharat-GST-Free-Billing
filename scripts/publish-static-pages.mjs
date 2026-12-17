@@ -73,18 +73,18 @@ const guidePages = fs.existsSync(guideSource)
 
 const marketingPages = ['gst-billing-software.html'].filter((file) => fs.existsSync(path.join(ROOT, 'public', file)));
 const sitemapUrls = [
-  `  <url><loc>${SITE_ORIGIN}/</loc><lastmod>${TODAY}</lastmod><priority>1.0</priority></url>`,
-  ...marketingPages.map((file) => `  <url><loc>${SITE_ORIGIN}/${file}</loc><lastmod>${TODAY}</lastmod><priority>0.9</priority></url>`),
-  `  <url><loc>${SITE_ORIGIN}/privacy.html</loc><lastmod>${TODAY}</lastmod><priority>0.7</priority></url>`,
-  `  <url><loc>${SITE_ORIGIN}/terms.html</loc><lastmod>${TODAY}</lastmod><priority>0.7</priority></url>`,
+  `  <url><loc>${SITE_ORIGIN}/</loc><priority>1.0</priority></url>`,
+  ...marketingPages.map((file) => `  <url><loc>${SITE_ORIGIN}/${file}</loc><priority>0.9</priority></url>`),
+  `  <url><loc>${SITE_ORIGIN}/privacy.html</loc><priority>0.7</priority></url>`,
+  `  <url><loc>${SITE_ORIGIN}/terms.html</loc><priority>0.7</priority></url>`,
   ...guidePages.map((file) => {
     const loc = file === 'index.html' ? `${SITE_ORIGIN}/user-guide/` : `${SITE_ORIGIN}/user-guide/${file}`;
     const prio = ['index.html', 'install.html', 'first-invoice.html', 'invoices.html', 'gst-returns.html'].includes(file) ? '0.9' : '0.7';
-    return `  <url><loc>${loc}</loc><lastmod>${TODAY}</lastmod><priority>${prio}</priority></url>`;
+    return `  <url><loc>${loc}</loc><priority>${prio}</priority></url>`;
   }),
 ];
 const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls.join('\n')}\n</urlset>\n`;
-const robotsTxt = `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n# Machine-readable architecture & feature specification:\n# ${SITE_ORIGIN}/llms.txt\n`;
+const robotsTxt = `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n# Optional product overview for AI tools; support varies:\n# ${SITE_ORIGIN}/llms.txt\n`;
 fs.writeFileSync(path.join(ROOT, 'public', 'sitemap.xml'), sitemapXml);
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemapXml);
 fs.writeFileSync(path.join(ROOT, 'public', 'robots.txt'), robotsTxt);

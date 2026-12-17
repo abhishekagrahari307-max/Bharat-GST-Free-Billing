@@ -70,7 +70,8 @@ export default function middleware(request) {
   const method = (request.method || 'GET').toUpperCase();
   const userAgent = request.headers.get('user-agent') || '';
 
-  // 1. Edge WAF: Block exploit paths, SQLi/XSS/SSRF probes, scanner UAs & TRACE
+  // 1. Heuristic edge request filter: block known probe patterns and TRACE.
+  // This is not a complete WAF and must not be treated as DDoS protection.
   const waf = inspectWafRequest({
     method,
     pathname: url.pathname,
@@ -101,7 +102,9 @@ export default function middleware(request) {
     }
   }
 
-  // 3. Per-IP DDoS / Burst Rate Limiter (isolates single-IP attackers before global failover)
+  // 3. Best-effort per-runtime per-IP burst limit. This in-memory counter resets
+  // on runtime restarts and is not shared across scaled instances; use a provider
+  // rate-limit/WAF product for distributed traffic mitigation.
   if (!isStaticAsset) {
     const clientIp = extractClientIp(request.headers);
     if (clientIp !== 'unknown-ip') {

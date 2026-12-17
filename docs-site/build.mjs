@@ -456,7 +456,7 @@ const priority = (slug) => (slug === 'index' ? '1.0'
   : ['install', 'first-invoice', 'invoices', 'gst-returns'].includes(slug) ? '0.9' : '0.7');
 writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${order.map((slug) => `  <url><loc>${pageUrl(slug)}</loc><lastmod>${TODAY}</lastmod><priority>${priority(slug)}</priority></url>`).join('\n')}
+${order.map((slug) => `  <url><loc>${pageUrl(slug)}</loc><priority>${priority(slug)}</priority></url>`).join('\n')}
 </urlset>
 `);
 // Search engines read robots.txt at the root of the domain; publish-static-pages.mjs also generates root robots.txt.

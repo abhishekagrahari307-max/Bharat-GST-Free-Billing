@@ -2051,7 +2051,6 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
       return Object.keys(patch).length ? { ...prev, ...patch } : prev;
     });
     // Also after the options load or change (a draft, the saved display options).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tdsList, savedInvoice, invoiceOptions.tdsSection, invoiceOptions.tcsSection]);
 
   const setExchangeRate = (v) => setInvoiceOptions(prev => ({
