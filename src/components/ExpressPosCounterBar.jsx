@@ -76,13 +76,11 @@ export default function ExpressPosCounterBar({
       invoiceNumber,
     });
   }, [merchantUpi, amountDueNow, invoiceNumber]);
+  const visibleQrDataUrl = activeTool === 'UPI' && upiUri ? qrDataUrl : '';
 
   useEffect(() => {
     let alive = true;
-    if (activeTool !== 'UPI' || !upiUri) {
-      setQrDataUrl('');
-      return () => { alive = false; };
-    }
+    if (activeTool !== 'UPI' || !upiUri) return () => { alive = false; };
     QRCode.toDataURL(upiUri, {
       width: 240,
       margin: 2,
@@ -460,7 +458,7 @@ export default function ExpressPosCounterBar({
               </div>
             </div>
 
-            {merchantUpi.isValid && qrDataUrl ? (
+            {merchantUpi.isValid && visibleQrDataUrl ? (
               <div
                 style={{
                   background: '#ffffff',
@@ -473,7 +471,7 @@ export default function ExpressPosCounterBar({
                 }}
               >
                 <img
-                  src={qrDataUrl}
+                  src={visibleQrDataUrl}
                   alt={`UPI QR for ${formatCurrency(amountDueNow, 'INR')}`}
                   width={156}
                   height={156}

@@ -11,7 +11,7 @@ import CsvListImport from './CsvListImport';
 import { bomError, unitCost } from '../utils/manufacturing';
 import { BomEditor, MakeModal, ProductionList } from './Manufacturing';
 import { toast } from './Toast';
-import { confirmAction } from './ConfirmModal';
+import { confirmAction } from './confirmModalApi';
 import HelpButton from './HelpButton';
 import PageHeader, { BarButton } from './PageHeader';
 import ProductBulkEdit from './ProductBulkEdit';

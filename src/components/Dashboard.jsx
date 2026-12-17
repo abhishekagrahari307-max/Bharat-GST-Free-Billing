@@ -26,7 +26,7 @@ import AutonomousMunimWidget from './AutonomousMunimWidget';
 import { startOperation, updateOperation, finishOperation } from '../utils/operationRegistry';
 import { buildWhatsAppPaymentReminder } from '../utils/shopEssentials';
 import { toast } from './Toast';
-import { confirmAction } from './ConfirmModal';
+import { confirmAction } from './confirmModalApi';
 import { useCostCentres } from './useCostCentres';
 import { CostCentreFilter } from './CostCentrePicker';
 import { matchesCentre, centreFields, centreLabel, UNTAGGED } from '../utils/costCentres';
@@ -45,7 +45,7 @@ import { SlidersHorizontal, Bookmark, Columns3 } from 'lucide-react';
 import FilterPopover from './FilterPopover';
 import SortTh from './SortTh';
 import DashboardCustomise from './DashboardCustomise';
-import { promptAction } from './ConfirmModal';
+import { promptAction } from './confirmModalApi';
 import { startInteractiveGuidedTour } from '../utils/guidedTour';
 
 // v1.10.85 (#135) - the dispatch status badge of a sales order.
@@ -213,7 +213,7 @@ function ReceiptModal({ target, onClose }) {
             <div><div style={{ borderTop: '1px solid #94a3b8', paddingTop: 4, minWidth: 140, textAlign: 'center' }}>For {businessName}</div></div>
           </div>
           <div style={{ fontSize: '0.68rem', color: '#94a3b8', textAlign: 'center', marginTop: '0.75rem' }}>
-            This is a computer-generated receipt. Recorded on {new Date(payment.recordedAt || Date.now()).toLocaleString('en-IN')}.
+            This is a computer-generated receipt. {payment.recordedAt ? `Recorded on ${new Date(payment.recordedAt).toLocaleString('en-IN')}.` : 'Recording time was not saved.'}
           </div>
         </div>
         <div className="fgsb-receipt-noprint" style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem', marginTop: '0.75rem' }}>
@@ -276,7 +276,6 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
     () => allBills.filter(b => belongsToProfile(b, profile)),
     [allBills, profile],
   );
-  const [filtered, setFiltered] = useState([]);
   // v1.10.66 (#64 item 3) — the headline cards are computed from `bills`, the
   // list already narrowed to the active business. They used to be summed in
   // loadBills() from the raw server response, so Total Invoiced, Tax Collected,
@@ -587,7 +586,7 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
     });
   }, []);
 
-  useEffect(() => {
+  const filtered = useMemo(() => {
     let result = bills;
     if (search.trim()) result = result.filter((b) => billMatchesSearch(b, search));
     if (typeFilter !== 'all') result = result.filter(b => (b.invoiceType || 'tax-invoice') === typeFilter);
@@ -603,8 +602,8 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
     if (dateFrom) result = result.filter(b => b.invoiceDate >= dateFrom);
     if (dateTo) result = result.filter(b => b.invoiceDate <= dateTo);
     if (centreFilter) result = result.filter(b => matchesCentre(b, centreFilter));
-    setFiltered(result);
-  }, [bills, search, typeFilter, statusFilter, fyFilter, dateFrom, dateTo, centreFilter, folder, soOn]);
+    return result;
+  }, [bills, search, typeFilter, statusFilter, fyFilter, dateFrom, dateTo, centreFilter, folder, soOn, fyOptions]);
   // v1.10.86 (#197) - the search text is exactly one invoice's number, order ID
   // or AWB (a scanned return label): looked up in all of this business's
   // bills, whatever the filters, since a return can come in a later year.

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Printer, TestTube, RotateCcw, Info, Save as SaveIcon, Trash2, Download } from 'lucide-react';
 import { toast } from './Toast';
-import { confirmAction } from './ConfirmModal';
+import { confirmAction } from './confirmModalApi';
 import InvoicePreview from './InvoicePreview';
 import { getProfile, getInvoiceDisplayOptions, saveInvoiceDisplayOptions, getBusinessType, patchInvoiceDefaults } from '../store';
 import { DEFAULT_PRINT_SETTINGS, getPrintSettings, savePrintSettings, buildSampleInvoice, BUSINESS_PRESETS, applyBusinessPreset, LABEL_PRESETS, PRINT_SETTINGS_EVENT, printSettingsToInvoiceDefaults } from '../utils/printSettings';

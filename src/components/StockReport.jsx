@@ -10,7 +10,7 @@ import { closingStock, stockValueOf } from '../utils/products';
 import { toast } from './Toast';
 import TableExport from './TableExport';
 import HelpButton from './HelpButton';
-import { confirmAction } from './ConfirmModal';
+import { confirmAction } from './confirmModalApi';
 import { categoryOptions, brandOptions, productMatches, reasonLabel } from '../utils/stock';
 
 const amt = (n) => n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });

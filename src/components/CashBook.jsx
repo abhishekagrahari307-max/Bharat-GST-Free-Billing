@@ -7,7 +7,7 @@ import { getAllCashEntries, saveCashEntry, deleteCashEntry, getAllBills, getAllR
 import { formatCurrency, belongsToProfile, localToday, parseLocalDate } from '../utils';
 import { CASH_CATEGORIES, validateCashEntry, linkedCashLines, ownCashLines, cashBookView, cashSummary, periodRange } from '../utils/cashBook';
 import { toast } from './Toast';
-import { confirmAction } from './ConfirmModal';
+import { confirmAction } from './confirmModalApi';
 import HelpButton from './HelpButton';
 import PageHeader from './PageHeader';
 import TableExport from './TableExport';

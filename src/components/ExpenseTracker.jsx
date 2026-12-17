@@ -1,11 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Wallet, Plus, Edit3, Trash2, Search, X, Save, Calendar, CheckCircle } from 'lucide-react';
 import { getAllExpenses, saveExpense, deleteExpense, getProfile } from '../store';
 import { formatCurrency, getFYOptions, belongsToProfile, isUnassignedToBusiness } from '../utils';
 import UnassignedBanner from './UnassignedBanner';
 import { toast } from './Toast';
 import { EXPENSE_PAYMENT, expenseStatus, expensePaid, expenseDue } from '../utils/expensePayment';
-import { confirmAction } from './ConfirmModal';
+import { confirmAction } from './confirmModalApi';
 import HelpButton from './HelpButton';
 import PageHeader from './PageHeader';
 import TableExport from './TableExport';
@@ -103,7 +103,7 @@ export default function ExpenseTracker() {
   const [ownerProfile, setOwnerProfile] = useState(null);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
-  const [fyFilter, setFyFilter] = useState('');
+  const [fyFilter, setFyFilter] = useState(() => getFYOptions()[0]?.value || '');
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState({ ...emptyForm });
@@ -111,7 +111,7 @@ export default function ExpenseTracker() {
   const [payFilter, setPayFilter] = useState('all'); // v1.10.85 (#165): 'all' | 'due'
   const { on: ccOn, centres } = useCostCentres(ownerProfile);
 
-  const fyOptions = getFYOptions();
+  const fyOptions = useMemo(() => getFYOptions(), []);
   const defaultFy = fyOptions[0]?.value || '';
 
 
@@ -142,9 +142,8 @@ export default function ExpenseTracker() {
   };
 
   useEffect(() => {
-    if (fyOptions[0]) setFyFilter(fyOptions[0].value);
     loadExpenses();
-  }, []);
+  }, [fyOptions]);
 
   const filtered = expenses.filter(exp => {
     if (search.trim()) {

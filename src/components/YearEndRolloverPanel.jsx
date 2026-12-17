@@ -28,7 +28,7 @@ import {
 import { startOperation, updateOperation, finishOperation } from '../utils/operationRegistry';
 import { triggerTrackedBrowserDownload } from '../utils/trackedDownload';
 import TableExport from './TableExport';
-import { confirmAction } from './ConfirmModal';
+import { confirmAction } from './confirmModalApi';
 import { toast } from './Toast';
 
 const FY_CHOICES = ['2024-25', '2025-26', '2026-27', '2027-28'];

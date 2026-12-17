@@ -25,7 +25,7 @@ function isIosSafari() {
 export default function OfflineAppCenter() {
   const [standalone, setStandalone] = useState(isStandaloneMode);
   const [online, setOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine !== false : true));
-  const [swReady, setSwReady] = useState(false);
+  const [swReady, setSwReady] = useState(() => typeof navigator !== 'undefined' && !!navigator.serviceWorker?.controller);
   const [deferredPrompt, setDeferredPrompt] = useState(() => (typeof window !== 'undefined' ? window.__fgsbDeferredInstallPrompt || null : null));
   const [persisted, setPersisted] = useState(false);
   const [storageInfo, setStorageInfo] = useState({ usageMB: null, quotaMB: null });
@@ -49,7 +49,6 @@ export default function OfflineAppCenter() {
 
     if (navigator.serviceWorker) {
       navigator.serviceWorker.ready.then(() => setSwReady(true)).catch(() => {});
-      if (navigator.serviceWorker.controller) setSwReady(true);
     }
 
     if (navigator.storage?.persisted) {

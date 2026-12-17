@@ -7,7 +7,7 @@ import { RotateCcw, Download, Printer, Ban, Undo2, Trash2, X, Save } from 'lucid
 import ActionsMenu from './ActionsMenu';
 import HelpButton from './HelpButton';
 import { toast } from './Toast';
-import { confirmAction } from './ConfirmModal';
+import { confirmAction } from './confirmModalApi';
 import { formatCurrency, parseLocalDate, numberToWords, localToday, businessKeyOf, stockDelta } from '../utils';
 import { returnableLines, returnProblem, debitNoteFromBill, debitNoteTotals, debitNoteStock, unmatchedLines, freeDnNumber } from '../utils/debitNotes';
 import { purchaseLineTax } from '../utils/purchaseOrders';

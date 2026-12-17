@@ -9,7 +9,7 @@ import { PAID_MODES, lastPaidMode, rememberPaidMode } from './askPaidMode';
 import { getPrintSettings, savePrintSettings } from '../utils/printSettings';
 import { fitItemTable, pdfScalePlan } from '../utils/invoiceFit';
 import { sendPdfOnWhatsApp, invoiceShareMessage } from '../utils/share';
-import { confirmAction, promptAction } from './ConfirmModal';
+import { confirmAction, promptAction } from './confirmModalApi';
 import { useCostCentres } from './useCostCentres';
 import { CostCentreSelect } from './CostCentrePicker';
 import { centreFields } from '../utils/costCentres';
@@ -65,7 +65,7 @@ function RichEditor({ value, onChange, placeholder, toolbar = false }) {
       ref.current.innerHTML = DOMPurify.sanitize(value || '');
       isInitialized.current = true;
     }
-  }, []);
+  }, [value]);
 
   // Update if value changes externally (e.g. draft restore, editing bill)
   useEffect(() => {
@@ -1298,6 +1298,7 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
   // invoice number, otherwise the server 409s).
   // v1.10.79 - a duplicate or conversion has not been saved yet.
   const hasBeenSaved = useRef(!!editingBill && !editingBill._isDuplicate);
+  const [savedIndicatorReady, setSavedIndicatorReady] = useState(!!editingBill && !editingBill._isDuplicate);
   // The number this bill is stored under on the server (null until the first
   // save of a new bill). When the Invoice Number field no longer matches it,
   // the save is a RENAME: the bill moves to the new number, which must be
@@ -1332,11 +1333,7 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
   const baseCountryRates = sellerCountryConfig.taxRates && sellerCountryConfig.taxRates.length
     ? sellerCountryConfig.taxRates
     : [0, 5, 12, 18, 28, 40];
-  const countryTaxRates = useMemo(
-    () => [...new Set([...baseCountryRates, ...customRates])].sort((a, b) => a - b),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [baseCountryRates.join(','), customRates.join(',')]
-  );
+  const countryTaxRates = [...new Set([...baseCountryRates, ...customRates])].sort((a, b) => a - b);
   // Rate for a new row: 18% where it exists (India's standard rate), else the
   // second-highest rate. Was always second-highest, which turns into 28% once
   // 40% is in the list.
@@ -1886,7 +1883,7 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
     if (!profile || !invoiceOptions.selectedAccountId) return;
     const lastUsedKey = `gst_lastUsedAccountId_${profile.id || profile.businessName || 'default'}`;
     try { localStorage.setItem(lastUsedKey, invoiceOptions.selectedAccountId); } catch { /* ignore */ }
-  }, [profile?.id, profile?.businessName, invoiceOptions.selectedAccountId]);
+  }, [profile, invoiceOptions.selectedAccountId]);
 
   // When loading a saved bill, prefer the LIVE business profile that matches the bill's
   // snapshot (by id, falling back to businessName). Means a Settings rename / address
@@ -1985,7 +1982,7 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
   // v1.10.85 (#135) - "Invoice the rest" of a sales order takes over its
   // challans (and their stock): it can only be an invoice.
   const absorbLocked = (type) => !!editingBill?._absorb?.length && !SALES_INVOICE_TYPES.includes(type);
-  const handleTypeChange = async (type, { auto = false } = {}) => {
+  async function handleTypeChange(type, { auto = false } = {}) {
     if (isIssuedInvoice || absorbLocked(type)) return;
     setInvoiceType(type);
     // v1.10.86 - the next new invoice starts as the type picked here
@@ -2018,7 +2015,7 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
         return { ...prev, showGST: on, showPlaceOfSupply: on };
       });
     }
-  };
+  }
 
   const toggleOption = (key) => {
     // v1.10.83 - once the unit is switched by hand, Goods / Services no longer flip it.
@@ -2077,7 +2074,7 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
     items, profile, client, details, showGST, taxInclusive,
     // v1.10.83 - TDS recorded with a payment belongs to that issued invoice only.
     invoiceOptions: { ...invoiceOptions, tcsCumulativeThisYear: clientYtd, tdsCumulativeThisYear: clientYtd, tdsRecorded: isIssuedInvoice ? invoiceOptions.tdsRecorded : undefined },
-  }), [isIssuedInvoice, invoiceOptions.tdsRecorded, clientYtd, invoiceOptions.tcsSection, invoiceOptions.tdsSection, items, client.state, client?.country, client?.gstin, client?.isSEZ, profile?.state, profile?.country, profile?.gstin, showGST, taxInclusive, invoiceOptions.showRoundOff, invoiceOptions.showTDS, invoiceOptions.tdsRate, invoiceOptions.tdsCumulativeThisYear, invoiceOptions.showTCS, invoiceOptions.tcsRate, invoiceOptions.tcsCumulativeThisYear, invoiceOptions.reverseCharge, invoiceOptions.invoiceDiscountValue, invoiceOptions.invoiceDiscountType, invoiceOptions.invoiceDiscountBeforeGst, invoiceOptions.isLUT, details?.placeOfSupply]);
+  }), [isIssuedInvoice, clientYtd, items, client, details, profile, showGST, taxInclusive, invoiceOptions]);
   // v1.10.85 (#190) - the lines as they are saved and printed: each with its
   // part of a whole-bill discount taken before GST (none after GST).
   const { invoiceDiscountBeforeGst: discBeforeGst, invoiceDiscountValue: discValue, invoiceDiscountType: discType } = invoiceOptions;
@@ -2163,7 +2160,7 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
     lastAutoAppliedClient.current = name;
     const cap = Math.min(clientCredit.available, Number(totals.total) || 0);
     setCreditToApply(cap > 0.005 ? cap : 0);
-  }, [client?.name, clientCredit.available, invoiceOptions.autoApplyClientCredit, editingBill]);
+  }, [client?.name, clientCredit.available, invoiceOptions.autoApplyClientCredit, editingBill, totals.total]);
 
   // Warn when the seller's state is missing for Indian GST invoices — without it, the
   // interstate detection silently defaults to intrastate (CGST+SGST) which is a real money bug.
@@ -2233,7 +2230,7 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
 
   // The line a product makes. v1.10.85 (#137) - shared by picking it from the
   // suggestions and by scanning its barcode, so both fill the same fields.
-  const productLine = (item, product) => ({
+  const productLine = useCallback((item, product) => ({
     // #148 - lineInUnit with no product drops a box factor left from before.
     ...itemWithUnit(lineInUnit(item, null, item.unit), product.unit || item.unit || 'Nos', { sizeOn: sizeBillingOn(), step: lastSizeStep() }),
     name: product.name,
@@ -2248,11 +2245,11 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
     isCharge: false, // a product picked on the delivery line makes it a product line
     // v1.10.86 - (#189, #192) the product's MRP comes along (editable on the line).
     mrp: Number(product.mrp) > 0 ? Number(product.mrp) : '',
-  });
+  }), [clientLevel, defaultTaxRate]);
   const selectProduct = useCallback((itemId, product) => {
     setItems(prev => prev.map(item => item.id === itemId ? productLine(item, product) : item));
     setProductSearch({ itemId: null, query: '' });
-  }, [countryTaxRates, clientLevel]);
+  }, [productLine]);
 
   // v1.10.85 (#183) - a line whose name is none of the saved products (only
   // once there are products, and never the delivery-charges line). A hint, not
@@ -2396,7 +2393,7 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
     if (tpl) setCustomTerms(tpl.content);
   };
 
-  const selectSavedClient = (cli) => {
+  function selectSavedClient(cli) {
     // Spread the FULL client — earlier versions cherry-picked six fields
     // and silently dropped country/email/phone/isSEZ. Consequence: loading
     // an SEZ client via auto-complete cleared the SEZ flag, so the invoice
@@ -2454,7 +2451,7 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
       }));
     }
     toast(`Loaded client: ${cli.name}`, 'info');
-  };
+  }
 
   // Open modal to add new client (pre-fill from current invoice fields)
   const openAddClientModal = () => {
@@ -2902,6 +2899,7 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
       // Mark that the invoice has been persisted at least once — subsequent
       // saves (auto-save, Save & Leave, Save & Download) can safely overwrite.
       hasBeenSaved.current = true;
+      setSavedIndicatorReady(true);
       isDirty.current = false; // v1.10.22 — successful save clears dirty flag
     } catch (err) {
       if (err?.status === 409 && renameFrom) {
@@ -2940,6 +2938,7 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
               // subsequent save operate on the resolved id.
               setDetails(prev => ({ ...prev, invoiceNumber: nextNum }));
               hasBeenSaved.current = true;
+              setSavedIndicatorReady(true);
               isDirty.current = false;
               if (nextNum !== bill.id) {
                 toast(`Invoice number ${bill.id} was already used — saved as ${nextNum} instead.`, 'info');
@@ -3129,11 +3128,11 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
   // manual save could otherwise start from the same stock record and move
   // the stock twice, or leave an older record on the server.
   const saveQueue = useRef(Promise.resolve());
-  const saveInvoiceToDB = (...args) => {
+  function saveInvoiceToDB(...args) {
     const run = saveQueue.current.then(() => saveInvoiceToDBNow(...args));
     saveQueue.current = run.catch(() => {});
     return run;
-  };
+  }
 
   // Upload PDF to Google Drive if configured
   const uploadToGoogleDrive = async (pdfBlob, fileName) => {
@@ -4241,7 +4240,7 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
     }
   };
 
-  const generatePDF = async () => {
+  async function generatePDF() {
     if (!printRef.current) return;
     // v1.10.58 (#47) — same gate as Save: printing persists the bill and
     // reserves an invoice number, so a blank one must not get through here
@@ -4319,7 +4318,7 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
       setSaving(false);
       setPdfBusy(false);
     }
-  };
+  }
 
   const shareWhatsApp = () => {
     // v1.10.29 — reported: "when i use whatsapp button it is sending
@@ -4497,7 +4496,7 @@ export default function InvoiceGenerator({ onBack, profile: profileProp, editing
             const label = saving ? 'Saving…'
               : saved ? 'All changes saved'
               : isDraft ? 'Draft — click to complete'
-              : ((!editingBill || editingBill._isDuplicate) && !hasBeenSaved.current) ? 'Not saved yet'
+              : ((!editingBill || editingBill._isDuplicate) && !savedIndicatorReady) ? 'Not saved yet'
               : 'Ready';
             // Focus the first missing input to accelerate the "make it
             // saveable" path (v1.10.86: opening its card first if it is closed).

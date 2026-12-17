@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { TrendingUp, TrendingDown, Wallet, Search, X, Package } from 'lucide-react';
 import { getAllBills, getAllExpenses, getAllProducts, getProfile, getAllPurchases } from '../store';
 import { costOfGoodsSold, costOfGoodsSoldIn } from '../utils/products';
@@ -95,9 +95,9 @@ export default function ReportsView() {
     return () => window.removeEventListener('fgsb:reports-tab', onReportsTab);
   }, []);
   const [filterMode, setFilterMode] = useState('fy');
-  const [fyFilter, setFyFilter] = useState('');
-  const [monthFilter, setMonthFilter] = useState('');
-  const [yearFilter, setYearFilter] = useState('');
+  const [fyFilter, setFyFilter] = useState(() => getFYOptions()[0]?.value || '');
+  const [monthFilter, setMonthFilter] = useState(() => String(new Date().getMonth()));
+  const [yearFilter, setYearFilter] = useState(() => String(new Date().getFullYear()));
   const [agingSearch, setAgingSearch] = useState('');
   const [currencyFilter, setCurrencyFilter] = useState(ALL_INR);
   const [businessName, setBusinessName] = useState('');
@@ -109,12 +109,12 @@ export default function ReportsView() {
   const [prodFilter, setProdFilter] = useState({ item: '', category: '', brand: '', serial: '' });
   const [purchases, setPurchases] = useState([]);
 
-  const fyOptions = getFYOptions();
+  const fyOptions = useMemo(() => getFYOptions(), []);
   const currentYear = new Date().getFullYear();
   const yearOptions = [];
   for (let y = currentYear; y >= currentYear - 5; y--) yearOptions.push(y);
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       const [billData, expData, prof, productData] = await Promise.all([
         getAllBills(), getAllExpenses(), getProfile().catch(() => null), getAllProducts().catch(() => []),
@@ -133,16 +133,11 @@ export default function ReportsView() {
     } catch {
       toast('Failed to load data', 'error');
     }
-  };
+  }, []);
 
   useEffect(() => {
-    const now = new Date();
-    const fy = fyOptions[0];
-    if (fy) setFyFilter(fy.value);
-    setYearFilter(String(now.getFullYear()));
-    setMonthFilter(String(now.getMonth()));
     loadData();
-  }, []);
+  }, [fyOptions, loadData]);
 
   const filterByPeriod = (date) => {
     if (!date) return false;
@@ -167,12 +162,14 @@ export default function ReportsView() {
   const allCurrencies = [...new Set(allFilteredBills.map(getBillCurrency))].sort();
   const allInInrOffered = allCurrencies.length > 1 && (ownerProfile?.country || 'India') === 'India';
   const currencyChoices = allInInrOffered ? [ALL_INR, ...allCurrencies] : allCurrencies;
+  const currencyChoiceKey = currencyChoices.join(',');
   // Set currency filter to first available if current selection not in list
   useEffect(() => {
-    if (currencyChoices.length > 0 && !currencyChoices.includes(currencyFilter)) {
-      setCurrencyFilter(currencyChoices[0]);
+    const choices = currencyChoiceKey ? currencyChoiceKey.split(',') : [];
+    if (choices.length > 0 && !choices.includes(currencyFilter)) {
+      setCurrencyFilter(choices[0]);
     }
-  }, [currencyChoices.join(',')]);
+  }, [currencyChoiceKey, currencyFilter]);
   const allInInr = currencyFilter === ALL_INR;
   // The currency amounts are shown in.
   const shownCurrency = allInInr ? 'INR' : currencyFilter;

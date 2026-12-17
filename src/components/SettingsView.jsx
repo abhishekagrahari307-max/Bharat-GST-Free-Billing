@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { getProfile, saveProfile, exportAllData, importData, inspectBackup, getTermsTemplates, saveTermsTemplate, deleteTermsTemplate, getAllProfiles, saveBusinessProfile, deleteBusinessProfile, getRegionMode, setRegionMode, getStockAlertSettings, saveStockAlertSettings, renameNumberSeries, getInvoiceDisplayOptions, saveInvoiceDisplayOptions, getCostCentres, saveCostCentres, setCompanyHidePin, keepOpened, hideCompaniesAgain } from '../store';
 import { ensureToken, findOrCreateFolder, uploadJSON } from '../services/googleDrive';
 import { getCountryConfig, getStatesForCountry, validateTaxId, gstinFill, getCountriesForRegion, isModuleEnabled, getPaymentAccounts, createEmptyAccount, maskAccountNumber, reorderAccounts, setDefaultAccount, isValidUpiId, findSameBusiness, businessKeyOf, localToday, decodeGstin } from '../utils';
@@ -14,7 +14,7 @@ import { normaliseLutArn, isLikelyLutArn, lutFyOptions, fyOf } from '../utils/lu
 import { Save, Upload, Download, Plus, Trash2, Edit3, Image as ImageIcon, PenTool, Cloud, CloudOff, Building2, Hash, Save as SaveIcon, Lock } from 'lucide-react';
 import { initGoogleDrive, isConnected, disconnect } from '../services/googleDrive';
 import { toast } from './Toast';
-import { confirmAction, promptAction } from './ConfirmModal';
+import { confirmAction, promptAction } from './confirmModalApi';
 import PrintSettings from './PrintSettings';
 import HelpButton from './HelpButton';
 import PageHeader from './PageHeader';
@@ -223,6 +223,9 @@ export default function SettingsView({ onSaved }) {
     toast(`Region preference: ${mode === 'india' ? 'India only' : mode === 'international' ? 'International only' : 'Both'}`, 'success');
   };
 
+  const loadTemplates = useCallback(async () => setTermsTemplates(await getTermsTemplates()), []);
+  const loadBusinessProfiles = useCallback(async () => setBusinessProfiles(await getAllProfiles()), []);
+
   useEffect(() => {
     getProfile().then((p) => {
       setProfile(p);
@@ -234,10 +237,7 @@ export default function SettingsView({ onSaved }) {
     loadBusinessProfiles();
     setDriveConnected(isConnected());
     getStockAlertSettings().then((v) => { setStockAlerts(v); setStockSaved(JSON.stringify(v)); }).catch(() => {});
-  }, []);
-
-  const loadTemplates = async () => setTermsTemplates(await getTermsTemplates());
-  const loadBusinessProfiles = async () => setBusinessProfiles(await getAllProfiles());
+  }, [loadTemplates, loadBusinessProfiles]);
 
   const [profileErrors, setProfileErrors] = useState({});
   const [accountErrors, setAccountErrors] = useState({});

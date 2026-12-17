@@ -55,7 +55,7 @@ export function useInvoiceCards() {
   // Leaving the screen mid-drag leaves nothing behind.
   useEffect(() => () => { cancelAnimationFrame(frame.current); document.body.classList.remove('inv-card-drag-on'); }, []);
 
-  const tick = useCallback(() => {
+  const tick = useCallback(function tick() {
     const d = dragRef.current;
     if (!d?.active) return;
     const box = scrollerOf(d.el);

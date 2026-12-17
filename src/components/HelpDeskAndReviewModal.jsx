@@ -42,7 +42,7 @@ import {
   saveFeedbackBridgeConfig,
 } from '../utils/zeroLoginFeedback';
 import { saveProduct, saveClient, saveBill, savePurchase, triggerBackup } from '../store';
-import { confirmAction } from './ConfirmModal';
+import { confirmAction } from './confirmModalApi';
 import { toast } from './Toast';
 import HELP_INDEX from '../utils/helpIndex.json';
 import { queryOfflineMunimRag } from '../utils/lexicalRagEngine';

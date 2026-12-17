@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Download, RefreshCw, Package, FolderOpen, StopCircle, Upload, AlertCircle, CheckCircle, Trash2, RotateCcw, Clock, Volume2, VolumeX } from 'lucide-react';
 import { toast } from './Toast';
 import HelpButton from './HelpButton';
-import { confirmAction } from './ConfirmModal';
+import { confirmAction } from './confirmModalApi';
 import { runSafeAppCacheRepair } from '../utils/safeCacheRepair';
 import { docsLink } from '../utils';
 import { runUpdateNow } from '../store';

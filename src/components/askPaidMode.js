@@ -1,4 +1,4 @@
-import { promptAction } from './ConfirmModal';
+import { promptAction } from './confirmModalApi';
 
 // v1.10.85 (#184) - "Paid" chosen from a status list records a payment for
 // the balance. It used to be recorded as mode "other", so a cash payment never
